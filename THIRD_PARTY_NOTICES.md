@@ -12,7 +12,7 @@ are referenced, cloned at build time, or their generated address data is include
 | [RED4ext](https://github.com/WopsS/RED4ext) / [RED4ext.SDK](https://github.com/WopsS/RED4ext.SDK) | WopsS (Octavian Dima), contributors | Loader/SDK lineage; hash/name semantics |
 | [RED4ext-macos](https://github.com/jackmaxwil/RED4ext-macos) / [RED4ext.SDK-macos](https://github.com/jackmaxwil/RED4ext.SDK-macos) | jackmaxwil | macOS port lineage; Steam 2.5 address DB in `data/base/jackmaxwil_steam_2.5.0.json`; port/RE docs |
 | [fentz26 2.5 SDK/forks](https://github.com/fentz26/RED4ext.SDK-macos/tree/game-2.5) | fentz26 | Steam 2.5 address profile in `data/base/fentz26_steam_2.5.0.json`; live RTTI layout; RE evidence |
-| [CyberEngineTweaks](https://github.com/maximegmd/CyberEngineTweaks) | yamashi, Maxime, CET team | CET upstream (GPL-3.0); the CET modifications here are provided as source patches and build notes under `porting/cet/`, not as binaries |
+| [CyberEngineTweaks](https://github.com/maximegmd/CyberEngineTweaks) | yamashi, Maxime, CET team | CET upstream (GPL-3.0); the CET modifications here are provided as source patches and build notes under `porting/cet/`; the macOS binary ships only as a GitHub Release asset (see Binary distribution below) |
 | [codeman101 CET macOS port](https://github.com/codeman101/CyberEngineTweaks) | codeman101 | 2.5 macOS CET port (CET build lineage here) |
 | [codeman101/RED4ext-macos](https://github.com/codeman101/RED4ext-macos) | codeman101 | 2.5 macOS loader lineage |
 | [TweakXL](https://github.com/psiberx/cp2077-tweak-xl) | psiberx | TweakXL upstream |
@@ -43,6 +43,15 @@ database in `data/epic25_db.json` is derived in this repository.
 Game-derived address and offset data under `data/` (`epic25_db.json`, `anchors.json`,
 `db_corrections.json`, `compat_rules.json`, `re_evidence.json`, `codeware_*`) was produced by this
 project's own reverse engineering and is distributed under the repository's MIT license.
+
+### Binary distribution
+
+The framework binaries are distributed as GitHub Release assets (`macwall-frameworks-epic25-*.zip`),
+not in this repository's source tree. Each framework's license file ships inside the bundle next to
+its binary. The MIT-licensed frameworks carry no source obligation: their exact sources are the
+pinned revisions above, and the local modifications are tracked in this repository under
+`porting/`. Cyber Engine Tweaks is GPL-3.0 and is offered with complete corresponding source — a
+source archive of the patched tree, plus the patches and build notes in `porting/cet/`.
 
 ## Third-party mods
 
@@ -75,8 +84,8 @@ field or from the Nexus download name recorded in its `zip:` field.
 | Trigger Mode Control | `trigger_mode_control` | 13077 | |
 | Virtual Atelier | `virtual_atelier` | 2987 | |
 | Skip Intro Logos | `skip_intro_logos` | 10289 | |
-| Night City Alive - Combined Cyberware | `combined_cyberware_tweaks` | 9605 | |
-| Night City Alive - Unlocked Attachments | `unlocked_attachments` | — | TweakXL YAML by yakuzadeso |
+| Combined Cyberware | `combined_cyberware_tweaks` | 9605 | |
+| Unlocked Attachments | `unlocked_attachments` | — | TweakXL YAML by yakuzadeso |
 
 ## Related projects surveyed (no code included)
 

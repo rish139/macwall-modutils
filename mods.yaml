@@ -574,7 +574,7 @@ mods:
       manifest later (already installed).
 
   - id: combined_cyberware_tweaks
-    name: "Night City Alive - Combined Cyberware"
+    name: "Combined Cyberware"
     nexus: 9605
     version: "1.0.6"
     zip: null
@@ -596,7 +596,7 @@ mods:
       effects to iconic cyberware records. Needs TweakXL (not declared by the files).
 
   - id: unlocked_attachments
-    name: "Night City Alive - Unlocked Attachments"
+    name: "Unlocked Attachments"
     version: "1.0.1.8"
     zip: null
     batch: separate

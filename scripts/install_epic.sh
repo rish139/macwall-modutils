@@ -235,7 +235,7 @@ echo "  vanilla (Epic store) : \"$ROOT/scripts/launch_epic_vanilla.sh\""
 echo "  vanilla (direct)     : \"$ROOT/scripts/launch_epic_vanilla.sh\" --direct"
 echo "  modded               : \"$GAME/launch_epic_modded.sh\""
 echo
-echo "=== framework stack (status only; frameworks are installed separately) ==="
+echo "=== framework stack (status only; install with scripts/install_frameworks.sh) ==="
 for spec in \
   "RED4ext.dylib:red4ext/RED4ext.dylib" \
   "TweakXL:red4ext/plugins/TweakXL" \
@@ -250,4 +250,4 @@ for spec in \
     echo "  MISSING : $fw_name ($fw_rel)"
   fi
 done
-echo "frameworks are installed separately; this script does not install them."
+echo "frameworks come from scripts/install_frameworks.sh (release bundle); this script does not install them."
