@@ -1,4 +1,4 @@
-diff --color -ruN -x .git -x build -x *.dylib a/macos/CMakeLists.txt b/macos/CMakeLists.txt
+diff -ruN -x .git -x build -x *.dylib a/macos/CMakeLists.txt b/macos/CMakeLists.txt
 --- a/macos/CMakeLists.txt	2026-11-18 11:22:02
 +++ b/macos/CMakeLists.txt	2026-11-18 14:57:05
 @@ -146,7 +146,7 @@
@@ -10,7 +10,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/CMakeLists.txt b/macos/CMa
  string(FIND "${SDK_RELOC_TEXT}" "${SDK_ROWS_MARKER}" SDK_ROWS_POS)
  if(SDK_ROWS_POS EQUAL -1)
      message(FATAL_ERROR "R16a: the anchor row (CGlobalFunction_ctor) is not in ${SDK_RELOC}. Update the anchor in CMakeLists.txt.")
-diff --color -ruN -x .git -x build -x *.dylib a/macos/MacAddressResolver.cpp b/macos/MacAddressResolver.cpp
+diff -ruN -x .git -x build -x *.dylib a/macos/MacAddressResolver.cpp b/macos/MacAddressResolver.cpp
 --- a/macos/MacAddressResolver.cpp	2026-11-18 12:41:40
 +++ b/macos/MacAddressResolver.cpp	2026-12-18 12:09:01
 @@ -16,119 +16,119 @@
@@ -228,7 +228,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/MacAddressResolver.cpp b/m
          // R16a. SDK hashes the vendored SDK table lacks. Shared with the SDK header overlay (see CMakeLists.txt).
  #include "MacSdkRows.inc"
      };
-diff --color -ruN -x .git -x build -x *.dylib a/macos/MacEngine.cpp b/macos/MacEngine.cpp
+diff -ruN -x .git -x build -x *.dylib a/macos/MacEngine.cpp b/macos/MacEngine.cpp
 --- a/macos/MacEngine.cpp	2026-11-18 11:22:02
 +++ b/macos/MacEngine.cpp	2026-11-18 15:29:51
 @@ -449,7 +449,7 @@
@@ -240,7 +240,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/MacEngine.cpp b/macos/MacE
      if (*cell == nullptr)
      {
          MAC_DIAG( "[selftest] R18 jobs: the job dispatcher does not exist yet, test not started\n");
-diff --color -ruN -x .git -x build -x *.dylib a/macos/MacR16a.cpp b/macos/MacR16a.cpp
+diff -ruN -x .git -x build -x *.dylib a/macos/MacR16a.cpp b/macos/MacR16a.cpp
 --- a/macos/MacR16a.cpp	2026-11-18 11:22:02
 +++ b/macos/MacR16a.cpp	2026-11-18 15:29:51
 @@ -30,9 +30,9 @@
@@ -256,7 +256,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/MacR16a.cpp b/macos/MacR16
  };
  
  struct Tally
-diff --color -ruN -x .git -x build -x *.dylib a/macos/MacR16b.cpp b/macos/MacR16b.cpp
+diff -ruN -x .git -x build -x *.dylib a/macos/MacR16b.cpp b/macos/MacR16b.cpp
 --- a/macos/MacR16b.cpp	2026-11-18 11:22:02
 +++ b/macos/MacR16b.cpp	2026-11-18 14:35:58
 @@ -41,7 +41,7 @@
@@ -268,7 +268,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/MacR16b.cpp b/macos/MacR16
  constexpr uintptr_t kIsSavingLockedSlot = 0x178; // Mac offset (Windows 0x170, shifted by the second destructor slot)
  constexpr uintptr_t kSlotFirst = 0x00;
  constexpr uintptr_t kSlotLast = 0x1D0;           // inclusive, covers IScriptable up to a few slots past OnUninitialize
-diff --color -ruN -x .git -x build -x *.dylib a/macos/MacR19.cpp b/macos/MacR19.cpp
+diff -ruN -x .git -x build -x *.dylib a/macos/MacR19.cpp b/macos/MacR19.cpp
 --- a/macos/MacR19.cpp	2026-11-18 11:22:02
 +++ b/macos/MacR19.cpp	2026-11-18 15:29:51
 @@ -207,7 +207,7 @@
@@ -280,7 +280,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/MacR19.cpp b/macos/MacR19.
      auto* loader = Red::ResourceLoader::Get();
      MAC_DIAG( "[selftest] R19 ResourceLoader: cell=%p Get()=%p\n", *cell, static_cast<void*>(loader));
      Mac::R19Check(loader != nullptr && static_cast<void*>(loader) == *cell, "ResourceLoader::Get() is the pointer in the data cell");
-diff --color -ruN -x .git -x build -x *.dylib a/macos/MacScriptValidator.cpp b/macos/MacScriptValidator.cpp
+diff -ruN -x .git -x build -x *.dylib a/macos/MacScriptValidator.cpp b/macos/MacScriptValidator.cpp
 --- a/macos/MacScriptValidator.cpp	2026-11-18 11:22:02
 +++ b/macos/MacScriptValidator.cpp	2026-11-18 14:35:58
 @@ -75,7 +75,7 @@
@@ -292,7 +292,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/MacScriptValidator.cpp b/m
  constexpr uint8_t kOpNew = Raw::ScriptOpCodes::New;   // 48
  constexpr uint8_t kOpCast = Raw::ScriptOpCodes::Cast; // 90
  
-diff --color -ruN -x .git -x build -x *.dylib a/macos/MacSdkRows.inc b/macos/MacSdkRows.inc
+diff -ruN -x .git -x build -x *.dylib a/macos/MacSdkRows.inc b/macos/MacSdkRows.inc
 --- a/macos/MacSdkRows.inc	2026-11-18 12:41:40
 +++ b/macos/MacSdkRows.inc	2026-11-18 14:35:58
 @@ -6,53 +6,53 @@
@@ -393,10 +393,24 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/MacSdkRows.inc b/macos/Mac
 +        { 422530722,  0x40226DC },  // UpdateRegistrar_RegisterBucketUpdate. void(registrar, mask, stage, CClass*, name, callback&&, w6 = 0xD): live on Mac (all 64 game call sites pass 0xD). Windows 0x62575C.
 +        { 427642532, 0x40226DC },  // UpdateRegistrar_RegisterBucketUpdate: the 2.5 hash of the same function (upstream 0f5eba42a renamed it)
 +        { 4125893577, 0x1b48ca4 },  // DeferredDataBuffer_LoadAsync. LoadResult(DeferredDataBuffer*, int64 a3): a 16 byte result through x8 whose JobHandle is at result+8 (the game never writes result+0); Windows: JobHandle* out in rdx. R22 body twin of Windows 0xB0762C: lock byte at this+0x55 (xchg / swpalb), counter at this+0x50, a JobQueue, the load job; callers include the ArchiveXL resource patch (compiledData.LoadAsync).
-diff --color -ruN -x .git -x build -x *.dylib a/macos/MacSupport.cpp b/macos/MacSupport.cpp
+diff -ruN -x .git -x build -x *.dylib a/macos/MacSupport.cpp b/macos/MacSupport.cpp
 --- a/macos/MacSupport.cpp	2026-11-18 11:22:02
-+++ b/macos/MacSupport.cpp	2026-11-18 15:06:00
-@@ -60,12 +60,12 @@
++++ b/macos/MacSupport.cpp	2026-12-19 10:33:54
+@@ -40,6 +40,13 @@
+ // ScriptableService subclass written in redscript) frees it through Allocator<PoolScript>, which looks the pool up
+ // in this vault. Without the entry the lookup returns null and the free faults at +0x10.
+ constexpr uint64_t kTagScript = 0x40;
++// R23 (2026-12-19). Engine/reference-count/default pools. A Codeware C++ path that allocates through
++// Memory::DefaultAllocator (ResourceTokenWrapper::RegisterCallback, game containers) looks its pool up in this
++// vault; without the entry the lookup returns null and the alloc faults at +0x10 (HUD Painter's preset
++// "Activate" crashed in Allocator<PoolDefault>::Alloc). Same rows as Mod Settings' MacVault (R42c / ArchiveXL R22).
++constexpr uint64_t kTagEngine = 0x50;
++constexpr uint64_t kTagRefCount = 0x60;
++constexpr uint64_t kTagDefault = 0x70;
+ 
+ struct GameBlock
+ {
+@@ -60,12 +67,16 @@
  };
  
  PoolOps g_pools[] = {
@@ -412,10 +426,41 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/MacSupport.cpp b/macos/Mac
 +    // R15. Epic 2.5 exports verified with nm. These were Steam RVAs (0x4E33A00...), so every dlsym check
 +    // mismatched and alloc through the vault returned null.
 +    {"10PoolScript", kTagScript, {0x2DA17AC, 0x2DA18C8, 0x2DA19F4, 0x2DA1B2C, 0x2DA1C10}, nullptr, nullptr, nullptr, nullptr, nullptr},
++    // R23. PoolEngine / PoolRefCount / PoolDefault (Epic 2.5.0 rows from Mod Settings' MacVault g_pools).
++    {"10PoolEngine", kTagEngine, {0x1F7C4, 0x1F8E0, 0x1FA0C, 0x1FB44, 0x1FC28}, nullptr, nullptr, nullptr, nullptr, nullptr},
++    {"12PoolRefCount", kTagRefCount, {0x1FEAC, 0x1FFC8, 0x200F4, 0x2022C, 0x20310}, nullptr, nullptr, nullptr, nullptr, nullptr},
++    {"11PoolDefault", kTagDefault, {0x222CC, 0x22494, 0x22664, 0x22838, 0x2291C}, nullptr, nullptr, nullptr, nullptr, nullptr},
  };
  
  const char* kPoolSuffixes[5] = {
-@@ -844,14 +844,14 @@
+@@ -83,6 +94,9 @@
+ RED4ext::Memory::PoolStorage g_functionStorage;
+ RED4ext::Memory::PoolStorage g_propertyStorage;
+ RED4ext::Memory::PoolStorage g_scriptStorage; // R14
++RED4ext::Memory::PoolStorage g_engineStorage;   // R23
++RED4ext::Memory::PoolStorage g_refCountStorage; // R23
++RED4ext::Memory::PoolStorage g_defaultStorage;  // R23
+ bool g_vaultReady = false;
+ 
+ uintptr_t GameBase()
+@@ -170,10 +184,16 @@
+     std::memset(&g_functionStorage, 0, sizeof(g_functionStorage));
+     std::memset(&g_propertyStorage, 0, sizeof(g_propertyStorage));
+     std::memset(&g_scriptStorage, 0, sizeof(g_scriptStorage)); // R14
++    std::memset(&g_engineStorage, 0, sizeof(g_engineStorage));     // R23
++    std::memset(&g_refCountStorage, 0, sizeof(g_refCountStorage)); // R23
++    std::memset(&g_defaultStorage, 0, sizeof(g_defaultStorage));   // R23
+     FillPool(0, "PoolRTTI", g_rttiStorage, kTagRtti);
+     FillPool(1, "PoolRTTIFunction", g_functionStorage, kTagFunction);
+     FillPool(2, "PoolRTTIProperty", g_propertyStorage, kTagProperty);
+     FillPool(3, "PoolScript", g_scriptStorage, kTagScript); // R14
++    FillPool(4, "PoolEngine", g_engineStorage, kTagEngine);       // R23
++    FillPool(5, "PoolRefCount", g_refCountStorage, kTagRefCount); // R23
++    FillPool(6, "PoolDefault", g_defaultStorage, kTagDefault);    // R23
+ 
+     const uintptr_t base = GameBase();
+     g_vaultSymbolsOk = true;
+@@ -844,14 +864,14 @@
  
  namespace
  {
@@ -436,7 +481,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/MacSupport.cpp b/macos/Mac
  constexpr uint64_t kGameInstanceMagic = 0x415643ff7bULL; // mov #0xff7b; movk #0x5643, lsl 16; movk #0x41, lsl 32
  
  using GameInstanceCtor_t = void* (*)(void*);
-diff --color -ruN -x .git -x build -x *.dylib a/macos/MacV1.cpp b/macos/MacV1.cpp
+diff -ruN -x .git -x build -x *.dylib a/macos/MacV1.cpp b/macos/MacV1.cpp
 --- a/macos/MacV1.cpp	2026-11-18 11:22:02
 +++ b/macos/MacV1.cpp	2026-11-18 14:35:58
 @@ -28,7 +28,7 @@
@@ -448,7 +493,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/MacV1.cpp b/macos/MacV1.cp
  
  // The first eight instructions of the wrapper in 2.5.0: stp x24,x23,[sp,#-0x40]!; stp x22,x21; stp x20,x19; stp x29,x30; add x29,sp,#0x30;
  // mov x21,x2; mov x20,x1; mov x19,x0.
-diff --color -ruN -x .git -x build -x *.dylib a/macos/hook-offsets.txt b/macos/hook-offsets.txt
+diff -ruN -x .git -x build -x *.dylib a/macos/hook-offsets.txt b/macos/hook-offsets.txt
 --- a/macos/hook-offsets.txt	2026-11-18 11:22:02
 +++ b/macos/hook-offsets.txt	2026-11-18 15:39:51
 @@ -1,42 +1,42 @@
@@ -533,7 +578,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/macos/hook-offsets.txt b/macos/h
 +0x4d10f70  # InkSpawner_FinishAsyncSpawn
 +0x4d3b194  # InkWidget_ScriptAddChild
 +0x4d4f52c  # InkWidget_ScriptReparent
-diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/CallbackSystem.hpp b/src/App/Callback/CallbackSystem.hpp
+diff -ruN -x .git -x build -x *.dylib a/src/App/Callback/CallbackSystem.hpp b/src/App/Callback/CallbackSystem.hpp
 --- a/src/App/Callback/CallbackSystem.hpp	2026-11-18 11:22:03
 +++ b/src/App/Callback/CallbackSystem.hpp	2026-12-18 00:02:19
 @@ -2,6 +2,7 @@
@@ -560,7 +605,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/CallbackSystem.
  
              if (callbacksIt == m_callbacksByEvent.end())
                  return false;
-diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/CallbackSystemHandler.hpp b/src/App/Callback/CallbackSystemHandler.hpp
+diff -ruN -x .git -x build -x *.dylib a/src/App/Callback/CallbackSystemHandler.hpp b/src/App/Callback/CallbackSystemHandler.hpp
 --- a/src/App/Callback/CallbackSystemHandler.hpp	2026-11-18 11:22:03
 +++ b/src/App/Callback/CallbackSystemHandler.hpp	2026-12-18 00:02:28
 @@ -3,6 +3,7 @@
@@ -594,7 +639,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/CallbackSystemH
          return ok;
      }
  
-diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/Controllers/RawInputHook.hpp b/src/App/Callback/Controllers/RawInputHook.hpp
+diff -ruN -x .git -x build -x *.dylib a/src/App/Callback/Controllers/RawInputHook.hpp b/src/App/Callback/Controllers/RawInputHook.hpp
 --- a/src/App/Callback/Controllers/RawInputHook.hpp	2026-11-18 11:22:03
 +++ b/src/App/Callback/Controllers/RawInputHook.hpp	2026-12-17 22:49:43
 @@ -5,6 +5,9 @@
@@ -682,7 +727,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/Controllers/Raw
              {
                  if (input.action != Red::EInputAction::IACT_None && input.key != Red::EInputKey::IK_None)
                  {
-diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/MacDispatchDiag.hpp b/src/App/Callback/MacDispatchDiag.hpp
+diff -ruN -x .git -x build -x *.dylib a/src/App/Callback/MacDispatchDiag.hpp b/src/App/Callback/MacDispatchDiag.hpp
 --- a/src/App/Callback/MacDispatchDiag.hpp	1970-01-01 01:00:00
 +++ b/src/App/Callback/MacDispatchDiag.hpp	2026-12-18 00:02:10
 @@ -0,0 +1,128 @@
@@ -814,7 +859,7 @@ diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/MacDispatchDiag
 +}
 +
 +#endif
-diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/Targets/InputTarget.hpp b/src/App/Callback/Targets/InputTarget.hpp
+diff -ruN -x .git -x build -x *.dylib a/src/App/Callback/Targets/InputTarget.hpp b/src/App/Callback/Targets/InputTarget.hpp
 --- a/src/App/Callback/Targets/InputTarget.hpp	2026-11-18 11:22:03
 +++ b/src/App/Callback/Targets/InputTarget.hpp	2026-12-18 00:02:28
 @@ -2,6 +2,9 @@
@@ -841,7 +886,97 @@ diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/Targets/InputTa
  
          if (key != Red::EInputKey::IK_None && key != event->key)
              return false;
-diff --color -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/src/App/UI/WidgetSpawningService.cpp
+diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetBuildingService.cpp b/src/App/UI/WidgetBuildingService.cpp
+--- a/src/App/UI/WidgetBuildingService.cpp	2026-11-18 11:22:03
++++ b/src/App/UI/WidgetBuildingService.cpp	2026-12-18 10:55:58
+@@ -1,4 +1,5 @@
+ #include "WidgetBuildingService.hpp"
++#include "App/UI/inkComponent.hpp"
+ #if defined(__APPLE__)
+ #include "MacEngine.hpp"
+ #include "MacR20.hpp"
+@@ -25,6 +26,8 @@
+     static auto& counter = Mac::HookCount("InkWidget_ScriptReparent");
+     Mac::Hit(counter);
+ #endif
++    SyncComponentHandle(aWidget);
++
+     if (!aWidget->layerProxy)
+     {
+         AttachWidgetTree(Red::AsHandle(aWidget));
+@@ -37,14 +40,18 @@
+     static auto& counter = Mac::HookCount("InkCompoundWidget_ScriptAddChild");
+     Mac::Hit(counter);
+ #endif
+-    if (aParent->layerProxy)
++    Red::Handle<Red::inkWidget> widget;
+     {
+-        Red::Handle<Red::inkWidget> widget;
+-        {
+-            std::shared_lock _(aParent->children->lock);
+-            widget = *(aParent->children->children.End() - 1);
+-        }
++        std::shared_lock _(aParent->children->lock);
++        if (aParent->children->children.IsEmpty())
++            return;
++        widget = *(aParent->children->children.End() - 1);
++    }
+ 
++    SyncComponentHandle(widget.instance);
++
++    if (aParent->layerProxy)
++    {
+         AttachWidgetTree(widget);
+     }
+ }
+@@ -55,6 +62,8 @@
+     static auto& counter = Mac::HookCount("InkLogicController_OnInitialize");
+     Mac::Hit(counter);
+ #endif
++    SyncComponentController(aController);
++
+     const bool legacy = IsLegacyController(aController);
+     if (!legacy)
+     {
+@@ -165,6 +174,26 @@
+     aController->OnInitialize();
+ 
+     return true;
++}
++
++void App::WidgetBuildingService::SyncComponentController(Red::inkLogicController* aController)
++{
++    if (!aController)
++        return;
++
++    static const auto* componentType = Red::GetClass<App::inkComponent>();
++    if (componentType && aController->GetType()->IsA(componentType))
++    {
++        static_cast<App::inkComponent*>(aController)->SyncRootHandle();
++    }
++}
++
++void App::WidgetBuildingService::SyncComponentHandle(Red::inkWidget* aWidget)
++{
++    if (!aWidget || !aWidget->logicController)
++        return;
++
++    SyncComponentController(aWidget->logicController.instance);
+ }
+ 
+ bool App::WidgetBuildingService::IsLegacyController(Red::inkLogicController* aController)
+diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetBuildingService.hpp b/src/App/UI/WidgetBuildingService.hpp
+--- a/src/App/UI/WidgetBuildingService.hpp	2026-11-17 21:01:56
++++ b/src/App/UI/WidgetBuildingService.hpp	2026-12-18 10:55:53
+@@ -26,5 +26,7 @@
+     static void OnInitializeController(Red::inkLogicController* aController);
+ 
+     inline static bool IsLegacyController(Red::inkLogicController* aController);
++    static void SyncComponentHandle(Red::inkWidget* aWidget);
++    static void SyncComponentController(Red::inkLogicController* aController);
+ };
+ }
+diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/src/App/UI/WidgetSpawningService.cpp
 --- a/src/App/UI/WidgetSpawningService.cpp	2026-11-18 11:22:03
 +++ b/src/App/UI/WidgetSpawningService.cpp	2026-12-18 12:13:44
 @@ -5,6 +5,11 @@
@@ -962,3 +1097,69 @@ diff --color -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService
  #if defined(__APPLE__)
      {
          static auto& counter = Mac::HookCount("InkSpawner_FinishAsyncSpawn");
+diff -ruN -x .git -x build -x *.dylib a/src/App/UI/inkComponent.hpp b/src/App/UI/inkComponent.hpp
+--- a/src/App/UI/inkComponent.hpp	2026-11-17 21:01:56
++++ b/src/App/UI/inkComponent.hpp	2026-12-18 10:55:39
+@@ -2,6 +2,11 @@
+ 
+ #include "Red/InkCore.hpp"
+ 
++#if defined(__APPLE__)
++#include <atomic>
++#include <cstdio>
++#endif
++
+ namespace App
+ {
+ struct inkComponent : Red::inkLogicController
+@@ -23,6 +28,7 @@
+ 
+     void OnInitialize() override
+     {
++        SyncRootHandle();
+         detached.Reset();
+ 
+         Raw::inkLogicController::OnInitialize(this);
+@@ -37,6 +43,42 @@
+     {
+         Raw::inkLogicController::OnArrangeChildrenComplete(this);
+     }
++
++#if defined(__APPLE__)
++    // OnConstruct runs while the game is still constructing the object, before it wraps it in a handle. ToHandle then
++    // makes a reference count of its own (ref is empty at that point), and the game's wrapper (inlined on macOS)
++    // installs a second one, so the root widget's logicController and the script's references count separately: when
++    // the script's count reaches zero the component is freed while the root still points at it, and the memory is reused
++    // by another class (Virtual Atelier: Results / store clicks dispatched through a foreign object, MacWall guard #3
++    // dropped them -> blank page). Re-point the root's handle at the object's current count once the game has wrapped it.
++    // The orphaned count is left as is: releasing it would destroy the object a second time.
++    // Ported from WisperingtoYou/cp2077-macos-modkit patches/Codeware.diff (inkComponent.hpp, WidgetBuildingService.cpp).
++    void SyncRootHandle()
++    {
++        auto root = widget.Lock();
++        if (!root)
++            return;
++
++        auto& handle = root->logicController;
++        if (handle.instance == this && ref.instance == this && ref.refCount && handle.refCount != ref.refCount &&
++            ref.refCount->IncRefIfNotZero())
++        {
++            handle.refCount = ref.refCount;
++
++            static std::atomic<uint32_t> s_synced{0};
++            const auto n = ++s_synced;
++            if (n <= 4 || (n & (n - 1)) == 0)
++            {
++                std::fprintf(stderr, "[cw] inkComponent root handle resynced #%u (%s)\n", n,
++                             GetType() ? GetType()->name.ToString() : "-");
++            }
++        }
++    }
++#else
++    void SyncRootHandle()
++    {
++    }
++#endif
+ 
+     bool IsAttached()
+     {

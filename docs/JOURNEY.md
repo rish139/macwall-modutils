@@ -19,8 +19,9 @@ in the RED4ext address DB** to pass a loader gate.
 
 Ending point: **all four frameworks run on the Epic 2.5 build** — TweakXL 1.11.4, ArchiveXL
 1.27.4, Codeware 1.21.2, and CET 1.38.0 (rebuilt as 1.38.1 before the stack settled) — with four plugins loaded, zero hook attach failures, and a
-clean boot to the main menu. (The stack has since grown to six plugins — Mod Settings 0.2.30 and
-MacWall Gateway 1.5.1 joined it; see `docs/LESSONS.md` for the current state.)
+clean boot to the main menu. (The stack has since grown to eight frameworks — Mod Settings 0.2.30,
+MacWall Gateway 1.5.1 and the two dependency framework plugins RedData 0.11.1 and RedFileSystem
+0.16.1 joined it; see `docs/LESSONS.md` for the current state.)
 
 The single most important discovery: **the standard Codeware never reads the RED4ext address DB.**
 It carries its own hard-coded Steam-2.5 address tables (`MacRows`, the SDK `macOSAddressTable`,

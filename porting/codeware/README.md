@@ -22,13 +22,27 @@ What it contains:
 - `InkWidgetLibrary_AsyncSpawnFromLocal` rows moved to the live function `0x4CFBC58`
   (`docs/RE_NOTES.md`); the old `0x4cfbd84` has no callers, so async `Item:Controller` spawns
   (Virtual Atelier's grid rows) were never split.
+- Vault pools `PoolEngine`, `PoolRefCount` and `PoolDefault` (R23, 2026-12-19) in
+  `macos/MacSupport.cpp` — the same Epic 2.5.0 rows per pool as Mod Settings' `MacVault`
+  (`porting/modsettings/macos/MacVault.cpp`, R42c, from ArchiveXL R22). The vault had registered
+  only four pools (`PoolRTTI`, `PoolRTTIFunction`, `PoolRTTIProperty`, `PoolScript`), so any
+  Codeware C++ path allocating through `Memory::DefaultAllocator` got a null pool lookup and
+  faulted at `+0x10`: HUD Painter's preset "Activate" → `ResourceTokenWrapper::RegisterCallback`
+  → `Allocator<PoolDefault>::Alloc` (`[crash] signal=11 code=2 addr=0x10`). The release bundle
+  (`out/macwall-frameworks-epic25-*.zip`) was built before this fix and must be rebuilt to carry it.
 
-Rebuild (on a fresh copy of the upstream tree, apply the diff first):
+Rebuild (on a fresh copy of the upstream tree, apply the diff first; the SDK must carry the Epic
+row overlay, e.g. `out/sdk-patched`, and fmt/spdlog can come from local clones so FetchContent
+stays offline):
 
 ```sh
 SRC=<codeware-src>       # e.g. a copy of upstream/codeware-codeman101
 BUILD=<codeware-build>
+SDK=<sdk-with-epic-rows> # e.g. out/sdk-patched
 (cd "$SRC" && patch -p1 < <repo>/porting/codeware/codeware-epic25-mac.diff)   # fresh copy only
+cmake -S "$SRC/macos" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DRED4EXT_SDK_DIR="$SDK" \
+  -DFETCHCONTENT_SOURCE_DIR_FMT=<fmt-src> -DFETCHCONTENT_SOURCE_DIR_SPDLOG=<spdlog-src>
 cmake --build "$BUILD" -j 10
 codesign --force --sign - "$BUILD/Codeware.dylib"
 python3 tools/preflight.py --dylib "$BUILD/Codeware.dylib"

@@ -850,7 +850,7 @@ fn readiness_checks(app: &App) -> Vec<(bool, String)> {
     let stale = app.repo.cache.input_stale;
     vec![
         (app.repo.game_present, "game".to_string()),
-        (ok, format!("plugins {loaded}/{expected}")),
+        (ok, format!("frameworks {loaded}/{expected}")),
         (app.repo.cache.modded_blob, "scripts".to_string()),
         (
             !stale,
@@ -901,7 +901,7 @@ fn render_recent_runs(f: &mut Frame, app: &App, x0: u16, y: u16, width: u16, max
                 .map(|secs| format!("{secs:.1}s"))
                 .unwrap_or_else(|| "—".to_string());
             let plugins = match v.plugins_loaded {
-                Some(p) => format!("{p} plugins"),
+                Some(p) => format!("{p} frameworks"),
                 None => "—".to_string(),
             };
             (glyph, col, v.tag_or(), dur, plugins, ago(v.file_mtime))
@@ -998,7 +998,7 @@ fn status_microline(app: &App, max_w: u16) -> Option<Vec<Span<'static>>> {
     let mut segs: Vec<Vec<Span<'static>>> = vec![
         vec![s(
             format!(
-                "{} {loaded}/{expected} plugins",
+                "{} {loaded}/{expected} frameworks",
                 if ok { "●" } else { "✕" }
             ),
             fg(FAINT),
@@ -1392,365 +1392,211 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
 
 // ----------------------------------------------------------------- overview
 
-/// OVERVIEW body: dossier card, four equal stat tiles, then the mod-set /
-/// frameworks / recent-boots row (two columns below 92 content cols). All
-/// interior rows are computed and column-aligned — no hand padding.
+/// OVERVIEW body: a redesigned system dossier card (brand + identity, hairline, and
+/// flowing status chips — stack health, mod set, boots/reports) followed by the
+/// mod-set / frameworks / recent-boots panels.
 fn draw_overview(f: &mut Frame, app: &App, area: Rect) {
     let w = area.width as usize;
     let h = area.height as usize;
     if w == 0 || h < 6 {
         return;
     }
-    let wide = w >= 92;
-    let dossier_h: u16 = if h >= 28 {
-        if wide {
-            7
-        } else {
-            6
-        }
-    } else {
-        5
-    };
+    let inner_w = area.width.saturating_sub(2) as usize;
+    let want = dossier_lines(app, inner_w.max(1)).len() as u16 + 2;
+    let dossier_h = want.min((h as u16).saturating_sub(4)).max(3);
     let rows = Layout::vertical([
         Constraint::Length(dossier_h), // system dossier card
-        Constraint::Length(1),         // gap
-        Constraint::Length(4),         // four stat tiles
         Constraint::Length(1),         // gap
         Constraint::Min(3),            // mod set / frameworks / recent boots
     ])
     .split(area);
 
-    draw_hero(f, app, rows[0], w >= 96);
-    draw_tiles(f, app, rows[2]);
-    draw_overview_panels(f, app, rows[4]);
+    draw_hero(f, app, rows[0]);
+    draw_overview_panels(f, app, rows[2]);
 }
 
-fn draw_hero(f: &mut Frame, app: &App, area: Rect, wide: bool) {
+fn draw_hero(f: &mut Frame, app: &App, area: Rect) {
     let inner = panel(f, area, "system dossier", false);
     if inner.width == 0 || inner.height == 0 {
         return;
     }
-    if wide {
-        let cols = Layout::horizontal([Constraint::Length(36), Constraint::Min(0)]).split(inner);
-        let logo = vec![
-            Line::from(Span::styled("MACWALL-TUI", bold(YELLOW))),
-            Line::from(Span::styled("epic 2.5 — macos toolkit", fg(FAINT))),
-        ];
-        para_clipped(f, cols[0], logo);
-        let info = dossier_lines(app, cols[1].width as usize);
-        para_clipped(f, cols[1], info);
-    } else {
-        let w = inner.width as usize;
-        let lines: Vec<Line<'static>> = vec![
-            Line::from(Span::styled("MACWALL-TUI", bold(YELLOW))),
-            dossier_status_line(app, w),
-            Line::from(Span::styled(
-                fit_path(&shorten_home(&app.repo.game.to_string_lossy()), w),
-                fg(FAINT),
-            )),
-        ];
-        para_clipped(f, inner, lines);
-    }
+    let lines = dossier_lines(app, inner.width as usize);
+    para_clipped(f, inner, lines);
 }
 
 fn fit_path(s: &str, width: usize) -> String {
     fit(s, width)
 }
 
-fn dossier_status_line(app: &App, width: usize) -> Line<'static> {
-    let loaded = app.repo.plugins_present();
-    let expected = app.repo.plugins_expected();
-    let ok = loaded == expected && expected > 0;
-    let (col, glyph, label) = if ok {
-        (GREEN, "●", "SYSTEM READY")
-    } else {
-        (RED, "✕", "PLUGINS MISSING")
-    };
-    let left: Vec<Span<'static>> = vec![
-        tag(glyph, col),
-        s(format!(" {label}"), Style::default().fg(col)),
-        s(format!("  {loaded}/{expected} plugins"), fg(DIM)),
-    ];
-    let mut right: Vec<Span<'static>> = Vec::new();
-    if let Some(v) = app.repo.latest_verdict() {
-        let (c, g) = if v.pass() { (GREEN, "✓") } else { (RED, "✗") };
-        right.push(tag(g, c));
-        right.push(s(" LAST BOOT", fg(DIM)));
-        if let Some(secs) = v.menu_s() {
-            right.push(s(format!("  menu {:.1}s", secs), fg(DIM)));
-        } else if let Some(secs) = v.run_s {
-            right.push(s(format!("  ran {:.1}s", secs), fg(DIM)));
-        }
-    }
-    row_left_right(left, right, width)
+/// One status chip: a coloured glyph, a dim label and a value.
+fn chip(glyph: &str, gcol: Color, label: &str, value: &str, vcol: Color) -> Vec<Span<'static>> {
+    vec![
+        s(format!("{glyph} "), fg(gcol)),
+        s(format!("{label} "), fg(DIM)),
+        s(value.to_string(), fg(vcol)),
+    ]
 }
 
-fn dossier_lines(app: &App, width: usize) -> Vec<Line<'static>> {
-    let mut lines = Vec::new();
-    lines.push(Line::from(vec![
-        s("CYBERPUNK 2077", fg(TEXT)),
-        s(
-            format!("   EPIC {} · macOS arm64", app.repo.db.game_version),
-            fg(DIM),
-        ),
-    ]));
-    lines.push(dossier_status_line(app, width));
-    // anchors: stat left, game-DB sync state right-aligned
-    let left = vec![
-        s("ANCHORS  ", fg(DIM)),
-        s(format!("{} verified", app.repo.db.verified), fg(TEXT)),
-        s(format!("  of {}", app.repo.db.total), fg(DIM)),
-    ];
-    let sync = match app.repo.cache.game_db_synced {
-        Some(true) => vec![tag("game DB synced", GREEN)],
-        Some(false) => vec![tag("game DB differs", AMBER)],
-        None => vec![tag("game DB missing", FAINT)],
-    };
-    lines.push(row_left_right(left, sync, width));
-    lines.push(Line::from(Span::styled(
-        fit_path(&shorten_home(&app.repo.game.to_string_lossy()), width),
-        fg(FAINT),
-    )));
-    if let Some(v) = app.repo.latest_verdict() {
-        let (col, glyph) = if v.pass() { (GREEN, "✓") } else { (RED, "✗") };
-        let mut sp = vec![
-            tag(format!("{glyph} "), col),
-            tag(format!("{:<4}", v.verdict), col),
-            s(format!("  {}", v.tag_or()), fg(TEXT)),
-        ];
-        if let Some(secs) = v.menu_s() {
-            sp.push(s(format!("   menu {:.1}s", secs), fg(DIM)));
-        } else if let Some(secs) = v.run_s {
-            sp.push(s(format!("   ran {:.1}s", secs), fg(DIM)));
+/// Greedy flow layout: chips separated by three cells, wrapping to new lines.
+fn flow_chips(chips: Vec<Vec<Span<'static>>>, width: usize) -> Vec<Line<'static>> {
+    const GAP: usize = 3;
+    let mut lines: Vec<Line<'static>> = Vec::new();
+    let mut cur: Vec<Span<'static>> = Vec::new();
+    let mut cur_w = 0usize;
+    for chip in chips {
+        let cw = spans_width(&chip);
+        if !cur.is_empty() && cur_w + GAP + cw > width {
+            lines.push(Line::from(cur));
+            cur = Vec::new();
+            cur_w = 0;
         }
-        if let Some(p) = v.plugins_loaded {
-            sp.push(s(format!(" · {p} plugins"), fg(DIM)));
+        if !cur.is_empty() {
+            cur.push(s(" ".repeat(GAP), Style::default()));
+            cur_w += GAP;
         }
-        sp.push(s(format!(" · {}", ago(v.file_mtime)), fg(FAINT)));
-        lines.push(Line::from(sp));
-    } else {
-        lines.push(Line::from(s("no boot verdicts yet", fg(FAINT))));
+        cur.extend(chip);
+        cur_w += cw;
+    }
+    if !cur.is_empty() {
+        lines.push(Line::from(cur));
     }
     lines
 }
 
-/// Four equal stat tiles centred as a row. Each tile has a headline row and a
-/// caption row, left-aligned phrases that shorten at narrow widths instead of
-/// clipping; tile widths are computed so columns line up across cards.
-fn draw_tiles(f: &mut Frame, app: &App, area: Rect) {
-    let cols = equal_cols(area, 4);
-    if cols.is_empty() {
-        return;
-    }
+/// The system dossier: brand + game identity, install path, a hairline rule, then
+/// three flowing chip groups — stack health, mod set, and boot/report activity.
+/// Everything wraps by width, so the same design serves wide and narrow terminals.
+fn dossier_lines(app: &App, width: usize) -> Vec<Line<'static>> {
+    let w = width.max(1);
+    let mut lines: Vec<Line<'static>> = Vec::new();
 
-    // 1. plugins
-    {
-        let inner = panel(f, cols[0], "PLUGINS", false);
-        let w = inner.width as usize;
-        if w > 0 && inner.height > 0 {
-            let loaded = app.repo.plugins_present();
-            let expected = app.repo.plugins_expected();
-            let ok = loaded == expected && expected > 0;
-            let load_col = if ok { GREEN } else { RED };
-            let load_txt = if ok { "all loaded" } else { "MISSING" };
-            let val = format!("{loaded}/{expected}");
-            let line1 = if val.chars().count() + 1 + load_txt.chars().count() <= w {
-                Line::from(vec![
-                    s(val, fg(TEXT)),
-                    s(" ", Style::default()),
-                    s(load_txt, fg(load_col)),
-                ])
-            } else {
-                Line::from(vec![
-                    s(val, fg(TEXT)),
-                    s(" ", Style::default()),
-                    s(if ok { "✓" } else { "✗" }, fg(load_col)),
-                ])
-            };
-            let blob = app.repo.cache.modded_blob;
-            let cache_col = if blob { DIM } else { AMBER };
-            let cache_txt = if blob { "compiled" } else { "missing" };
-            let line2 = if "scripts ".len() + cache_txt.len() <= w {
-                Line::from(vec![
-                    s("scripts ", fg(DIM)),
-                    s(cache_txt, fg(cache_col)),
-                ])
-            } else {
-                Line::from(vec![
-                    s("scripts ", fg(DIM)),
-                    s(
-                        if blob { "✓" } else { "✗" },
-                        fg(if blob { GREEN } else { AMBER }),
-                    ),
-                ])
-            };
-            para_clipped(f, inner, vec![line1, line2]);
-        }
-    }
+    let brand = vec![
+        Span::styled("MACWALL-TUI", bold(YELLOW)),
+        s("   epic 2.5 — macos toolkit", fg(FAINT)),
+    ];
+    let identity = vec![
+        s("CYBERPUNK 2077", fg(TEXT)),
+        if w >= 96 {
+            s(
+                format!("  ·  EPIC {}  ·  macOS arm64", app.repo.db.game_version),
+                fg(DIM),
+            )
+        } else {
+            s(format!("  ·  EPIC {}", app.repo.db.game_version), fg(DIM))
+        },
+    ];
+    lines.push(row_left_right(brand, identity, w));
+    lines.push(Line::from(Span::styled(
+        fit_path(&shorten_home(&app.repo.game.to_string_lossy()), w),
+        fg(FAINT),
+    )));
+    lines.push(Line::from(s("─".repeat(w), fg(FAINT))));
 
-    // 2. addresses
-    {
-        let inner = panel(f, cols[1], "ADDRESSES", false);
-        let w = inner.width as usize;
-        if w > 0 && inner.height > 0 {
-            let verified = app.repo.db.verified;
-            let total = app.repo.db.total;
-            let phrase = format!("{verified} verified of {total}");
-            let compact = format!("{verified}✓ of {total}");
-            let line1 = if phrase.chars().count() <= w {
-                Line::from(vec![
-                    s(format!("{verified}"), fg(TEXT)),
-                    s(" verified ", fg(DIM)),
-                    s(format!("of {total}"), fg(TEXT)),
-                ])
-            } else if compact.chars().count() <= w {
-                Line::from(vec![
-                    s(format!("{verified}"), fg(TEXT)),
-                    s("✓", fg(GREEN)),
-                    s(format!(" of {total}"), fg(DIM)),
-                ])
-            } else {
-                Line::from(s(fit(&phrase, w), fg(TEXT)))
-            };
-            let (sync_txt, sync_col, sync_glyph) = match app.repo.cache.game_db_synced {
-                Some(true) => ("synced", GREEN, "✓"),
-                Some(false) => ("differs", AMBER, "!"),
-                None => ("missing", FAINT, "—"),
-            };
-            let line2 = if "game DB ".len() + sync_txt.len() <= w {
-                Line::from(vec![
-                    s("game DB ", fg(DIM)),
-                    s(sync_txt, fg(sync_col)),
-                ])
-            } else {
-                Line::from(vec![
-                    s("game DB ", fg(DIM)),
-                    s(sync_glyph, fg(sync_col)),
-                ])
-            };
-            para_clipped(f, inner, vec![line1, line2]);
-        }
-    }
+    // 1. stack health
+    let mut health: Vec<Vec<Span<'static>>> = Vec::new();
+    let loaded = app.repo.plugins_present();
+    let expected = app.repo.plugins_expected();
+    let fw_ok = loaded == expected && expected > 0;
+    health.push(chip(
+        if fw_ok { "●" } else { "✕" },
+        if fw_ok { GREEN } else { RED },
+        "frameworks",
+        &format!("{loaded}/{expected}"),
+        if fw_ok { TEXT } else { RED },
+    ));
+    health.push(if app.repo.cache.modded_blob {
+        chip("●", GREEN, "scripts", "compiled", TEXT)
+    } else {
+        chip("!", AMBER, "scripts", "missing", AMBER)
+    });
+    health.push(if app.repo.cache.input_stale {
+        chip("!", AMBER, "inputs", &format!("{} stale", app.repo.cache.input_fragments), AMBER)
+    } else {
+        chip(
+            "●",
+            GREEN,
+            "inputs",
+            &format!("{} merged", app.repo.cache.input_fragments),
+            TEXT,
+        )
+    });
+    health.push(chip(
+        "●",
+        CYAN,
+        "anchors",
+        &format!("{} of {}", app.repo.db.verified, app.repo.db.total),
+        TEXT,
+    ));
+    health.push(match app.repo.cache.game_db_synced {
+        Some(true) => chip("●", GREEN, "game DB", "synced", TEXT),
+        Some(false) => chip("!", AMBER, "game DB", "differs", AMBER),
+        None => chip("—", FAINT, "game DB", "missing", FAINT),
+    });
+    lines.extend(flow_chips(health, w));
 
-    // 3. mod manifest
-    {
-        let inner = panel(f, cols[2], "MOD SET", false);
-        let w = inner.width as usize;
-        if w > 0 && inner.height > 0 {
-            let (inst, deferred, quar, other) = app.repo.status_counts();
-            let total_mods = app.repo.mods.len();
-            let line1 = if format!("{total_mods} mods").chars().count() <= w {
-                Line::from(vec![
-                    s(format!("{total_mods}"), fg(TEXT)),
-                    s(" mods", fg(DIM)),
-                ])
-            } else {
-                Line::from(s(fit(&format!("{total_mods} mods"), w), fg(TEXT)))
-            };
-            // installed/deferred always shown; zero extras dropped
-            let mut counts: Vec<(String, String, Color)> = vec![
-                ("●".to_string(), format!("{inst}"), GREEN),
-                ("◇".to_string(), format!("{deferred}"), VIOLET),
-            ];
-            if quar > 0 {
-                counts.push(("✕".to_string(), format!("{quar}"), MAGENTA));
-            }
-            if other > 0 {
-                counts.push(("○".to_string(), format!("{other}"), DIM));
-            }
-            let build = |sep: &str, inner_space: bool| -> Vec<Span<'static>> {
-                let mut v = Vec::new();
-                for (i, (g, n, c)) in counts.iter().enumerate() {
-                    if i > 0 && !sep.is_empty() {
-                        v.push(s(sep.to_string(), fg(FAINT)));
-                    }
-                    let txt = if inner_space {
-                        format!("{g} {n}")
-                    } else {
-                        format!("{g}{n}")
-                    };
-                    v.push(tag(txt, *c));
-                }
-                v
-            };
-            // dotted glyph+count groups only on the widest tiles (page container
-            // at its 128-col cap, i.e. terminal ≥132 cols); narrower tiles use
-            // spaces, then tight `●15 ◇4 ✕1`, then bare counts
-            let mut variants = Vec::new();
-            if area.width >= 128 {
-                variants.push(build(" · ", true));
-            }
-            variants.push(build(" ", true));
-            variants.push(build(" ", false));
-            variants.push(build("", false));
-            let line2 = variants
-                .into_iter()
-                .find(|v| spans_width(v) <= w)
-                .map(Line::from)
-                .unwrap_or_else(|| {
-                    Line::from(
-                        counts
-                            .iter()
-                            .map(|(_, n, c)| tag(n.clone(), *c))
-                            .collect::<Vec<_>>(),
-                    )
-                });
-            para_clipped(f, inner, vec![line1, line2]);
-        }
+    // 2. mod set
+    let (inst, deferred, quar, other) = app.repo.status_counts();
+    let mut set: Vec<Vec<Span<'static>>> = Vec::new();
+    set.push(vec![
+        s(format!("{}", app.repo.mod_count()), fg(TEXT)),
+        s(" mods", fg(DIM)),
+    ]);
+    set.push(chip("●", GREEN, "installed", &format!("{inst}"), TEXT));
+    if deferred > 0 {
+        set.push(chip("◇", VIOLET, "deferred", &format!("{deferred}"), TEXT));
     }
+    if quar > 0 {
+        set.push(chip("✕", MAGENTA, "quarantined", &format!("{quar}"), TEXT));
+    }
+    if other > 0 {
+        set.push(chip("○", DIM, "other", &format!("{other}"), TEXT));
+    }
+    lines.extend(flow_chips(set, w));
 
-    // 4. last boot
-    {
-        let inner = panel(f, cols[3], "LAST BOOT", false);
-        let w = inner.width as usize;
-        if w > 0 && inner.height > 0 {
-            let (line1, line2) = if let Some(v) = app.repo.latest_verdict() {
-                let (col, glyph) = if v.pass() { (GREEN, "✓") } else { (RED, "✗") };
-                let secs = v.menu_s().or(v.run_s).map(|s| format!("{s:.1}s")).unwrap_or_default();
-                let passed = app.repo.verdicts.iter().filter(|v| v.pass()).count();
-                let total = app.repo.verdicts.len();
-                let ratio = if w >= 20 {
-                    format!("{passed}/{total} passed")
-                } else {
-                    format!("{passed}/{total}")
-                };
-                let verdict = v.verdict.clone();
-                let line1 = if secs.is_empty() {
-                    Line::from(vec![
-                        tag(glyph, col),
-                        s(format!(" {verdict}"), Style::default().fg(col)),
-                    ])
-                } else {
-                    Line::from(vec![
-                        tag(glyph, col),
-                        s(format!(" {verdict}"), Style::default().fg(col)),
-                        s(format!("  {secs}"), fg(DIM)),
-                    ])
-                };
-                let tag_txt = v.tag_or();
-                let tag_fit = if tag_txt.chars().count() + 1 + ratio.chars().count() <= w {
-                    tag_txt
-                } else {
-                    fit(
-                        &tag_txt,
-                        w.saturating_sub(ratio.chars().count() + 1),
-                    )
-                };
-                let line2 = Line::from(vec![
-                    s(tag_fit, fg(DIM)),
-                    s(" ", Style::default()),
-                    s(ratio, fg(DIM)),
-                ]);
-                (line1, line2)
-            } else {
-                (
-                    Line::from(s("—", fg(DIM))),
-                    Line::from(s(fit("no boot verdicts yet", w), fg(FAINT))),
-                )
-            };
-            para_clipped(f, inner, vec![line1, line2]);
-        }
+    // 3. boots, reports, live session
+    let mut activity: Vec<Vec<Span<'static>>> = Vec::new();
+    if let Some(v) = app.repo.latest_verdict() {
+        let ok = v.pass();
+        let dur = v
+            .menu_s()
+            .or(v.run_s)
+            .map(|secs| format!("  {secs:.1}s"))
+            .unwrap_or_default();
+        let mode = v.mode.as_deref().unwrap_or("modded");
+        activity.push(chip(
+            if ok { "✓" } else { "✗" },
+            if ok { GREEN } else { RED },
+            "last boot",
+            &format!("{}{} · {mode}", v.verdict, dur),
+            if ok { TEXT } else { RED },
+        ));
+        let passed = app.repo.verdicts.iter().filter(|v| v.pass()).count();
+        activity.push(chip(
+            "●",
+            if passed == app.repo.verdicts.len() { GREEN } else { AMBER },
+            "boots",
+            &format!("{passed}/{} passed", app.repo.verdicts.len()),
+            TEXT,
+        ));
+    } else {
+        activity.push(chip("—", FAINT, "last boot", "no verdicts yet", FAINT));
     }
+    if let Some(secs) = launch_elapsed(app) {
+        activity.push(chip("●", YELLOW, "running", &format!("{secs}s"), YELLOW));
+    }
+    activity.push(chip(
+        "●",
+        CYAN,
+        "reports",
+        &format!("{}", app.repo.admit_reports.len()),
+        TEXT,
+    ));
+    lines.extend(flow_chips(activity, w));
+
+    if let Some(err) = &app.repo.manifest_error {
+        lines.push(Line::from(tag(fit(&format!("! manifest: {err}"), w), RED)));
+    }
+    lines
 }
 
 fn draw_overview_panels(f: &mut Frame, app: &App, area: Rect) {
@@ -2265,7 +2111,7 @@ fn draw_mods_list(f: &mut Frame, app: &App, area: Rect, filtered: &[usize]) {
     // remember the list card rect so the mouse wheel can route over the list
     // vs the detail pane (set every frame; ui takes &App, hence RefCell)
     *app.mods.list_rect.borrow_mut() = Some(area);
-    let title = format!("MOD MANIFEST · {}/{}", filtered.len(), app.repo.mods.len());
+    let title = format!("MOD MANIFEST · {}/{}", filtered.len(), app.repo.mod_count());
     let inner = panel(f, area, &title, true);
     let w = inner.width as usize;
     let h = inner.height as usize;
@@ -4810,7 +4656,7 @@ fn draw_confirm(f: &mut Frame, app: &App, area: Rect, action: &ConfirmAction) {
         ],
         ConfirmAction::Verify => vec![
             "Run scripts/verify.sh read-only against the game install.".into(),
-            "Checks the binary UUID, installed plugins, codesign and config.".into(),
+            "Checks the binary UUID, installed frameworks, codesign and config.".into(),
         ],
     };
     let mut natural = action_row_w(&[("y", " confirm"), ("n", " cancel")], None);
@@ -5794,7 +5640,9 @@ mod tests {
             "dossier tagline should use the em dash"
         );
         assert!(!text.contains("epic 2.5 - macos toolkit"), "hyphen tagline left over");
-        assert!(text.contains("PLUGINS"), "missing tiles");
+        for needle in ["frameworks 8/8", "scripts compiled", "anchors 354 of 831", "game DB synced", "installed 23", "last boot"] {
+            assert!(text.contains(needle), "dossier chip missing: {needle:?}");
+        }
         assert!(text.contains("MOD SET"), "missing mod set panel");
         assert!(text.contains("FRAMEWORKS"), "missing frameworks panel");
         assert!(text.contains("RECENT BOOTS"), "missing recent boots panel");
@@ -5999,8 +5847,8 @@ mod tests {
             assert_eq!(col(row), c0, "status glyph column aligned: {row:?}");
             assert_eq!(end(row), e0, "columns padded to one block width: {row:?}");
             assert!(
-                row.contains("plugins") || row.contains('—'),
-                "plugins column missing: {row:?}"
+                row.contains("frameworks") || row.contains('—'),
+                "frameworks column missing: {row:?}"
             );
         }
         assert_centered(rows[0], "recent runs block");
@@ -6154,24 +6002,23 @@ mod tests {
             format!("{passed}/{}", app.repo.verdicts.len())
         };
         let wide = render(&app, 120, 40).join("\n");
+        let mods_total = app.repo.mod_count();
         for needle in [
-            "all loaded".to_string(),
-            "scripts compiled".to_string(),
-            "354 verified of 831".to_string(),
+            "script cache".to_string(),
+            format!("anchors {} of {}", app.repo.db.verified, app.repo.db.total),
             "game DB synced".to_string(),
-            "23 mods".to_string(),
+            format!("{mods_total} mods"),
             format!("{ratio} passed"),
         ] {
             assert!(wide.contains(&needle), "120x40 overview missing {needle:?}");
         }
         let narrow = render(&app, 72, 24).join("\n");
         for needle in [
-            "354✓ of 831".to_string(),
-            "23 mods".to_string(),
+            format!("anchors {} of {}", app.repo.db.verified, app.repo.db.total),
+            format!("{mods_total} mods"),
             ratio.clone(),
-            "6/6 ✓".to_string(),
-            "scripts ✓".to_string(),
-            "game DB ✓".to_string(),
+            "FRAMEWORKS".to_string(),
+            "game DB synced".to_string(),
         ] {
             assert!(
                 narrow.contains(&needle),
@@ -6339,18 +6186,17 @@ mod tests {
                 "overview 120x40 missing runtime cache row {needle:?}"
             );
         }
-        // 120-col tile uses space-separated groups; the dotted variant only
-        // appears when the page container reaches its 128-column cap (≥132 cols)
+        // the dossier's mod-set chips carry the counts (labels included)
         let (i, d, q, _) = app.repo.status_counts();
-        let plain = format!("● {i} ◇ {d} ✕ {q}");
-        assert!(
-            text.contains(&plain),
-            "120-col MOD SET tile should use space-separated counts"
-        );
-        assert!(!text.contains(&format!("● {i} ·")), "no dotted tile at 120 cols");
-        let dotted = format!("● {i} · ◇ {d} · ✕ {q}");
-        let wide = render(&app, 132, 40).join("\n");
-        assert!(wide.contains(&dotted), "132-col MOD SET tile should use · groups");
+        for (w, text) in [(120u16, &text), (132, &render(&app, 132, 40).join("\n"))] {
+            for needle in [
+                format!("installed {i}"),
+                format!("deferred {d}"),
+                format!("quarantined {q}"),
+            ] {
+                assert!(text.contains(&needle), "{w}-col dossier missing mod chip {needle:?}");
+            }
+        }
     }
 
     #[test]
@@ -6886,7 +6732,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(mod_rows, app.repo.mods.len(), "every mod appears once");
+        assert_eq!(mod_rows, app.repo.mod_count(), "every mod appears once");
         let expected: Vec<StatusKind> = StatusKind::all()
             .iter()
             .copied()
@@ -6894,7 +6740,7 @@ mod tests {
                 app.repo
                     .mods
                     .iter()
-                    .any(|m| m.effective_kind() == *k)
+                    .any(|m| !app.repo.is_framework_mod(m) && m.effective_kind() == *k)
             })
             .collect();
         assert_eq!(seen_groups, expected, "fixed group order, no empty headers");
@@ -6917,18 +6763,19 @@ mod tests {
     fn mods_list_renders_group_headers_and_status_filter_hides_groups() {
         let mut app = app_for_repo();
         app.tab = Tab::Mods;
-        let text = render(&app, 120, 40).join("\n");
+        // tall enough that every group header (23 installed rows first) is on screen
+        let text = render(&app, 120, 80).join("\n");
         let installed = app
             .repo
             .mods
             .iter()
-            .filter(|m| m.effective_kind() == StatusKind::Installed)
+            .filter(|m| !app.repo.is_framework_mod(m) && m.effective_kind() == StatusKind::Installed)
             .count();
         let deferred = app
             .repo
             .mods
             .iter()
-            .filter(|m| m.effective_kind() == StatusKind::Deferred)
+            .filter(|m| !app.repo.is_framework_mod(m) && m.effective_kind() == StatusKind::Deferred)
             .count();
         assert!(
             text.contains(&format!("── installed · {installed}")),

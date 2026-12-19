@@ -155,6 +155,10 @@ first-equip when a dual-wield pair forms.
 Lesson: layer 2 is still declarative. If the mod's own code is genuinely broken, the shim is
 declared in the manifest and staged by the pipeline — never hand-copied.
 
+The manifest keys are the admission contract: `exclude:` drops a zip member, `stage_files:` adds a
+repo-owned file, and `pick:` selects top-level FOMOD option folders (the prefix is stripped before
+the path mapping, everything else is skipped, and the zip stays unmodified).
+
 #### Immersive Timeskip: an author-sanctioned switch is a rule, not a fork
 
 Immersive Timeskip 2.2.3 ships its own config switch, with the author's comment

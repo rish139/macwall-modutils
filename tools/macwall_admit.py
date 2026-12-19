@@ -14,6 +14,9 @@ contract:
     manifest `stage_files:` [{from: repo file, to: game path}] -> repo-owned compat files
                         (e.g. a compile shim the mod's zip does not ship), staged atomically
                         next to the zip members and listed in the same admit report
+    manifest `pick:` [folder, ...] -> top-level FOMOD option folders to keep; the prefix is
+                        stripped before the contract above applies and everything else
+                        (unchosen options, fomod/ metadata) is skipped. The zip stays unmodified.
 
 --apply snapshots first — targeted by default: only the destinations this apply writes, plus
 the compiled script cache when `scc: true` and the input-merge targets when `inputs: true`
@@ -115,6 +118,7 @@ def _normalize_mod(mod_id, raw):
         "scc": raw.get("scc", raw.get("compile", False)),
         "requires": requires,
         "exclude": raw.get("exclude") or [],
+        "pick": raw.get("pick") or [],
         "zip": (raw.get("zip") or raw.get("archive") or raw.get("source")
                 or raw.get("file") or raw.get("path")),
         "stage_files": raw.get("stage_files") or [],
@@ -325,21 +329,55 @@ def _exclude_list(mod):
     return [str(e).replace("\\", "/").lstrip("/") for e in raw]
 
 
-def plan_ops(zip_path, exclude=None):
+def _pick_list(mod):
+    """Manifest key `pick`: top-level zip folders (FOMOD option folders) to stage.
+    A member is kept only when it starts with one of the listed prefixes; the prefix is
+    stripped before the staging contract applies. Everything else in the archive
+    (unchosen FOMOD options, fomod/ metadata, option screenshots) is skipped. This lets
+    a FOMOD zip be installed unmodified: the manifest records the installer choices."""
+    raw = mod.get("pick")
+    if not raw:
+        return []
+    if isinstance(raw, str):
+        raw = [raw]
+    out = []
+    for entry in raw:
+        p = str(entry).replace("\\", "/").lstrip("/")
+        if p and not p.endswith("/"):
+            p += "/"
+        if p:
+            out.append(p)
+    return out
+
+
+def plan_ops(zip_path, exclude=None, pick=None):
     """Plan staging ops. `exclude` suppresses specific members (declared
     incompatibilities, e.g. a script that wraps a method another mod only
     @addMethod-ed - the game-bundled scc cannot resolve cross-file
-    add->wrap). cmd_apply deletes any previously staged copy so re-admission
-    is idempotent."""
+    add->wrap). `pick` selects top-level option folders (FOMOD) and strips their
+    prefix before the contract applies. cmd_apply deletes any previously staged
+    copy so re-admission is idempotent."""
     exclude = exclude or []
+    pick = pick or []
     ops, refused, skipped, excluded = [], [], [], []
     with zipfile.ZipFile(zip_path) as zf:
         for info in zf.infolist():
-            name = info.filename.replace("\\", "/")
-            kind, dest, reason = map_member(info.filename)
+            full = info.filename.replace("\\", "/")
+            name = full
+            if pick:
+                prefix = next((p for p in pick
+                               if name == p.rstrip("/") or name.startswith(p)), None)
+                if prefix is None:
+                    skipped.append((info.filename, "not in manifest pick (option not chosen)"))
+                    continue
+                name = name[len(prefix):]
+                kind, dest, reason = map_member(name)
+            else:
+                kind, dest, reason = map_member(info.filename)
             # A declared exclusion also covers a native .dll: the manifest
             # records that the mod is admitted without it (no refusal).
-            if kind in ("file", "dll") and (name in exclude or (dest and dest in exclude)):
+            if kind in ("file", "dll") and (full in exclude or name in exclude
+                                            or (dest and dest in exclude)):
                 excluded.append((info.filename, dest))
                 continue
             if kind == "file":
@@ -572,7 +610,7 @@ def cmd_list(mods, installed):
 def cmd_plan(mod, zip_path, stage_ops=()):
     print("plan for %s (status=%s, zip=%s)" % (mod["id"], mod["status"], zip_path))
     print("NO WRITES: this is a dry listing")
-    ops, refused, skipped, excluded = plan_ops(zip_path, _exclude_list(mod))
+    ops, refused, skipped, excluded = plan_ops(zip_path, _exclude_list(mod), _pick_list(mod))
     for member, dest, _size in ops:
         print("  %s -> %s" % (member, dest))
     for source, dest in stage_ops:
@@ -628,7 +666,7 @@ def cmd_apply(game, config_path, mod, zip_path, installed, force, want_boot,
         if forced:
             lines += ["## Forced overrides", "", "- " + "\n- ".join(forced), ""]
 
-    ops, refused, skipped, excluded = plan_ops(zip_path, _exclude_list(mod))
+    ops, refused, skipped, excluded = plan_ops(zip_path, _exclude_list(mod), _pick_list(mod))
     if refused:
         print("REFUSED: native .dll in zip needs an arm64 dylib port:", file=sys.stderr)
         for member, reason in refused:
@@ -946,6 +984,21 @@ def run_self_test():
                 check(paths == ["r6/scripts/A.reds", "archive/Mac/mod/A.archive",
                                 "r6/scripts/zz_modkit_compat/Shim.reds", SCRIPT_CACHE],
                       "snapshot plan: declared destination not merged in order: %r" % (paths,))
+                # pick: FOMOD option folders are selected by the manifest and stripped
+                zipp = os.path.join(td, "fomod.zip")
+                with zipfile.ZipFile(zipp, "w") as zf:
+                    zf.writestr("00 Theme/archive/pc/mod/A.archive", b"a")
+                    zf.writestr("00 Theme/r6/scripts/A.reds", b"r")
+                    zf.writestr("01 Dark Background/r6/scripts/B.reds", b"b")
+                    zf.writestr("02 Photo Background/r6/scripts/A.reds", b"p")
+                    zf.writestr("fomod/info.xml", b"i")
+                mod = _normalize_mod("m", {"pick": ["00 Theme", "01 Dark Background"]})
+                ops, refused, skipped, excluded = plan_ops(zipp, [], _pick_list(mod))
+                check(sorted(d for _m, d, _s in ops) == [
+                    "archive/Mac/mod/A.archive", "r6/scripts/A.reds",
+                    "r6/scripts/B.reds"], "pick: wrong destinations: %r" % (ops,))
+                check(len(skipped) >= 2, "pick: unchosen options were not skipped: %r" % (skipped,))
+                check(_pick_list({"pick": "00 Theme"}) == ["00 Theme/"], "pick: prefix normalisation")
     except AssertionError as exc:
         print("self-test failed: %s" % exc, file=sys.stderr)
         return 1

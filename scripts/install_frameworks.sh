@@ -252,7 +252,10 @@ for spec in \
   "ArchiveXL|ArchiveXL|red4ext/plugins/ArchiveXL" \
   "Codeware|Codeware|red4ext/plugins/Codeware" \
   "cyber_engine_tweaks|CET|red4ext/plugins/cyber_engine_tweaks" \
-  "mod_settings|Mod Settings|red4ext/plugins/mod_settings"; do
+  "mod_settings|Mod Settings|red4ext/plugins/mod_settings" \
+  "macwall_gateway|MacWall Gateway|red4ext/plugins/macwall_gateway" \
+  "RedData|RedData|red4ext/plugins/RedData" \
+  "RedFileSystem|RedFileSystem|red4ext/plugins/RedFileSystem"; do
   fw_name="${spec%%|*}"; rest="${spec#*|}"; fw_key="${rest%%|*}"; fw_rel="${rest#*|}"
   fw_ver="$(fw_version "$fw_key")"
   if [[ -e "$GAME/$fw_rel" ]]; then

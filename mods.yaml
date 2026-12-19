@@ -617,3 +617,411 @@ mods:
       r6/tweaks/UnlockedAttachmentsTweakXL_Clean.yaml (SHA-256
       9e96d4bf17fc5a7b56ac00587cf493af27f7ca9204217e93446c160a2a15fc4c): !append-once ScopeElement /
       PowerModuleElement etc. to weapon blueprint childElements.
+
+  - id: auto_drive_unleashed
+    name: "VanillaPlus Series - AutoDrive Unleashed"
+    nexus: 41645
+    version: "1.0.0"
+    zip: "VanillaPlus Series - AutoDrive Unleashed 41645 1.0.0 2026-12-18T13-58Z KRvfRxzZZ.zip"
+    batch: separate
+    # 2026-12-19: added to the manifest (plan only).
+    # 2026-12-19: admitted by macwall_admit --apply (targeted snapshot, 2 files staged atomically,
+    # tweak_lint PASS gate, preflight PASS); status deferred -> staged by the tool.
+    # verified in game 2026-12-19: AutoDrive drives above vanilla's 90 km/h cap; gameplay gate confirmed
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "AutoDrive drives above vanilla's 90 km/h cap (up to 250 km/h) and keeps the widened vision/steering"
+      - "TweakXL log lists AutoDriveUnleashed.yaml with no ERROR/WARN"
+    notes: >-
+      Zip: "VanillaPlus Series - AutoDrive Unleashed 41645 1.0.0 2026-12-18T13-58Z KRvfRxzZZ.zip".
+      The zip stores Windows backslash paths (archive\pc\mod\..., r6\tweaks\...) — macwall_admit
+      normalizes them on plan and stage. Destinations:
+      archive/pc/mod/VanillaPlus_AutoDriveUnleashed.archive -> archive/Mac/mod/;
+      r6/tweaks/VanillaPlus Series by Wiented/AutoDrive Unleashed/AutoDriveUnleashed.yaml -> same.
+      Two payloads: the TweakXL YAML (4 definitions — 3 Driving inline records cloned from
+      Autodrive_Driving_inline0 / Panic_Driving_inline0 / Default_Driving_inline7, then
+      Driving.Autodrive_Driving re-pointed at them; tweak_lint on 2.5.0: 4 definitions, 0 FAIL,
+      0 UNKNOWN, PASS) and one archive CR2W resource overriding
+      base\gameplay\ai\behaviors\vehicle\default_vehicle.behavior (raises the AutoDrive limit
+      90 -> 250 km/h). Plain archive override, no .xl -> ArchiveXL not involved. No requirement
+      metadata in the zip; the YAML needs TweakXL (installed 1.11.4) but nothing declares a minimum
+      -> requires null per field.
+      ADMISSION 2026-12-19: macwall_admit --apply auto_drive_unleashed PASS (report
+      out/macwall/admit-auto_drive_unleashed.report.md) — targeted snapshot, 2 files staged atomically
+      (archive/Mac/mod/VanillaPlus_AutoDriveUnleashed.archive and the TweakXL YAML); no matching open
+      rules; tweak_lint PASS gate (92 staged files overall: 0 property FAIL, 4 UNKNOWN + 1 unresolved,
+      all pre-existing — the 4 UNKNOWN are Extra Iconics SeijaxIconics/ScyllaAndCharybdis.yaml
+      attachmentSlot rows, the 1 unresolved is immersive_third_person/api_level.yaml Int32; the
+      AutoDrive YAML alone is 0 FAIL); inputs skipped (false), scc skipped (false), preflight PASS;
+      status deferred -> staged by the tool.
+      BOOT 2026-12-19: launch_check --tag auto_drive --expected-plugins 8 --require-plugin TweakXL
+      PASS (out/launch-auto_drive-verdict.json): 8 plugins, 0 attach failures, menu 8.0 s, first
+      tick 3.3 s, 38 services OnLoad, no crash markers. TweakXL per-plugin log
+      (red4ext/plugins/TweakXL/TweakXL-2026-12-19-10-49-47.log): [INFO] Reading "VanillaPlus Series
+      by Wiented/AutoDrive Unleashed/AutoDriveUnleashed.yaml"...; no ERROR/WARN from this mod — the
+      only WARN is the pre-existing Items.Preset_Defender_Pimp.gravitySimulation hash collision.
+      TweakDB loaded 215826 records / 3466034 flats.
+      CONFIRMED IN GAME 2026-12-19 (user): AutoDrive in a vehicle drives above vanilla's 90 km/h cap
+      (up to 250 km/h) with the widened vision/steering; the TweakXL-log gate was already checked at
+      boot. Status flipped staged -> installed.
+
+  - id: hud_painter
+    name: "HUD Painter"
+    nexus: 14935
+    version: "1.4.1"
+    zip: "HUD Painter 14935 1.4.1 2026-10-26T19-15Z k8Iw8mmYB.zip"
+    batch: hud
+    # 2026-12-19: admitted by macwall_admit --apply (snapshot, 18 files, scc OK, preflight PASS).
+    # Both dependency plugins (red_data 0.11.1, red_file_system 0.16.1) are installed and the
+    # storage/JSON probe passes.
+    # verified in game 2026-12-19 (user): the main-menu HUD Painter entry opens; the saved preset
+    # "JOK" activates and applies custom HUD colours after the Codeware vault fix (R23, §00.26);
+    # map colours are editable from Mod Settings and HUD Painter; JOK.json survived a full game
+    # restart. Confirmed fully functional 2026-12-19 (user): the pause-menu entry, the WidgetsPreview
+    # preview showing real HUD widgets, preset delete via the UI, the colliding HUD mods (Dark Future
+    # needs bars + radial, Cyberware-EX health bar, Trigger Mode Control roster indicator; 9 wrap
+    # collisions) and the world-map theme-follow all work. The user's test preset
+    # r6/storages/HUDPainter/JOK.json was deleted afterwards at their request (HUD Painter restores
+    # DEFAULT if the persisted active preset file is missing); storage now holds DEFAULT.json and
+    # CHRISTMASPUNK ICY FROST.json.
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: "1.11.0", archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "HUD Painter appears in the pause menu and its colour/preset menu opens"
+      - "changing a HUD colour in the menu recolours the live HUD"
+      - "presets save, list and delete (RedFileSystem storage) and survive a game restart"
+      - "world-map colours follow the theme and the preview shows real HUD widgets"
+      - "existing HUD mods still work: Dark Future needs bars + radial, Cyberware-EX health bar, Trigger Mode Control roster indicator"
+    notes: >-
+      Zip: "HUD Painter 14935 1.4.1 2026-10-26T19-15Z k8Iw8mmYB.zip". 28 members: 14 .reds under
+      r6/scripts/HUDPainter/; r6/config/redsUserHints/HUDPainter.toml;
+      r6/storages/HUDPainter/DEFAULT.json (default preset); archive/pc/mod/HUDPainter.archive +
+      HUDPainter.archive.xl (localization onscreens en-us + ru-ru) -> archive/Mac/mod/.
+      HARD BLOCKER — the zip's own redsUserHints toml declares three dependency errors:
+      MISSING_REDFILESYSTEM (HudPainterStorage.reds calls FileSystem.GetStorage / Exists / IsFile /
+      DeleteFile) and MISSING_REDDATA (import RedData / RedData.Json.*) and OUTDATED_CODEWARE
+      (resource.parameters -> Codeware 1.11.0+; installed 1.21.2 OK). Nexus also lists ArchiveXL
+      required (installed 1.27.4 OK — ArchiveXL loads its .xl) and Mod Settings optional (uses
+      @runtimeProperty ModSettings rows; installed 0.2.30 OK). Both missing dependencies were shipped
+      only as Windows PE plugins. UPDATE 2026-12-19: both dependency plugins are now PORTED AND
+      INSTALLED — red_data 0.11.1 (JSON/UUID natives verified in game) and red_file_system 0.16.1
+      (file-I/O natives + shared storage verified in game; see its entry), so the MISSING_REDFILESYSTEM
+      / MISSING_REDDATA hints no longer fail scc. ADMISSION 2026-12-19: macwall_admit --apply
+      hud_painter PASS (targeted snapshot of the 18 staged destinations +
+      r6/cache/modded/final.redscripts; 18 files staged atomically; tweak_lint PASS; scc compiled
+      the 14 reds with "Output successfully saved"; preflight PASS; status deferred -> staged by the
+      tool). The packed-widget controller binding works (the menu opens), the 9
+      wrapMethod-on-wrapMethod UI collisions were exercised in gameplay without problems (below), and
+      the human in-game gate was confirmed 2026-12-19 (below).
+      ARCHIVE CONTENT (RDAR, 7 CR2W resources): 2 localization JsonResource, 1
+      inkWidgetLibraryResource (library items ColorPicker, WidgetsPreview — a packed widget library
+      for the Codeware.UI custom widgets; check the packed-widget controller-binding rule before
+      assuming it loads), 2 CMesh (2.8 MB + 13.4 MB world-map road meshes tied to the two
+      CMaterialTemplates; per Wave-1 recon there is no 3D preview) and 2 CMaterialTemplate.
+      OVERLAP RISK (static scan of @wrapMethod/@addMethod against the installed scripts): 45
+      annotated functions, 9 method-level collisions with installed mods, all wrapMethod-on-wrapMethod
+      (wraps compose, but these are the fragile ones): healthbarWidgetGameController.OnInitialize /
+      OnUninitialize (Dark Future DFHUDSystem, Cyberware-EX Overrides/UI);
+      QuestTrackerGameController.OnInitialize (Cyberware-EX, Dark Future DFInteractionSystem,
+      EquipmentEx); WeaponRosterGameController.OnInitialize / OnUninitialize / Fold (Trigger Mode
+      Control); MenuHubGameController.OnInitialize (They Will Remember, Immersive Timeskip);
+      PauseMenuGameController.PopulateMenuItemList and SingleplayerMenuGameController.PopulateMenuItemList
+      (Mod Settings, Dark Future). It also @addMethod-s several functions on those classes — a
+      duplicate added-method name would fail scc. No @replaceMethod anywhere in the mod.
+      PACKED-WIDGET RISK (main macOS binding risk; confirmed working in game 2026-12-19 — the
+      main-menu menu opens): the archive's packed
+      inkWidgetLibraryResource binds gameController names HudPainter.HudPainterController,
+      HudPainter.CustomColorPickerController and HudPainter.HudPainterPreviewController as
+      resource-baked CNames (the engine resolves them by CName hash). MacNames assessment:
+      tools/gen_mac_names.py scans for `Item:Qualified.Class` strings; these are bare HudPainter.*
+      class names, not Item: strings, so the generator would add nothing for it — no gen_mac_names
+      run was needed for this mod.
+      BOOT 2026-12-19 (both verdicts PASS): out/launch-hud_painter-verdict.json — 8 plugins, 38
+      services OnLoad, 0 attach failures, no crash markers, menu reached; first tick 29.6 s = Epic
+      login stall. out/launch-hud_painter_probe-verdict.json — first tick 3.2 s, menu 8.1 s, 8
+      plugins, 38 services OnLoad. Launch log: `[cw] service OnLoad HudPainter.HudPainterWorldMapPatch`,
+      `HudPainter.PatchMinimapStyle`, `InsertHudPainterMenuItem`, `HudPainter.HudPainterStorage`.
+      Mod Settings stdout: `[ms] loaded HudPainter.HudPainterWorldMapSettings.enableCustomWorldmap`
+      and the 7 other world-map rows (worldMapContrast, worldMapSaturation, worldMapBuildings,
+      worldMapBuildingsEdge, worldMapRoads, worldMapRoadBorders, worldMapMetroLine), plus
+      `[ms] loaded HudPainterModSettings.hideMenuIntegration`. red4ext per-plugin log:
+      "Access to storage "HUDPainter" has been granted." and "Storage path:
+      .../r6/storages/HUDPainter".
+      PROBE 2026-12-19: throwaway r6/scripts/zz_modkit_probe/HudPainterProbe.reds (module
+      RedHPProbe, @wrapMethod(SingleplayerMenuGameController) OnInitialize), using the public
+      HudPainterStorage.Get() accessor — deliberately NOT FileSystem.GetStorage("HUDPainter")
+      again, because storage names are single-access-per-session. Printed via ModSettings.MacLog:
+      `[ms] script: [HudPainterProbe] missingDefault=false active=DEFAULT presets=1 items=102
+      first=MainColors.Red afterSave=DEFAULT,probe_tmp, afterDelete=DEFAULT,`. Proves: storage
+      granted; DEFAULT.json parsed through RedData FromJson into HudPainterStyleDTO (92 default +
+      10 johnny = 102 colour items); SaveNewPresetData (RedData ToJson + RedFS WriteJson) creates
+      probe_tmp.json, listed; DeletePreset removes it; Mod Settings sees the HudPainter config
+      vars. Probe removed afterwards and scc recompiled (probe symbol count 0);
+      r6/storages/HUDPainter is back to DEFAULT.json only.
+      IN-GAME CONFIRMED 2026-12-19 (user): the HUD Painter entry on the main menu opens (the
+      packed-widget controller binding above works); the saved preset "JOK" activates and custom
+      HUD colours apply after the Codeware vault fix (below); map colours are editable from Mod
+      Settings and HUD Painter; JOK.json survived a full game restart (saved 10:29, game
+      relaunched, JOK activated successfully afterwards). Probe results stay true (storage grant,
+      102-item DEFAULT parse, save/list/delete round-trip, Mod Settings vars).
+      CONFIRMED FULLY FUNCTIONAL 2026-12-19 (user): the pause-menu entry, the WidgetsPreview preview
+      showing real HUD widgets, preset delete via the UI, the gameplay cross-check of the colliding
+      HUD mods (Dark Future needs bars + radial, Cyberware-EX health bar, Trigger Mode Control roster
+      indicator; 9 wrap collisions) and the world-map theme-follow all work.
+      TEST PRESET REMOVED 2026-12-19: the user's test preset r6/storages/HUDPainter/JOK.json was
+      deleted afterwards at their request (HUD Painter restores DEFAULT if the persisted active
+      preset file is missing); the storage now holds DEFAULT.json and CHRISTMASPUNK ICY FROST.json.
+
+      CRASH/FIX 2026-12-19: activating the newly saved preset "JOK" in HUD Painter's menu
+      crashed the game (user report). Crash log out/macwall-launch-20261219-102116.log tail:
+      `[crash] signal=11 code=2 addr=0x10` -> `#0/#1 Codeware.dylib+0x77d58/+0x77e60` (atos:
+      RED4ext::Memory::Allocator<RED4ext::Memory::PoolDefault>::Alloc) <- `#2/#3
+      Codeware.dylib+0x77718/+0x77928` (App::ResourceTokenWrapper::RegisterCallback and its
+      native thunk) <- redscript VM. Root cause: Codeware 1.21.2's macOS port
+      (macos/MacSupport.cpp) vault registered only four pools (PoolRTTI, PoolRTTIFunction,
+      PoolRTTIProperty, PoolScript); PoolEngine / PoolRefCount / PoolDefault were missing (Mod
+      Settings' MacVault added those later as R42c, rows from ArchiveXL R22). The preset
+      Activate path calls HudPainterStorage.PatchCurrentInkStyleResource ->
+      GameInstance.GetResourceDepot().LoadResource(...) + ResourceToken.RegisterCallback(...)
+      (Codeware native) -> Allocator<PoolDefault> -> vault pool lookup returns null -> fault at
+      +0x10 (same failure class as the Mod Settings "Boot B3 FlightSettings::SetVector3 ->
+      HashMap::Reserve" crash). FIX AT LAYER 1 (Codeware port, not a guard/rule/mod patch):
+      added to macos/MacSupport.cpp kTagEngine=0x50, kTagRefCount=0x60, kTagDefault=0x70; three
+      g_pools rows with the Epic 2.5.0 rows copied from Mod Settings' MacVault (10PoolEngine
+      {0x1F7C4, 0x1F8E0, 0x1FA0C, 0x1FB44, 0x1FC28}; 12PoolRefCount {0x1FEAC, 0x1FFC8, 0x200F4,
+      0x2022C, 0x20310}; 11PoolDefault {0x222CC, 0x22494, 0x22664, 0x22838, 0x2291C}); globals
+      g_engineStorage / g_refCountStorage / g_defaultStorage; FillPool(4..6) in InitVault (R23,
+      2026-12-19). porting/codeware/codeware-epic25-mac.diff refreshed (R23 rows included).
+      REBUILD/INSTALL: source restored from out/_archive/superseded-2026-12-19.tar.gz
+      (out/codeware-src-src, out/sdk-patched, build138/_deps); fresh configure of
+      out/codeware-build (cmake -S out/codeware-src-src/macos -G Ninja -DCMAKE_BUILD_TYPE=Release
+      -DRED4EXT_SDK_DIR=$PWD/out/sdk-patched -DFETCHCONTENT_SOURCE_DIR_FMT=...
+      -DFETCHCONTENT_SOURCE_DIR_SPDLOG=...), 81 targets, check-undefined ok, codesign adhoc;
+      tools/preflight.py --dylib out/codeware-build/Codeware.dylib PASS (triage / lint /
+      hook_preflight / loadcheck db_fix). Old installed Codeware backed up to
+      $GAME/_modkit_backup/codeware-poolfix-20261219-103515/Codeware.dylib, targeted snapshot
+      taken, new dylib installed + signed; scripts/verify.sh Codeware codesign=OK OK. VERIFY IN
+      GAME: throwaway probe (removed afterwards, scc recompiled, probe symbol count 0) wrapping
+      SingleplayerMenuGameController.OnInitialize, calling HudPainterStorage.Get(),
+      SaveActivePresetName("JOK"), PatchCurrentInkStyleResource() (the exact post-click path),
+      logged through ModSettings.MacLog: `[HPActivateProbe] setting JOK active and patching
+      inkstyles` and `[HPActivateProbe] PatchCurrentInkStyleResource returned; active=JOK`. Boot
+      `launch_check --tag hp_activate --expected-plugins 8 --require-plugin Codeware
+      --require-plugin RedFileSystem`: VERDICT PASS (out/launch-hp_activate-verdict.json; menu
+      9.0 s, first tick 3.4 s, 38 services, 0 attach failures, no crash markers), no [crash]
+      lines. User's r6/storages/HUDPainter/JOK.json kept (user data); DEFAULT.json intact.
+      CONSEQUENCE: the installed Codeware now differs from the release bundle
+      out/macwall-frameworks-epic25-v0.1.0.zip (built from the pre-fix source); the bundle must
+      be rebuilt to carry the fix. CONFIRMED IN GAME 2026-12-19: the user retried activating the
+      saved preset "JOK" and custom HUD colours applied ("ok that works too now with custom hud
+      colors!"); JOK.json also survived a full game restart; status flipped staged -> installed.
+
+  - id: red_data
+    name: "RedData"
+    nexus: 14139
+    version: "0.11.1"
+    zip: "RedData 14139 0.11.1 2026-12-04T23-44Z Q6xF6lzUu.zip"
+    batch: hud
+    # 2026-12-19: added to the manifest; a dependency plugin (JSON + UUID natives for redscript).
+    # Ported to macOS arm64 this session from the MIT upstream (porting/reddata/): the zip's
+    # Windows .dll is excluded, the built dylib is installed at red4ext/plugins/RedData/.
+    # verified in game 2026-12-19: 7 plugins loaded, RedData listed; a probe called
+    # RedData.Json.ParseJson + JsonObject.GetKeyInt64 + JsonObject.ToString + UUID.Generate +
+    # UUID.ToString at the main menu and printed the parsed object and a fresh UUID
+    # ([ms] script: [RedDataProbe] json={"n":42,"hello":"world"} n=42
+    #  uuid=27ed8cca-6dfd-4263-a21d-b740d443affd). Probe removed and cache recompiled.
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, script_staging]
+    exclude: ["red4ext/plugins/RedData/RedData.dll"]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "RED4ext log lists RedData and the script natives are registered (a script calling RedData.Json.ParseJson / UUID.Generate gets no unresolved-native error)"
+      - "HUDPainter preset save/load round-trips through RedData's JSON"
+    notes: >-
+      Zip: "RedData 14139 0.11.1 2026-12-04T23-44Z Q6xF6lzUu.zip". Members:
+      r6/scripts/RedData/{LICENSE,RedData.reds,RedData.Json.reds} (native declarations only:
+      UUID, JsonVariant/JsonObject/JsonArray, ParseJson / FromJson / ToJson) and
+      red4ext/plugins/RedData/RedData.dll — PE32+ x86-64 for Windows (file-confirmed).
+      A modders' dependency library; nothing in the zip calls it, so the DLL is the mod: the reds
+      compile without it but every native call fails at runtime. Playbook class (d) data/native
+      registration with (a) hints (RED4ext_ResolveAddress present, GetModuleFileNameW); plugin_check
+      refuses the PE ("not a thin 64-bit Mach-O") as expected. Upstream is open source, MIT
+      (rayshader/cp2077-red-data, author Louis Poirier); release v0.11.1 targets 2.5 but is
+      Windows-only and declares RED4ext v1.31.0+ (installed macOS fork is 1.29.1) -> a port is a
+      source rebuild against the macOS RED4ext SDK, with simdjson (strings-confirmed) built for
+      arm64. Required by hud_painter (>= 0.4.2). No framework requirement metadata -> requires null
+      per field.
+      macOS PORT (2026-12-19): source rayshader/cp2077-red-data v0.11.1 (94581f7), built from
+      out/red-data-src by porting/reddata/macos/CMakeLists.txt against upstream/RED4ext.SDK-macos
+      with a 354-row DB-generated address-table overlay (RedDataSdkRows.inc, tools/gen_tables.py)
+      and the shared MacVault.cpp stand-ins (own id band 0x7FF90000 / +1<<56); RedLib pinned copy in
+      porting/reddata/deps/RedLib with macOS fixes; simdjson linked statically (Homebrew 5.4.1) +
+      stduuid v1.2.3; CoreFoundation framework for CFUUID. Artifact:
+      out/reddata-build/RedData.dylib (Mach-O arm64, ad-hoc signed); installed to
+      red4ext/plugins/RedData/RedData.dylib. Static evidence: codesign -v PASS, plugin_check OK,
+      plugin_loadcheck LAYER 1 PASS, reconcile clean. See porting/reddata/README.md.
+      BOOT (2026-12-19, launch_check --tag red_data5): menu reached in 8 s, 7 plugins loaded,
+      RedData present ("RedData (version: 0.11.1, author(s): Rayshader) has been loaded"),
+      0 attach failures, no crash markers. FUNCTIONAL (in-game, same boot): a throwaway probe
+      wrapping SingleplayerMenuGameController.OnInitialize called RedData.Json.ParseJson on
+      {"hello":"world","n":42}, read n with GetKeyInt64, formatted with ToString, generated a UUID
+      and printed it via ModSettings.MacLog: "[RedDataProbe] json={"n":42,"hello":"world"} n=42
+      uuid=27ed8cca-6dfd-4263-a21d-b740d443affd". Probe deleted and scc recompiled. The HUDPainter
+      round-trip gate below stays open until hud_painter is admitted (was blocked on
+      red_file_system, which landed 2026-12-19 as the 8th plugin).
+      First-boot note: the plugin needs three build-side macOS fixes that are easy to hit again
+      (see porting/reddata/README.md): RED4EXT_HEADER_ONLY (else Query's CreateFileVer stub is
+      null), runtime = INDEPENDENT (the SDK's LATEST macro is 3.0.88.46235; the loader wants
+      2.5.0.0), and the DB-generated address-table overlay (the fork's table carries stale RVAs).
+
+  - id: red_file_system
+    name: "RedFileSystem"
+    nexus: 13378
+    version: "0.16.1"
+    zip: "RedFileSystem 13378 0.16.1 2026-12-04T23-46Z Q6xF6lzU2.zip"
+    batch: hud
+    # 2026-12-19: added to the manifest; a dependency plugin (file I/O natives for redscript).
+    # Ported to macOS arm64 from the MIT upstream in porting/redfilesystem/: the zip's Windows .dll
+    # is excluded, the built dylib is installed at red4ext/plugins/RedFileSystem/.
+    # verified in game 2026-12-19: 8 plugins loaded (TweakXL, ArchiveXL, Codeware,
+    # cyber_engine_tweaks, mod_settings, macwall_gateway, RedData, RedFileSystem), RedFileSystem
+    # listed; probes called File/AsyncFile/FileSystem APIs at the main menu and printed
+    # [RedFSProbe] / [RedFSAsyncProbe] / [RedFSFinalProbe] lines. Probe scripts + storage files
+    # removed, script cache recompiled.
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, script_staging]
+    exclude: ["red4ext/plugins/RedFileSystem/RedFileSystem.dll"]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "RED4ext log lists RedFileSystem and its storage is granted (log: 'Access to storage \"HUDPainter\" has been granted')"
+      - "HUDPainter presets save, list and delete under its RedFileSystem storage across restarts"
+    notes: >-
+      Zip: "RedFileSystem 13378 0.16.1 2026-12-04T23-46Z Q6xF6lzU2.zip". Members:
+      r6/scripts/RedFileSystem/{LICENSE,RedFileSystem.reds} (native declarations only: File, AsyncFile,
+      FilePromise, FileSystem, FileSystemStorage, FileSystemStatus, FileSystemWriteMode; optional
+      @if(ModuleExists("RedData.Json")) json overloads) and
+      red4ext/plugins/RedFileSystem/RedFileSystem.dll — PE32+ x86-64 for Windows (file-confirmed).
+      The DLL is the mod (it owns the file I/O and the per-mod storage directory under r6/storages/);
+      reds alone are dead declarations. Playbook class (d) data/native registration with (a) hints
+      (RED4ext_ResolveAddress present, CreateDirectoryW / GetModuleFileNameW); plugin_check refuses
+      the PE. Upstream is open source, MIT (rayshader/cp2077-red-filesystem, author Louis Poirier);
+      release v0.16.1 targets 2.5 but is Windows-only and declares RED4ext v1.31.0+ (installed macOS
+      fork is 1.29.1) -> source rebuild against the macOS RED4ext SDK; it resolves game file-system
+      internals, so the port also needs Epic 2.5.0 anchors on top of the build translation.
+      Required by hud_painter (>= 0.9.0). No framework requirement metadata -> requires null per
+      field.
+      macOS PORT (2026-12-19): source rayshader/cp2077-red-filesystem v0.16.1 (722d013), built from
+      out/red-fs-src by porting/redfilesystem/macos/CMakeLists.txt against
+      upstream/RED4ext.SDK-macos with a DB-generated address-table overlay (354 verified DB rows +
+      the Mac-only MacJobSetLocalThreadParam row 0xC0DE0010 -> 0x4b00104 from the Codeware/CET Epic
+      overlay, generated by tools/gen_tables.py from RedFileSystemSdkRows.spec.inc +
+      MacSdkExtras.json); shared MacVault stand-ins in their own id band (0x7FF80000 / +1<<55);
+      RedLib reused from porting/reddata/deps/RedLib (same 48cb21d4 pin and macOS fixes); header-only
+      RedData API (deps/RedData @ api 26b9608) for the JSON overloads, HAS_REDDATA. The plugin's
+      own file I/O is plain C++ std::filesystem/iostreams — no game file-system internals, no hooks;
+      the earlier "needs Epic anchors" note was wrong (the only unresolved SDK hash on the path is
+      the Mac-only job row). Source patches: get_game_path() via dladdr + 4 parent paths (plugin
+      dylib -> plugins -> red4ext -> game root), detect_mo2() false on macOS, get_error_message()
+      via std::error_code; Utils.h tolower casts. Artifact: out/redfs-build/RedFileSystem.dylib
+      (Mach-O arm64, ad-hoc signed), installed to red4ext/plugins/RedFileSystem/RedFileSystem.dylib.
+      Static evidence: codesign -v PASS, plugin_check OK, plugin_loadcheck LAYER 1 PASS, reconcile
+      clean. See porting/redfilesystem/README.md.
+      BOOT (2026-12-19, out/launch-red_fs-verdict.json, out/launch-red_fs_async2-verdict.json,
+      out/launch-red_fs_final2-verdict.json: PASS, 8 plugins): menu reached, 8 plugins loaded —
+      TweakXL, ArchiveXL, Codeware, cyber_engine_tweaks, mod_settings, macwall_gateway, RedData,
+      RedFileSystem — 0 attach failures, no crash markers; red4ext/logs/redfilesystem-*.log shows
+      "RedFileSystem has been enabled." and "Access to shared storage has been granted.".
+      FUNCTIONAL (in-game throwaway probes printing via ModSettings.MacLog -> "[ms] script: ..."):
+      - sync: [RedFSProbe] wrote=true back=redfs-probe-ok exists=true isFile=true size=14
+        name=redfs_probe.txt ext=.txt abs=.../r6/storages/shared/redfs_probe.txt jsonWrote=true
+        json={"hello":"world","n":42} traversalDenied=true
+      - async: [RedFSAsyncProbe] asyncText=async-ok exists=true (FilePromise callbacks)
+      - final (on the final hidden-visibility artifacts): [RedFSFinalProbe] wrote=true
+        back=final-ok deleted=true jsonWrote=true json={"k":1} jsonDeleted=true
+      Cleanup: probe scripts, storage test files and r6/storages removed; script cache recompiled
+      (probe symbol count 0). RedData was rebuilt once with the same hidden-visibility setting and
+      re-verified in the final probe boot.
+      Gate status: the first in_game_gate item (storage granted) is proven by the shared-storage log
+      line plus the probes; the second (HUDPainter presets) stays open until hud_painter is admitted.
+
+  - id: icy_frost
+    name: "Christmaspunk 2077 - Icy Frost"
+    nexus: 40307
+    version: "1.1.5"
+    zip: "Icy Frost 40307 1.1.5 2026-12-18T17-49Z AgoGgi23d.zip"
+    batch: separate
+    # 2026-12-19: added to the manifest; FOMOD zip: `pick` selects 00 Theme (required) + 01 Dark
+    # Background (author's Recommended); unchosen options and fomod/ are skipped, zip unmodified.
+    # 2026-12-19: admitted and boot-verified (admit PASS, boot PASS).
+    # verified in game 2026-12-19: theme, menu background and the HUD Painter preset all confirmed;
+    # the preset CHRISTMASPUNK ICY FROST.json sits in r6/storages/HUDPainter/ alongside DEFAULT.json.
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, script_staging]
+    pick: ["00 Theme/", "01 Dark Background/"]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "startup logo, title screen and main menu show the Icy Frost theme"
+      - "menu screens (hub, Inventory, Backpack, Cyberware, Character, Stats, Crafting, Journal, Messages, Shards, Tarot, Database) show the dark icy background and no page goes blank"
+      - "HUD Painter's preset list shows CHRISTMASPUNK ICY FROST and applying it recolours the HUD"
+      - "existing menu mods still work: Mod Settings + HUD Painter menus, Immersive Timeskip/TWR hub, Dark Future and EquipmentEx backpack/inventory"
+    notes: >-
+      Zip: "Icy Frost 40307 1.1.5 2026-12-18T17-49Z AgoGgi23d.zip" — Christmaspunk 2077 1.1.5 by
+      pinkelectricity (Nexus 40307, Icy Frost variant); Windows backslash paths, normalised by
+      macwall_admit. A FOMOD archive: fomod/ metadata + `00 Theme/` (required: 5 archives
+      !pinkelectricity_christmaspunk2077_icyfrost_{main_menu,menu_logo,startup,story_screens,title}.archive
+      -> archive/Mac/mod/, and the HUD Painter preset r6/storages/HUDPainter/CHRISTMASPUNK ICY FROST.json)
+      + pick-one menu background folders: `01 Dark Background/` (archive
+      !pinkelectricity_christmaspunk2077_icyfrost_menu_background_dark.archive + r6/scripts/Christmaspunk 2077/
+      christmaspunk2077_menu_background.reds), `02 Photo Background/` (photo archive + the same reds with
+      PhotoOnInventory() = true) or none. New generic manifest key `pick:` (tools/macwall_admit.py):
+      members under a listed top-level folder are staged with the prefix stripped; everything else is
+      skipped — the zip is never repacked (author's permissions forbid modifying files). CHOSEN:
+      00 Theme + 01 Dark Background (the FOMOD marks Dark as Recommended). To switch to Photo or None:
+      run macwall_remove --id icy_frost first (re-admit alone leaves the previous option's archive/reds
+      staged), edit `pick`, re-admit. Nexus requirements: ArchiveXL (installed 1.27.4 — loads the menu
+      archives/pictures), HUD Painter (installed — for the preset) and the game's redscript; the zip
+      carries no toml/lua requirement metadata -> requires null per field.
+      REDSCRIPT: module Christmaspunk2077.Menu, adds @addField xpBg and wraps OnInitialize/
+      OnUninitialize on 13 menu controllers (MenuHubGameController, gameuiInventoryGameController,
+      BackpackMainGameController, RipperDocGameController, StatsMainGameController,
+      CraftingMainGameController, MessengerGameController, ShardsMenuGameController,
+      TarotMainGameController, CodexGameController, PerksMainGameController,
+      NewPerksCategoriesGameController, questLogGameController): inserts an inkImage layer under each
+      menu page and a looping-animation watcher (XPBgWatch) that drops it when the page leaves.
+      Static overlap scan: 0 @replaceMethod; addField/class/module names unique; wrap-on-wrap with
+      installed scripts on BackpackMainGameController.OnInitialize/OnUninitialize (Dark Future,
+      EquipmentEx), MenuHubGameController.OnInitialize (HUD Painter, Immersive Timeskip, They Will
+      Remember), NewPerksCategoriesGameController.OnInitialize (HUD Painter) and
+      gameuiInventoryGameController.OnInitialize/OnUninitialize (EquipmentEx).
+      ADMITTED AND BOOT-VERIFIED 2026-12-19 (status deferred -> staged):
+      out/macwall/admit-icy_frost.report.md PASS — targeted snapshot; 8 files staged atomically (the
+      5 theme archives -> archive/Mac/mod/, the HUD Painter preset
+      r6/storages/HUDPainter/CHRISTMASPUNK ICY FROST.json, the dark background archive
+      !pinkelectricity_christmaspunk2077_icyfrost_menu_background_dark.archive and
+      r6/scripts/Christmaspunk 2077/christmaspunk2077_menu_background.reds); 12 members skipped as
+      "not in manifest pick (option not chosen)" (fomod/*, 02 Photo Background/*); tweak_lint gate
+      PASS; scc compile PASS ("Output successfully saved"); inputs skipped (false); preflight PASS;
+      status deferred -> staged by the tool. tools/macwall_admit.py --self-test: 52 checks pass
+      (includes a synthetic FOMOD zip test: prefix stripping, unchosen options skipped,
+      normalisation). Boot PASS (out/launch-icy_frost-verdict.json): 8 plugins, 0 attach failures,
+      menu 9.1 s, first tick 3.4 s, 38 services OnLoad, 0 [crash] lines, no crash markers;
+      verify.sh 8/8 plugins codesign OK + plugin_check OK; macwall_reconcile --check CLEAN; TUI
+      presents 25/2/1 (28/28 entries).
+      CONFIRMED IN GAME 2026-12-19 (user): startup logo, title screen and main menu show the Icy
+      Frost theme; menu screens show the dark icy background with no page going blank; HUD Painter's
+      preset list shows CHRISTMASPUNK ICY FROST and applying it recolours the HUD; existing menu mods
+      still work (wrap-on-wrap overlaps with Dark Future, EquipmentEx, HUD Painter, Immersive Timeskip
+      and They Will Remember). Status flipped staged -> installed.

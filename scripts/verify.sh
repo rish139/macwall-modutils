@@ -23,8 +23,8 @@ a = json.load(open(sys.argv[2]))
 print(f"db: uuid={db.get('uuid')} game_version={db.get('game_version')} entries={len(db['Addresses'])} verified={sum(1 for e in db['Addresses'] if e.get('verified'))}")
 print(f"anchors.json: {len(a)}")
 EOF
-echo "--- installed plugins (expected 6; codesign must be valid) ---"
-EXPECTED=(TweakXL ArchiveXL Codeware cyber_engine_tweaks mod_settings macwall_gateway)
+echo "--- installed frameworks (expected 8; codesign must be valid) ---"
+EXPECTED=(TweakXL ArchiveXL Codeware cyber_engine_tweaks mod_settings macwall_gateway RedData RedFileSystem)
 missing=0
 for p in "${EXPECTED[@]}"; do
   dylib=$(ls "$GAME/red4ext/plugins/$p"/*.dylib 2>/dev/null | head -1)

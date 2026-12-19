@@ -23,6 +23,10 @@ are referenced, cloned at build time, or their generated address data is include
 | [codeman101 RED4ext-macos v0.3.0](https://github.com/codeman101/RED4ext-macos/releases/tag/v0.3.0) | codeman101 | Standard 2.5 bundle; Steam 2.5 DB in `data/base/codeman101_v0.3.0_steam_2.5.0.json`; standard Codeware 1.21.x |
 | [mod_settings](https://github.com/jackhumbert/mod_settings) | jackhumbert | Mod Settings upstream; macOS arm64 0.2.30 rebuilt from tracked sources in `porting/modsettings/` |
 | [cyberpunk2077-input-loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) | jackhumbert | Input Loader upstream; credit for its `r6/input` merge mechanism, reimplemented without a plugin on macOS in `tools/input_loader_mac.py` |
+| [RedData](https://github.com/rayshader/cp2077-red-data) | Louis Poirier (Rayshader) | RedData upstream (MIT); macOS arm64 0.11.1 rebuilt from source in `porting/reddata/` |
+| [RedLib](https://github.com/psiberx/cp2077-red-lib) | psiberx | RedLib (RTTI definition macros), vendored copy with macOS fixes in `porting/reddata/deps/RedLib` |
+| [simdjson](https://github.com/simdjson/simdjson) / [stduuid](https://github.com/mariusbancila/stduuid) | Daniel Lemire et al. / Marius Bancila | JSON parser (Apache-2.0) and UUID library (MIT) linked into the RedData port |
+| [cp2077-red-filesystem](https://github.com/rayshader/cp2077-red-filesystem) | Louis Poirier (Rayshader) | RedFileSystem upstream (MIT); macOS arm64 0.16.1 rebuilt from source in `porting/redfilesystem/`; header-only RedData API pin from the rayshader/cp2077-red-data `api` branch |
 
 ### Pinned upstream revisions
 
@@ -33,6 +37,8 @@ The revisions the ports in this repository were built from (see each porting/*/R
 - codeman101/cp2077-codeware `mac-v1-1.21` `e58683fb`; codeman101/RED4ext.SDK-macos `mac-next-sdk1212` `cc4ceeac`
 - fentz26/cp2077-tweak-xl-macos `4ba4565`; fentz26/cp2077-archive-xl-macos `033f7ec`
 - jackhumbert/mod_settings v0.2.30
+- rayshader/cp2077-red-data v0.11.1 `94581f7`; psiberx/cp2077-red-lib `48cb21d4` (vendored for the RedData port); simdjson 5.4.1, stduuid v1.2.3
+- rayshader/cp2077-red-filesystem v0.16.1 `722d013`; rayshader/cp2077-red-data `api` `26b9608` (header-only RedData API used by the RedFileSystem port)
 - WisperingtoYou/cp2077-macos-modkit `1e3f003` (reference kit, Steam 2.3.1 — mechanisms read for reference only, no code borrowed)
 
 The game-bundled redscript compiler (`scc`) and the official `archive`/`.xl` formats belong to the
@@ -86,6 +92,14 @@ field or from the Nexus download name recorded in its `zip:` field.
 | Skip Intro Logos | `skip_intro_logos` | 10289 | |
 | Combined Cyberware | `combined_cyberware_tweaks` | 9605 | |
 | Unlocked Attachments | `unlocked_attachments` | — | TweakXL YAML by yakuzadeso |
+| VanillaPlus Series - AutoDrive Unleashed | `auto_drive_unleashed` | 41645 | |
+| HUD Painter | `hud_painter` | 14935 | |
+| Christmaspunk 2077 - Icy Frost | `icy_frost` | 40307 | pinkelectricity; FOMOD options selected via manifest `pick`, zip unmodified, not redistributed |
+
+RedData (`red_data`, 14139) and RedFileSystem (`red_file_system`, 13378) are dependency framework
+plugins, not mods: they are credited in the upstream frameworks table above, and they have manifest
+entries in `mods.yaml` (managed by the admission pipeline and the console) so their script staging
+and status stay tracked there.
 
 ## Related projects surveyed (no code included)
 

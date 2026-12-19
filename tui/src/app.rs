@@ -953,6 +953,9 @@ impl App {
             .iter()
             .enumerate()
             .filter(|(_, m)| {
+                if self.repo.is_framework_mod(m) {
+                    return false;
+                }
                 if let Some(f) = self.mods.status_filter {
                     if m.kind != f {
                         return false;
@@ -1084,7 +1087,7 @@ impl App {
         let scope_ok = match self.nexus.scope {
             NexusScope::All => true,
             NexusScope::Frameworks => is_frameworks,
-            NexusScope::MyMods => is_mine,
+            NexusScope::MyMods => is_mine && !is_frameworks,
             NexusScope::Others => !is_frameworks && !is_mine,
         };
         if !scope_ok {
@@ -1199,7 +1202,7 @@ impl App {
             let scope_ok = match self.nexus.scope {
                 NexusScope::All => true,
                 NexusScope::Frameworks => is_framework,
-                NexusScope::MyMods => is_mine,
+                NexusScope::MyMods => is_mine && !is_framework,
                 NexusScope::Others => !is_framework && !is_mine,
             };
             if !scope_ok

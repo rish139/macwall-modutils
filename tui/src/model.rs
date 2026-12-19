@@ -16,6 +16,11 @@ struct FrameworkDef {
     label: String,
     version: String,
     dir: String,
+    /// Manifest entry id when this framework also has a mods.yaml entry (dependency
+    /// framework plugins like RedData/RedFileSystem). Such entries are frameworks, not
+    /// mods: hidden from the MODS page, counted in the framework stack.
+    #[serde(default)]
+    manifest_id: Option<String>,
 }
 
 #[derive(Deserialize, Clone, Debug)]
@@ -34,6 +39,7 @@ pub struct Framework {
     pub dir: String,
     pub present: bool,
     pub log_mtime: Option<u64>,
+    pub manifest_id: Option<String>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -421,6 +427,21 @@ pub struct Repo {
 }
 
 impl Repo {
+    /// True when a manifest entry is actually a dependency framework plugin declared in
+    /// data/frameworks.json (`manifest_id:`): frameworks are not mods and stay off the
+    /// MODS page and out of the mod counts.
+    pub fn is_framework_mod(&self, m: &ModEntry) -> bool {
+        self.frameworks
+            .plugins
+            .iter()
+            .any(|f| f.manifest_id.as_deref() == Some(m.id.as_str()))
+    }
+
+    /// Number of manifest entries that are mods (framework entries excluded).
+    pub fn mod_count(&self) -> usize {
+        self.mods.iter().filter(|m| !self.is_framework_mod(m)).count()
+    }
+
     pub fn status_counts(&self) -> (usize, usize, usize, usize) {
         let mut installed = 0;
         let mut deferred = 0;
@@ -429,6 +450,9 @@ impl Repo {
         // Presentation counts: installed_version mods count as installed
         // (the manifest status describes their held upgrade, not the install).
         for m in &self.mods {
+            if self.is_framework_mod(m) {
+                continue;
+            }
             match m.effective_kind() {
                 StatusKind::Installed => installed += 1,
                 StatusKind::Deferred => deferred += 1,
@@ -553,6 +577,7 @@ impl Loader {
                 dir: def.dir.clone(),
                 present,
                 log_mtime,
+                manifest_id: def.manifest_id.clone(),
             });
         }
         let loader = self.loader_def.as_ref().map(|def| {
@@ -564,6 +589,7 @@ impl Loader {
                 dir: def.dir.clone(),
                 present: path.exists(),
                 log_mtime: mtime_secs(&path),
+                manifest_id: def.manifest_id.clone(),
             }
         });
         FrameworkSet { loader, plugins }

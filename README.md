@@ -3,7 +3,7 @@
 *The macwall-modutils repository — a macOS modding toolkit for Cyberpunk 2077 on the Epic Games Store 2.5.0 build.*
 
 Built for macOS on Apple Silicon, it ships a native guard plugin (**MacWall Gateway**), framework port sources and patches (Mod
-Settings, Codeware, Cyber Engine Tweaks, a plugin-less Input Loader), evidence-gated declarative
+Settings, Codeware, Cyber Engine Tweaks, RedData, RedFileSystem, a plugin-less Input Loader), evidence-gated declarative
 compatibility rules, a manifest-driven admission and verification pipeline, an Epic-specific address
 database with the reverse-engineering tooling that produced it. The repo also includes **MACWALL-TUI**,
 a terminal console over the same state. The core idea is that **Windows mods stay exactly as their
@@ -37,8 +37,10 @@ in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); `scripts/install_frameworks
 under `$GAME/red4ext/` — it fetches the bundle with `gh`, or takes a manually downloaded bundle
 with `--bundle <path-to-zip-or-dir>`. This repository still carries the framework sources, patches
 and port notes, and building from source remains documented in the `porting/*/README.md` files for
-those who want it. The versions this toolkit's manifest, rules and console are pinned against
-live in [data/frameworks.json](data/frameworks.json):
+those who want it. The framework stack is RED4ext plus eight frameworks — TweakXL, ArchiveXL,
+Codeware, CET, Mod Settings, MacWall Gateway, RedData and RedFileSystem (the last two are
+dependency frameworks: JSON/UUID and file-I/O natives). The versions this toolkit's manifest, rules
+and console are pinned against live in [data/frameworks.json](data/frameworks.json):
 
 | Component | Version | Notes in this repo |
 |---|---|---|
@@ -49,6 +51,8 @@ live in [data/frameworks.json](data/frameworks.json):
 | Cyber Engine Tweaks | 1.38.1 | [porting/cet/](porting/cet/README.md) — build notes and clipboard patch |
 | Mod Settings | 0.2.30 | [porting/modsettings/](porting/modsettings/README.md) — full macOS port sources, built by `scripts/build_modsettings.sh` |
 | MacWall Gateway | 1.5.1 | [porting/macwall_gateway/](porting/macwall_gateway/) — built from this repo |
+| RedData | 0.11.1 | [porting/reddata/](porting/reddata/README.md) — dependency plugin (JSON + UUID natives) rebuilt from upstream source; installed by `scripts/install_epic.sh` |
+| RedFileSystem | 0.16.1 | [porting/redfilesystem/](porting/redfilesystem/README.md) — dependency plugin (file I/O natives) rebuilt from upstream source; installed by `scripts/install_epic.sh` |
 | Input Loader | — | no plugin: [tools/input_loader_mac.py](tools/input_loader_mac.py) merges `r6/input/*.xml` fragments into the game's input configs statically |
 
 **Tooling.**
@@ -71,22 +75,29 @@ live in [data/frameworks.json](data/frameworks.json):
 
 ## Status
 
-### Installed and working (20)
+### Installed and working (23)
 
-The manifest [mods.yaml](mods.yaml) holds 23 entries: **20 installed and working**, **2 not installed
-yet**, **1 quarantined**. Cyberware-EX and Equipment-EX count as installed — older, working
-versions are on disk while their newer zips wait on a framework upgrade, the same presentation
-rule the MACWALL-TUI console uses. Every installed mod's in-game verification gate and its recorded
-result live on its own manifest entry.
+The manifest [mods.yaml](mods.yaml) holds 28 entries: **23 installed mods**, **2 installed
+dependency frameworks** (RedData and RedFileSystem, listed in the framework stack above),
+**2 not installed yet**, **1 quarantined**. In raw status terms: 23 `installed` entries (21 mods +
+those 2 dependency frameworks) + 4 `deferred` (2 held-upgrade entries present as installed mods —
+Cyberware-EX, Equipment-EX — and the 2 not-installed-yet entries) + 1 `quarantined`; the
+MACWALL-TUI console reads the manifest and presents **25 installed · 2 deferred · 1 quarantined**
+(the 25 = 23 installed mods + the 2 dependency frameworks). Cyberware-EX and Equipment-EX
+count as installed — older, working versions are on disk while their newer zips wait on a framework
+upgrade, the same presentation rule the MACWALL-TUI console uses. Every installed mod's in-game
+verification gate and its recorded result live on its own manifest entry.
 
 | Mod | Manifest id | Version |
 |---|---|---|
 | All Vanilla Clothes Atelier Store | `all_vanilla_clothes_atelier` | 1.0 |
 | Always First Equip | `always_first_equip` | 2.2.3 |
+| Christmaspunk 2077 - Icy Frost | `icy_frost` | 1.1.5 |
 | Cyberware-EX | `cyberware_ex` | 1.5.6 |
 | Dark Future | `dark_future` | 3.0.0 |
 | Equipment-EX | `equipment_ex` | 1.2.9 |
 | Extra Iconics | `extra_iconics` | 2.3.2 |
+| HUD Painter | `hud_painter` | 1.4.1 |
 | Immersive First Person | `immersive_first_person` | 2.2.0 |
 | Immersive Third Person - Best Of Both Worlds V2 | `immersive_third_person` | 2.0.1 |
 | Immersive Timeskip | `immersive_timeskip` | 2.2.3 |
@@ -100,6 +111,7 @@ result live on its own manifest entry.
 | Skip Intro Logos | `skip_intro_logos` | 2.5 |
 | They Will Remember | `they_will_remember` | 3.1 |
 | Trigger Mode Control | `trigger_mode_control` | 3.0.4 |
+| VanillaPlus Series - AutoDrive Unleashed | `auto_drive_unleashed` | 1.0.0 |
 | Virtual Atelier | `virtual_atelier` | 1.6.4 |
 
 Where a mod has a real caveat, it is recorded on the manifest entry as a fact:
@@ -141,11 +153,20 @@ Where a mod has a real caveat, it is recorded on the manifest entry as a fact:
 
 ### How the set installs
 
-- **17 of the 20 installed mods are the author's own files, byte for byte** — nothing
-  hand-patched, no forked zips to maintain.
+- **20 of the 23 installed mods are the author's own files, byte for byte** — nothing
+  hand-patched, no forked zips to maintain. HUD Painter needs no shim or rule either; a Codeware
+  framework fix made its saved presets work. AutoDrive Unleashed's archive and TweakXL YAML and
+  Icy Frost's chosen FOMOD option folders are the author's own files too. (The manifest's two
+  installed dependency frameworks, RedData and RedFileSystem, are unmodified zips too —
+  their Windows DLLs are replaced by the arm64 dylibs built from upstream source in
+  `porting/reddata/` and `porting/redfilesystem/`.)
 - **3 use a declared platform-side mechanism, none of which edits the zip**: Extra Iconics
   (TweakXL flat-escape rule), Immersive Timeskip (one-line config rule), Always First Equip
   (a staged compile shim).
+- **FOMOD zips are selected in the manifest, not repacked**: `pick:` lists the top-level option
+  folders to stage (`00 Theme/` + `01 Dark Background/` is how Icy Frost 1.1.5 is installed); the
+  prefix is stripped before the normal mapping contract, everything else (unchosen options,
+  `fomod/` metadata, screenshots) is skipped, and the zip stays unmodified.
 - **Two entries ship TweakXL YAML only** (Combined Cyberware and Unlocked Attachments) and were
   installed before the manifest existed; their `zip:` is null, so pass `--zip <path>` when
   re-admitting them.
@@ -164,7 +185,7 @@ where that costs something, the cost is written on the manifest entry rather tha
 | MACWALL-TUI console | working: HERO / OVERVIEW / MODS / NEXUS, driving the existing tools | `tui/` |
 | Read-only Nexus explorer | working with an API key: local index, tier classification, on-request version probe, image cache | `tools/nexus_index.py`, `tools/nexus_files.py`, `tools/nexus_media.py` |
 | Static checks | working: `tweak_lint`, `table_lint`, `hook_preflight`, `plugin_loadcheck`, `gen_tables`, orchestrated by `preflight.py` | `tools/` |
-| Framework ports | sources/patches/notes in repo; binaries installed from the release bundle by `scripts/install_frameworks.sh` or built from the tracked sources/patches: Mod Settings (full overlay + build script), Codeware (diff), CET (notes + patch), Input Loader (plugin-less Python tool) | `porting/`, `tools/input_loader_mac.py` |
+| Framework ports | sources/patches/notes in repo; binaries installed from the release bundle by `scripts/install_frameworks.sh` or built from the tracked sources/patches: Mod Settings (full overlay + build script), Codeware (diff), CET (notes + patch), RedData (JSON/UUID dependency framework plugin, full macOS port in `porting/reddata/`), RedFileSystem (file-I/O dependency framework plugin, full macOS port in `porting/redfilesystem/`), Input Loader (plugin-less Python tool) | `porting/`, `tools/input_loader_mac.py` |
 | Address database | 354 verified anchors of 831 entries, derived for this exact binary, plus the RE and scoring tools | [data/epic25_db.json](data/epic25_db.json), [data/anchors.json](data/anchors.json), `tools/` |
 
 Deliberately out of scope: there is **no automatic mod download** from Nexus (the key is used for
@@ -230,7 +251,7 @@ python3 tools/macwall_reconcile.py --check
 ./scripts/verify.sh
 ```
 
-`verify.sh` is read-only: binary UUID, address-DB counts, the six plugins with `codesign --verify`,
+`verify.sh` is read-only: binary UUID, address-DB counts, the eight frameworks with `codesign --verify`,
 and the modded script cache. `r6/cache/modded/final.redscripts` is produced by the first `--apply`
 of an `scc: true` mod — the vanilla blob is never touched — and `verify.sh` reports it as MISSING
 until then.
@@ -272,13 +293,13 @@ macwall-modutils/
 │                frameworks.json (installed framework versions), db_corrections.json,
 │                hash_names.json, re_evidence.json, base/ (Steam 2.5 DBs used as references), backup/
 ├── porting/     macwall_gateway/ (guard plugin CMake project), modsettings/ (macOS port overlay),
-│                codeware/ (diff), cet/ (build notes + patch), alwaysfirstequip/, extraiconics/,
+│                codeware/ (diff), cet/ (build notes + patch), reddata/ + redfilesystem/ (dependency framework plugin ports), alwaysfirstequip/, extraiconics/,
 │                immersivetimeskip/, virtualatelier/ (compat notes and the one shim)
 ├── config/      config.ini (red4ext), launch_epic_modded.sh, oracle/test launcher variants
 ├── docs/        engineering notes, porting playbook, philosophy, console and gateway reference
 ├── tui/         MACWALL-TUI console: Rust + ratatui crate, binary `macwall-tui`
 ├── mods.yaml    per-mod manifest: zip, destinations, requires, inputs, scc, rules, excludes,
-│                stage_files, in-game gates, notes
+│                stage_files, pick (FOMOD option folders), in-game gates, notes
 ├── THIRD_PARTY_NOTICES.md
 └── LICENSE
 ```

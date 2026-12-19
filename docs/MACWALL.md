@@ -154,7 +154,7 @@ The CMake project builds an arm64 `.dylib` (macOS deployment target 15.5), links
 resolve at runtime (`-undefined dynamic_lookup`). `scripts/install_epic.sh` installs the built
 `macwall_gateway.dylib` to `<game>/red4ext/plugins/macwall_gateway/` (ad-hoc signed) and moves
 any legacy `inkguard` plugin out of `plugins/` so only MacWall Gateway hooks the helper.
-`scripts/verify.sh` expects the full six-plugin set, `macwall_gateway` included.
+`scripts/verify.sh` expects the full eight-plugin set, `macwall_gateway` included.
 
 ### Honest limits
 
@@ -228,7 +228,7 @@ centred title, a thin centred rule, a blank gap row, and a centred nav line
 `1 OVERVIEW   2 MODS   3 NEXUS` (active section yellow, bold, with a `─` underline row of exactly
 the label width; every label is clickable). At the left edge of the nav row, `esc ‹ hero` jumps
 directly to the HERO screen; at the right edge a faint status microline shows
-`● 6/6 plugins · <anchors> anchors · HH:MM` and, while a game session is tracked, appends
+`● 8/8 frameworks · <anchors> anchors · HH:MM` and, while a game session is tracked, appends
 `· ● MODDED <elapsed>s`. On short terminal pages the header compresses: title, short rule and
 subtitle share one row, with the nav row below.
 
@@ -260,10 +260,10 @@ one stable key/column grid.
   and `▸` marker; click or `enter` opens.
 - Launch strip: `[ ▶ launch modded ]` (yellow primary) and `[ ▶ launch vanilla ]`, both behind a
   confirm modal. Optional rows appear when the terminal has room: `args` (value + `[ e ] edit`),
-  the command preview for both scripts, a readiness line (`✓ game`, `✓ plugins`, `✓ scripts`,
+  the command preview for both scripts, a readiness line (`✓ game`, `✓ frameworks`, `✓ scripts`,
   `✓ inputs`, plus `● MODDED <elapsed>s` while running), then `recent runs`: up to four aligned
   rows mixing checked-boot verdicts with entries synthesized from the per-session launch logs
-  (status glyph, tag, right-aligned duration, plugin count, relative time).
+  (status glyph, tag, right-aligned duration, framework count, relative time).
 - Launching is detached and tracked by the spawned pid. The live session is re-validated on a 2 s
   tick and again when a launch button is pressed (reaping the spawned child, with a
   `pgrep -x Cyberpunk2077` fallback for launches made outside the TUI), so quitting the game
@@ -275,21 +275,23 @@ one stable key/column grid.
 
 ### 1 OVERVIEW — system dossier
 
-- Dossier card: MACWALL-TUI + tagline left; right side shows the game build
-  (`CYBERPUNK 2077   EPIC 2.5.0 · macOS arm64`), plugin status with `✓ LAST BOOT  menu 8.0s`,
-  anchors (`354 verified of 831`) with the game-DB sync state, the install path, and the latest
-  verdict line (hero launches included).
-- Four stat tiles: **PLUGINS** (`6/6 all loaded` + scripts-cache state), **ADDRESSES**
-  (`354 of 831` + game-DB sync), **MOD SET** (count + status counts), **LAST BOOT** (verdict +
-  duration, and the pass ratio over every run).
-- Three cards: **MOD SET** (status counts; clickable **ATTENTION** list of deferred/quarantined/
-  other mods that jumps to the mod; **RUNTIME CACHE** rows for script cache, input fragments and
-  address DB), **FRAMEWORKS** (RED4ext + the six plugins with versions or `MISSING`; repo health:
-  preflight, compat rules, admit reports with ages/counts), **RECENT BOOTS** (boot verdicts plus
-  hero-launch entries synthesized from the per-session launch logs, newest first with durations
-  and ages; latest admit reports).
-- Below 92 content columns the grid drops to two cards (MOD SET + FRAMEWORKS; boots live on the
-  hero).
+- Dossier card (full redesign): brand `MACWALL-TUI` + tagline left and `CYBERPUNK 2077 · EPIC
+  2.5.0 · macOS arm64` right; the install path; a dim hairline rule; then three flowing chip
+  rows separated by three cells and wrapped by width (no fixed columns, so the same design works
+  wide and narrow):
+  - **stack health** — `● frameworks 8/8`, `● scripts compiled` (or `! missing`), `● inputs N
+    merged` (or `! N stale`), `● anchors 354 of 831`, `● game DB synced` (`! differs` / `— missing`);
+  - **mod set** — `N mods`, `● installed N`, `◇ deferred N`, `✕ quarantined N` (zero groups omitted);
+  - **activity** — `✓ last boot PASS <dur> · <mode>`, `● boots N/M passed`, `● running <t>s` while
+    a launch is tracked, `● reports N`; a manifest parse error renders as a red `! manifest: …` line.
+- Three panels underneath: **MOD SET** (status counts; clickable **ATTENTION** list of
+  deferred/quarantined/other mods that jumps to the mod; **RUNTIME CACHE** rows for script
+  cache, input fragments and address DB), **FRAMEWORKS** (RED4ext + the eight frameworks with
+  versions or `MISSING`; repo health: preflight, compat rules, admit reports with ages/counts),
+  **RECENT BOOTS** (boot verdicts plus hero-launch entries synthesized from the per-session
+  launch logs, newest first with durations and ages; latest admit reports).
+- Below 92 content columns the panels grid drops to two panels (MOD SET + FRAMEWORKS; boots
+  live on the hero).
 - Keys: `m` / `n` launch with confirm · `p` preflight · `v` verify · `r` reload state.
 
 ### 2 MODS — the manifest
@@ -298,6 +300,10 @@ one stable key/column grid.
   quarantined → other; each chip sets that status filter; `f` cycles, `all` clears via the
   toolbar chip).
 - Toolbar: live search box (`[/] filter mods…`) and the `[f] status: <filter>` chip.
+- Dependency framework entries (RedData, RedFileSystem — flagged by `manifest_id` in
+  `data/frameworks.json`) are **not** mods: they are hidden from this page and its counts/title
+  (`MOD MANIFEST · <shown>/<mods>` excludes them); the framework stack lives on OVERVIEW →
+  FRAMEWORKS and NEXUS → ported frameworks.
 - 50/50 split. Left card: `mods.yaml` grouped into fixed sections `installed` → `deferred` →
   `quarantined` → `other` (a legacy raw `status: staged` entry parses and presents as installed
   while the raw manifest is untouched), each non-empty group preceded by a faint rule header and
@@ -356,8 +362,9 @@ There is no load, download, multi-select or add-from-Nexus flow.
   is section-grouped (ported frameworks → my mods → other mods, sort order kept inside) so arrows
   and the scrollbar traverse linearly:
   - `── ported frameworks · N ──` (`Tier::PortedStack`, badge `◆ framework`; Windows builds of
-    already-ported frameworks, cannot be installed from NEXUS);
-  - `── my mods · N ──` (matches a `mods.yaml` entry; `● installed` incl. legacy `staged` /
+    already-ported frameworks — RED4ext, TweakXL, ArchiveXL, Codeware, CET, Mod Settings,
+    redscript, Input Loader, RedData and RedFileSystem — cannot be swapped/installed from NEXUS;
+  - `── my mods · N ──` (matches a `mods.yaml` entry and is not a framework; `● installed` incl. legacy `staged` /
     held-upgrade, `◇ deferred`, `✕ quarantined`, `○ other`);
   - `── other mods · N ──` (state `—`).
   Columns: focus gutter, tier glyph, MOD, STATE, right-aligned ENDORSE, DOWNLOADS.

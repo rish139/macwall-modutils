@@ -155,6 +155,50 @@ else
   fi
 fi
 
+# --- RedData (dependency plugin for HUD Painter; macOS port built from porting/reddata/) ----
+REDDATA_SRC="$ROOT/out/reddata-build/RedData.dylib"
+REDDATA_DIR="$GAME/red4ext/plugins/RedData"
+if [[ "$VERIFY_ONLY" -eq 1 ]]; then
+  if [[ -f "$REDDATA_SRC" ]]; then
+    echo "[verify-only] would install RedData: $REDDATA_SRC -> $REDDATA_DIR/RedData.dylib"
+  else
+    echo "[verify-only] RedData artifact MISSING: $REDDATA_SRC"
+  fi
+else
+  if [[ -f "$REDDATA_SRC" ]]; then
+    mkdir -p "$REDDATA_DIR"
+    safe_install "$REDDATA_SRC" "$REDDATA_DIR/RedData.dylib" 755
+    codesign --force --sign - "$REDDATA_DIR/RedData.dylib"
+    codesign --verify "$REDDATA_DIR/RedData.dylib"
+    echo "installed: $REDDATA_DIR/RedData.dylib"
+  else
+    echo "install_epic: WARNING: RedData artifact missing: $REDDATA_SRC" >&2
+    echo "  build it: see porting/reddata/README.md (cmake -S porting/reddata/macos -B out/reddata-build -G Ninja)" >&2
+  fi
+fi
+
+# --- RedFileSystem (dependency plugin for HUD Painter; macOS port built from porting/redfilesystem/) ----
+REDFS_SRC="$ROOT/out/redfs-build/RedFileSystem.dylib"
+REDRF_DIR="$GAME/red4ext/plugins/RedFileSystem"
+if [[ "$VERIFY_ONLY" -eq 1 ]]; then
+  if [[ -f "$REDFS_SRC" ]]; then
+    echo "[verify-only] would install RedFileSystem: $REDFS_SRC -> $REDRF_DIR/RedFileSystem.dylib"
+  else
+    echo "[verify-only] RedFileSystem artifact MISSING: $REDFS_SRC"
+  fi
+else
+  if [[ -f "$REDFS_SRC" ]]; then
+    mkdir -p "$REDRF_DIR"
+    safe_install "$REDFS_SRC" "$REDRF_DIR/RedFileSystem.dylib" 755
+    codesign --force --sign - "$REDRF_DIR/RedFileSystem.dylib"
+    codesign --verify "$REDRF_DIR/RedFileSystem.dylib"
+    echo "installed: $REDRF_DIR/RedFileSystem.dylib"
+  else
+    echo "install_epic: WARNING: RedFileSystem artifact missing: $REDFS_SRC" >&2
+    echo "  build it: see porting/redfilesystem/README.md (cmake -S porting/redfilesystem/macos -B out/redfs-build -G Ninja)" >&2
+  fi
+fi
+
 # --- code signature / entitlements ----------------------------------------
 # By default: READ-ONLY report. Re-sign is OPT-IN (RESIGN=1) to avoid risking the
 # working install; it uses a TEMP plist in /tmp and NEVER writes into the game repo.

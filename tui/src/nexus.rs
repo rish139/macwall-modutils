@@ -376,6 +376,11 @@ const FRAMEWORK_SPECS: &[RequirementSpec] = &[
     RequirementSpec { aliases: &["red4ext", "red4ext loader"], key: "RED4ext" },
     RequirementSpec { aliases: &["mod settings", "modsettings", "mod_settings"], key: "Mod Settings" },
     RequirementSpec { aliases: &["redscript"], key: "redscript" },
+    RequirementSpec { aliases: &["reddata", "red data", "red_data"], key: "RedData" },
+    RequirementSpec {
+        aliases: &["redfilesystem", "red file system", "red_file_system", "red filesystem"],
+        key: "RedFileSystem",
+    },
 ];
 
 pub fn match_framework_name(name: &str) -> Option<&'static str> {
@@ -928,7 +933,7 @@ fn mentions_game_251(lower: &str) -> bool {
     false
 }
 
-const SKIP_FRAMEWORK_IDS: &[u64] = &[107, 1511, 2380, 4197, 4198, 7780, 4885, 4575];
+const SKIP_FRAMEWORK_IDS: &[u64] = &[107, 1511, 2380, 4197, 4198, 7780, 4885, 4575, 13378, 14139];
 
 fn is_desktop_tool(name: &str) -> bool {
     let n = name.to_lowercase();
@@ -1569,6 +1574,7 @@ mod tests {
                 dir: key.into(),
                 present: true,
                 log_mtime: None,
+                manifest_id: None,
             });
         }
         FrameworkSet {
@@ -1579,6 +1585,7 @@ mod tests {
                 dir: "red4ext".into(),
                 present: true,
                 log_mtime: None,
+                manifest_id: None,
             }),
             plugins,
         }
@@ -1634,9 +1641,9 @@ mod tests {
     fn red4ext_plugins_path_is_a_port_even_with_cet() {
         let fw = fw_set();
         let m = mk(
-            14139,
-            "RedData",
-            "Requires Cyber Engine Tweaks 1.39.0+. Put it in <Cyberpunk 2077>/red4ext/plugins/RedData.",
+            987654,
+            "Some Native Mod",
+            "Requires Cyber Engine Tweaks 1.39.0+. Put it in <Cyberpunk 2077>/red4ext/plugins/SomeNativeMod.",
         );
         let c = classify(&m, &fw, &[], &FilesCache::default());
         assert_eq!(c.tier, Tier::NeedsPort, "reasons: {:?}", c.reasons);
