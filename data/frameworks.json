@@ -1,5 +1,5 @@
 {
-  "about": "Installed framework versions on the Epic 2.5.0 macOS install. Single source for NIGHTKIT's compatibility classifier and framework panel; update when a framework is rebuilt or bumped.",
+  "about": "Installed framework versions on the Epic 2.5.0 macOS install. Single source for MACWALL-TUI's compatibility classifier and framework panel; update when a framework is rebuilt or bumped.",
   "updated": "2026-12-18",
   "loader": { "key": "RED4ext", "label": "RED4ext", "version": "1.29.1", "dir": "red4ext" },
   "frameworks": [
