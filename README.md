@@ -2,7 +2,7 @@
 
 *The macwall-modutils repository — a macOS modding toolkit for Cyberpunk 2077 on the Epic Games Store 2.5.0 build.*
 
-Built for macOS on Apple Silicon, it ships a native guard plugin (**MacWall Gateway**), framework port sources and patches (Mod
+Built for macOS on Apple Silicon, it ships a native guard plugin (**MacWall Gateway**), framework port sources and patches (ArchiveXL, Mod
 Settings, Codeware, Cyber Engine Tweaks, RedData, RedFileSystem, a plugin-less Input Loader), evidence-gated declarative
 compatibility rules, a manifest-driven admission and verification pipeline, an Epic-specific address
 database with the reverse-engineering tooling that produced it. The repo also includes **MACWALL-TUI**,
@@ -31,22 +31,25 @@ the image UUID before attaching any hook.
 **Platform.** macOS on Apple Silicon (arm64). The native builds target macOS 15.5 as the deployment
 floor.
 
-**Framework stack (installed from the release bundle).** The framework stack ships as a GitHub
-Release bundle (`macwall-frameworks-epic25-*.zip`) built from the pinned upstream revisions listed
-in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); `scripts/install_frameworks.sh` installs it
+**Framework stack.** The framework stack ships as a GitHub Release bundle
+(`macwall-frameworks-epic25-*.zip`) built from the pinned upstream revisions listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); `scripts/install_frameworks.sh` installs it
 under `$GAME/red4ext/` — it fetches the bundle with `gh`, or takes a manually downloaded bundle
-with `--bundle <path-to-zip-or-dir>`. This repository still carries the framework sources, patches
-and port notes, and building from source remains documented in the `porting/*/README.md` files for
-those who want it. The framework stack is RED4ext plus eight frameworks — TweakXL, ArchiveXL,
-Codeware, CET, Mod Settings, MacWall Gateway, RedData and RedFileSystem (the last two are
-dependency frameworks: JSON/UUID and file-I/O natives). The versions this toolkit's manifest, rules
-and console are pinned against live in [data/frameworks.json](data/frameworks.json):
+with `--bundle <path-to-zip-or-dir>`. **The current release bundle is stale**
+(`out/macwall-frameworks-epic25-v0.1.0.zip` predates the ArchiveXL port and the Codeware R23
+build, and RedData/RedFileSystem are not in it); it must be rebuilt before release. This
+repository carries the framework sources, patches and port notes, and building from source
+remains documented in the `porting/*/README.md` files for those who want it. The framework stack
+is RED4ext plus eight frameworks — TweakXL, ArchiveXL, Codeware, CET, Mod Settings, MacWall
+Gateway, RedData and RedFileSystem (the last two are dependency frameworks: JSON/UUID and
+file-I/O natives). The versions this toolkit's manifest, rules and console are pinned against
+live in [data/frameworks.json](data/frameworks.json):
 
 | Component | Version | Notes in this repo |
 |---|---|---|
 | RED4ext loader | 1.29.1 | macOS 2.5 lineage |
 | TweakXL | 1.11.4 | macOS 2.5 build |
-| ArchiveXL | 1.27.4 | macOS 2.5 build |
+| ArchiveXL | 1.27.4 | [porting/archivexl/](porting/archivexl/README.md) — macOS 2.5 port with tracked diff `archivexl-epic25-mac.diff`: 2.5 `.xl` scope, streaming-block merging on by default, sector hide fix, wardrobe deadlock fix; `QuestPhase`/`RegisterSpots` stay off |
 | Codeware | 1.21.2 | [porting/codeware/](porting/codeware/README.md) — tracked diff against the macOS fork |
 | Cyber Engine Tweaks | 1.38.1 | [porting/cet/](porting/cet/README.md) — build notes and clipboard patch |
 | Mod Settings | 0.2.30 | [porting/modsettings/](porting/modsettings/README.md) — full macOS port sources, built by `scripts/build_modsettings.sh` |
@@ -75,53 +78,76 @@ and console are pinned against live in [data/frameworks.json](data/frameworks.js
 
 ## Status
 
-### Installed and working (23)
+### Installed and working (44 entries: 42 mods + 2 dependency frameworks)
 
-The manifest [mods.yaml](mods.yaml) holds 28 entries: **23 installed mods**, **2 installed
-dependency frameworks** (RedData and RedFileSystem, listed in the framework stack above),
-**2 not installed yet**, **1 quarantined**. In raw status terms: 23 `installed` entries (21 mods +
-those 2 dependency frameworks) + 4 `deferred` (2 held-upgrade entries present as installed mods —
-Cyberware-EX, Equipment-EX — and the 2 not-installed-yet entries) + 1 `quarantined`; the
-MACWALL-TUI console reads the manifest and presents **25 installed · 2 deferred · 1 quarantined**
-(the 25 = 23 installed mods + the 2 dependency frameworks). Cyberware-EX and Equipment-EX
-count as installed — older, working versions are on disk while their newer zips wait on a framework
-upgrade, the same presentation rule the MACWALL-TUI console uses. Every installed mod's in-game
-verification gate and its recorded result live on its own manifest entry.
+The manifest [mods.yaml](mods.yaml) holds 47 entries: **44 `installed`** — 42 mods plus the 2
+dependency framework plugins (RedData and RedFileSystem, listed in the framework stack above) —
+**0 `staged`**, and **3 `deferred`**. Status vocabulary is only `installed`, `staged`,
+`deferred`. The MACWALL-TUI console hides the 2 dependency frameworks and presents **45 mods:
+42 installed · 3 deferred**. Cyberware-EX (1.5.6) and Equipment-EX (1.2.9) are `installed`
+entries; their newer zips (1.7.0 and 1.3.1) declare framework minimums above the installed stack
+and are held upgrades — the console keeps proposing the upgrades, which is neither a blocker nor
+a deferral. Every installed mod's in-game verification gate and its recorded result live on its
+own manifest entry. Native Settings UI is a CET Lua library installed as a mod entry, not a
+RED4ext plugin: the eight plugin frameworks in `data/frameworks.json` are unchanged.
 
 | Mod | Manifest id | Version |
 |---|---|---|
+| Deceptious-family mod 10 | `deceptious_family_10` | 2.0.1 |
 | All Vanilla Clothes Atelier Store | `all_vanilla_clothes_atelier` | 1.0 |
 | Always First Equip | `always_first_equip` | 2.2.3 |
+| Deceptious-family mod 08 | `deceptious_family_08` | 1.3.0 |
+| Californication | `californication` | 3.1.2 |
 | Christmaspunk 2077 - Icy Frost | `icy_frost` | 1.1.5 |
+| Combined Cyberware | `combined_cyberware_tweaks` | 1.0.6 |
 | Cyberware-EX | `cyberware_ex` | 1.5.6 |
 | Dark Future | `dark_future` | 3.0.0 |
+| Deceptious Quest Core | `deceptious_quest_core` | 3.3.3 |
+| Deceptious Quest Core Utilities and Settings | `deceptious_quest_core_utilities` | 1.3.2 |
+| Encore | `encore` | 3.2.2 |
 | Equipment-EX | `equipment_ex` | 1.2.9 |
 | Extra Iconics | `extra_iconics` | 2.3.2 |
+| Faster Checkpoints | `faster_checkpoints` | 1.2.0 |
+| Hot Fuzz | `hot_fuzz` | 3.1.4 |
 | HUD Painter | `hud_painter` | 1.4.1 |
 | Immersive First Person | `immersive_first_person` | 2.2.0 |
 | Immersive Third Person - Best Of Both Worlds V2 | `immersive_third_person` | 2.0.1 |
 | Immersive Timeskip | `immersive_timeskip` | 2.2.3 |
 | Inventory Adjustments Hub | `inventory_adjustments_hub` | 1.5 |
+| Deceptious-family mod 02 | `deceptious_family_02` | 2.4.3 |
 | Level 80 CAP | `level_80_cap` | 1.0.0 |
+| Native Settings UI | `native_settings_ui` | 1.97 |
 | Night City Alive - Lite (Standard Density) | `nca_lite` | 2.3.3 |
-| Combined Cyberware | `combined_cyberware_tweaks` | 1.0.6 |
-| Unlocked Attachments | `unlocked_attachments` | 1.0.1.8 |
+| Deceptious-family mod 09 | `deceptious_family_09` | 1.5.1 |
+| Deceptious-family mod 11 | `deceptious_family_11` | 2.6.4 |
 | Preem Scopes | `preem_scopes` | 0.17.2 |
+| Deceptious-family mod 05 | `deceptious_family_05` | 3.6.0 |
+| Deceptious-family mod 06 | `deceptious_family_06` | 3.5.1 |
 | ResetAttributesAlwaysAvailable | `reset_attributes_always_available` | 1.0.0.8 |
+| Deceptious-family mod 07 | `deceptious_family_07` | 4.0.1 |
+| Deceptious-family mod 04 | `deceptious_family_04` | 2.5.3 |
+| Deceptious-family mod 01 | `deceptious_family_01` | 2.1.0 |
+| Deceptious-family mod 03 | `deceptious_family_03` | 1.0.0 |
 | Skip Intro Logos | `skip_intro_logos` | 2.5 |
 | They Will Remember | `they_will_remember` | 3.1 |
 | Trigger Mode Control | `trigger_mode_control` | 3.0.4 |
+| Unlocked Attachments | `unlocked_attachments` | 1.0.1.8 |
 | VanillaPlus Series - AutoDrive Unleashed | `auto_drive_unleashed` | 1.0.0 |
 | Virtual Atelier | `virtual_atelier` | 1.6.4 |
+| Weeee (New H10 Exit) | `weeee_new_h10_exit` | 2.0.5 |
 
 Where a mod has a real caveat, it is recorded on the manifest entry as a fact:
 
 - **Cyberware-EX / Equipment-EX** — 1.5.6 and 1.2.9 are installed and working; the 1.7.0 / 1.3.1
   zips declare framework minimums above the installed stack (TweakXL 1.12.x, Codeware 1.21.3+,
-  ArchiveXL 1.28.8) and are held for a combined framework-upgrade pass.
-- **Always First Equip** — a staged compile shim supplies the one method the mod's script calls
-  that game 2.5.0 does not define; the recorded cost: no forced first-equip when a dual-wield
-  pair forms.
+  ArchiveXL 1.28.8) and are held for a combined framework-upgrade pass. The console keeps
+  proposing those upgrades; they are not a blocker and not deferred.
+- **Deceptious-family mods** — all 15 were confirmed working in game on 2026-12-19; the 19 entries
+  admitted in the two batches that day (Native Settings UI, Deceptious Quest Core, DQC Utilities
+  and the 16 Deceptious addons) are installed.
+- **Always First Equip** — a declared compile shim (`porting/alwaysfirstequip/AlwaysFirstEquipShim.reds`)
+  staged by the pipeline supplies the one method the mod's script calls that game 2.5.0 does not
+  define; the recorded cost: no forced first-equip when a dual-wield pair forms.
 - **Extra Iconics** — seven of its TweakDB records come from Trigger Mode Control (stage the two
   together); a declared rule rewrites four YAML nodes at admit time.
 - **Immersive First Person / Immersive Third Person** — the Windows DLLs are excluded; the Lua
@@ -131,6 +157,12 @@ Where a mod has a real caveat, it is recorded on the manifest entry as a fact:
   button opens the mod's menu.
 - **Inventory Adjustments Hub** — `darkFutureSupport.reds` is excluded (a compiler cross-file
   limit), so Dark Future's backpack needs-bar tinting is lost; the rest of the mod is active.
+- **HUD Painter** — runs with no repo-owned script. Importing styles copy resolved
+  `MainColors.*` values when compiled and never refresh them, so a preset change through Apply
+  reaches them only after a restart (the next launch applies the active preset fully at boot).
+  A new `FROST WHITE PURPLE` preset ships in `porting/hudpainter/` and `r6/storages/HUDPainter/`;
+  literal-colour `buttons_pause_menu.inkstyle`/`common_button.inkstyle` and
+  `base_buttons.inkwidget`'s nonexistent `MainColors.MindBlue` stay unpaintable.
 - **Unlocked Attachments** — targets ranged-weapon blueprints only; a katana
   taking no attachments is expected behaviour.
 - **All Vanilla Clothes Atelier Store** — an atelier store built on Virtual Atelier; stage it after
@@ -138,31 +170,28 @@ Where a mod has a real caveat, it is recorded on the manifest entry as a fact:
 - **They Will Remember** — hub menu, kill counts and district messaging verified; the
   hostile-district warning row was not reachable on the recorded save.
 
-### Not installed yet (2)
-
-| Mod | Manifest id | Version | Blocker |
-|---|---|---|---|
-| In-World Navigation | `in_world_navigation` | 0.1.25 | the Windows DLL draws the route arrows and its redscript declares the DLL's natives — needs an arm64 port first |
-| Native Interactions Framework | `native_interactions` | 1.1.5 | declares ArchiveXL 1.28.0 and CET 1.38.1 minimums (installed ArchiveXL is 1.27.4) and assumes `entSpawner` is installed |
-
-### Quarantined (1)
+### Deferred — not installed (3)
 
 | Mod | Manifest id | Version | Why |
 |---|---|---|---|
-| Realistic Map 4K | `realistic_map_4k` | 1.0.0 | map flicker and stutter on this Mac renderer while the vanilla map stays smooth; the archive is kept out of the mod directory, and a 16K variant is not a fix |
+| In-World Navigation | `in_world_navigation` | 0.1.25 | the Windows DLL draws the route arrows and its redscript declares the DLL's natives — needs an arm64 port first |
+| Native Interactions Framework | `native_interactions` | 1.1.5 | declares ArchiveXL 1.28.0 and CET 1.38.1 minimums (installed ArchiveXL is 1.27.4) and assumes `entSpawner` is installed |
+| Realistic Map 4K | `realistic_map_4k` | 1.0.0 | map flicker and stutter on this Mac renderer while the vanilla map stays smooth; the archive is kept aside, and a 16K variant is not a fix |
 
 ### How the set installs
 
-- **20 of the 23 installed mods are the author's own files, byte for byte** — nothing
-  hand-patched, no forked zips to maintain. HUD Painter needs no shim or rule either; a Codeware
-  framework fix made its saved presets work. AutoDrive Unleashed's archive and TweakXL YAML and
-  Icy Frost's chosen FOMOD option folders are the author's own files too. (The manifest's two
-  installed dependency frameworks, RedData and RedFileSystem, are unmodified zips too —
-  their Windows DLLs are replaced by the arm64 dylibs built from upstream source in
-  `porting/reddata/` and `porting/redfilesystem/`.)
-- **3 use a declared platform-side mechanism, none of which edits the zip**: Extra Iconics
-  (TweakXL flat-escape rule), Immersive Timeskip (one-line config rule), Always First Equip
-  (a staged compile shim).
+- **36 of the 42 installed mods run with their own files untouched, byte for byte** — 13 need no
+  fixes, 20 needed our framework/port fixes, and 3 needed installer-side handling only
+  (`dark_future` and `trigger_mode_control`: input XML merge; `icy_frost`: FOMOD option pick).
+  Nothing is hand-patched and no zip is repacked.
+- **6 installed mods are changed**: `always_first_equip` (added compile shim script),
+  `extra_iconics` (one YAML rewritten by the compat rule), `immersive_timeskip` (one
+  `Config.reds` line flipped by rule), `immersive_first_person` and `immersive_third_person`
+  (Windows DLLs excluded; optional native features absent), and `inventory_adjustments_hub`
+  (optional `darkFutureSupport.reds` excluded).
+- **The 2 dependency framework plugins** (`red_data`, `red_file_system`) have their Windows DLL
+  replaced by the arm64 dylibs built from upstream source in `porting/reddata/` and
+  `porting/redfilesystem/`; their script files are the authors' own.
 - **FOMOD zips are selected in the manifest, not repacked**: `pick:` lists the top-level option
   folders to stage (`00 Theme/` + `01 Dark Background/` is how Icy Frost 1.1.5 is installed); the
   prefix is stripped before the normal mapping contract, everything else (unchosen options,
@@ -170,6 +199,11 @@ Where a mod has a real caveat, it is recorded on the manifest entry as a fact:
 - **Two entries ship TweakXL YAML only** (Combined Cyberware and Unlocked Attachments) and were
   installed before the manifest existed; their `zip:` is null, so pass `--zip <path>` when
   re-admitting them.
+- **HUD Painter**'s zip is untouched and it needs no repo-owned script; it relies on the
+  framework/port fixes (Codeware names + state persistence, RedData, RedFileSystem) and ships the
+  new `FROST WHITE PURPLE` preset (`porting/hudpainter/`, `r6/storages/HUDPainter/`). The
+  importer fix was retired 2026-12-20 after an A/B test showed no visible difference at boot; it
+  is archived in `porting/hudpainter/archive/`.
 
 Windows-native `.dll` payloads are refused by the pipeline's path mapping or excluded per entry;
 where that costs something, the cost is written on the manifest entry rather than hidden.
@@ -185,7 +219,7 @@ where that costs something, the cost is written on the manifest entry rather tha
 | MACWALL-TUI console | working: HERO / OVERVIEW / MODS / NEXUS, driving the existing tools | `tui/` |
 | Read-only Nexus explorer | working with an API key: local index, tier classification, on-request version probe, image cache | `tools/nexus_index.py`, `tools/nexus_files.py`, `tools/nexus_media.py` |
 | Static checks | working: `tweak_lint`, `table_lint`, `hook_preflight`, `plugin_loadcheck`, `gen_tables`, orchestrated by `preflight.py` | `tools/` |
-| Framework ports | sources/patches/notes in repo; binaries installed from the release bundle by `scripts/install_frameworks.sh` or built from the tracked sources/patches: Mod Settings (full overlay + build script), Codeware (diff), CET (notes + patch), RedData (JSON/UUID dependency framework plugin, full macOS port in `porting/reddata/`), RedFileSystem (file-I/O dependency framework plugin, full macOS port in `porting/redfilesystem/`), Input Loader (plugin-less Python tool) | `porting/`, `tools/input_loader_mac.py` |
+| Framework ports | sources/patches/notes in repo; binaries installed from the release bundle by `scripts/install_frameworks.sh` or built from the tracked sources/patches: Mod Settings (full overlay + build script), ArchiveXL (tracked macOS 2.5 port in `porting/archivexl/`), Codeware (diff), CET (notes + patch), RedData (JSON/UUID dependency framework plugin, full macOS port in `porting/reddata/`), RedFileSystem (file-I/O dependency framework plugin, full macOS port in `porting/redfilesystem/`), Input Loader (plugin-less Python tool) | `porting/`, `tools/input_loader_mac.py` |
 | Address database | 354 verified anchors of 831 entries, derived for this exact binary, plus the RE and scoring tools | [data/epic25_db.json](data/epic25_db.json), [data/anchors.json](data/anchors.json), `tools/` |
 
 Deliberately out of scope: there is **no automatic mod download** from Nexus (the key is used for
@@ -222,6 +256,10 @@ Mod Settings), and installs MacWall Gateway when that has been built.
 backs up every file it replaces under `$GAME/_modkit_backup/frameworks-<stamp>/`, and never touches
 `r6/`, `Mods`, the launcher or `config.ini` (an existing `mod_settings/user.ini` is kept as-is).
 `--verify-only` runs the gate, `codesign --verify` and the stack status check with no writes.
+
+The current release bundle is stale (`out/macwall-frameworks-epic25-v0.1.0.zip` predates the
+ArchiveXL port and the Codeware R23 build; RedData/RedFileSystem are not in it) and must be
+rebuilt before release.
 
 ```bash
 # 3. Build MacWall Gateway (needs the macOS RED4ext SDK headers in upstream/RED4ext.SDK-macos).
@@ -293,8 +331,10 @@ macwall-modutils/
 │                frameworks.json (installed framework versions), db_corrections.json,
 │                hash_names.json, re_evidence.json, base/ (Steam 2.5 DBs used as references), backup/
 ├── porting/     macwall_gateway/ (guard plugin CMake project), modsettings/ (macOS port overlay),
-│                codeware/ (diff), cet/ (build notes + patch), reddata/ + redfilesystem/ (dependency framework plugin ports), alwaysfirstequip/, extraiconics/,
-│                immersivetimeskip/, virtualatelier/ (compat notes and the one shim)
+│                archivexl/ (macOS 2.5 port + tracked diff), hudpainter/ (preset; retired
+│                importer fix in archive/), codeware/ (diff), cet/ (build notes + patch),
+│                reddata/ + redfilesystem/ (dependency framework plugin ports), alwaysfirstequip/,
+│                extraiconics/, immersivetimeskip/, virtualatelier/ (compat notes and the one shim)
 ├── config/      config.ini (red4ext), launch_epic_modded.sh, oracle/test launcher variants
 ├── docs/        engineering notes, porting playbook, philosophy, console and gateway reference
 ├── tui/         MACWALL-TUI console: Rust + ratatui crate, binary `macwall-tui`
@@ -305,7 +345,7 @@ macwall-modutils/
 ```
 
 Gitignored and local only: `upstream/` (third-party checkouts the builds need), `out/` (builds,
-reports, snapshots, quarantine), `zips/` (your mod zips), `cache/` (Nexus cache), `logs/`, `epic/`,
+reports, snapshots), `zips/` (your mod zips), `cache/` (Nexus cache), `logs/`, `epic/`,
 `tui/target/`, `.nexus.env`, and game-derived binaries (`*.dylib`, `*.archive`, `*.xl`,
 `*.redscripts`).
 
@@ -340,7 +380,24 @@ reports, snapshots, quarantine), `zips/` (your mod zips), `cache/` (Nexus cache)
   its archive has to be repacked.
 - **The bundled `scc` cannot cross-file `@wrapMethod` a mod-added method**, which is why Inventory
   Adjustments Hub's `darkFutureSupport.reds` is excluded.
+- **The ArchiveXL port is fail-closed where 2.5 layouts are unverified.** Streaming-block merging
+  is on by default (`ARCHIVEXL_MAC_NO_STREAMING_BLOCKS=1` opts out); `QuestPhase`
+  (`ARCHIVEXL_MAC_QUESTPHASE=1`) and `AIWorkspotManager::RegisterSpots` (`ARCHIVEXL_MAC_SPOTS_HOOK=1`)
+  stay off.
 - **A rule that cannot be grounded is `declined`** with its reason on the record, not guessed.
+
+## Open items
+
+- Release bundle rebuild (`out/macwall-frameworks-epic25-v0.1.0.zip` is stale: it predates the
+  ArchiveXL port and the Codeware R23 build, and RedData/RedFileSystem are not in it).
+- CET: `SharedTargetOwner` 2.3.1 RVAs; `Query` reports 1.38.0.
+- Lag case (dense crowds).
+- In-World Navigation arm64 DLL port.
+- Framework-bump campaign (TweakXL 1.12.x / ArchiveXL 1.28.x / Codeware 1.21.4) unlocks
+  Cyberware-EX 1.7.0, Equipment-EX 1.3.1 and Native Interactions.
+- `RegisterSpots` / `QuestPhase` 2.5 layout validation.
+- Guard #2 (`attach-controller-lock`): installed hook reports 0 hits/timeouts in the latest boots;
+  verify on a TWR-tab repro (`docs/MACWALL.md`).
 
 ## Related macOS projects
 

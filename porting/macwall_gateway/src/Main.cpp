@@ -32,6 +32,7 @@
 #include <atomic>
 #include <cctype>
 #include <chrono>
+#include <cstdarg>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -139,6 +140,32 @@ constexpr size_t kDispatchGuardIndex = 2;
 RED4ext::v1::Logger* g_logger = nullptr;
 RED4ext::v1::PluginHandle g_handle = nullptr;
 const RED4ext::v1::Sdk* g_sdk = nullptr;
+
+// RED4ext names a plugin's log file from the dylib stem (macwall_gateway-<ts>.log) but
+// RotateLogs prunes logs against the lowercased display name ("macwall gateway"), so the
+// file is deleted on startup. Mirror every plugin log line to stdout/stderr as well, so
+// attach, guard and broker diagnostics stay observable without changing the plugin name.
+void LogMessage(RED4ext::v1::Logger* aLogger, RED4ext::v1::PluginHandle aHandle, bool aError,
+                const char* aFormat, ...)
+{
+    char buffer[2048];
+    va_list args;
+    va_start(args, aFormat);
+    std::vsnprintf(buffer, sizeof(buffer), aFormat, args);
+    va_end(args);
+
+    if (aLogger)
+    {
+        if (aError)
+            aLogger->Error(aHandle, buffer);
+        else
+            aLogger->Info(aHandle, buffer);
+    }
+
+    FILE* out = aError ? stderr : stdout;
+    std::fprintf(out, "[mw] %s\n", buffer);
+    std::fflush(out);
+}
 
 int64_t NowMs()
 {
@@ -492,7 +519,7 @@ void LayerProxyCleanupDetour(void* aLayerProxy, void* aHandle)
 
         if (g_logger)
         {
-            g_logger->InfoF(g_handle,
+            LogMessage(g_logger, g_handle, false,
                             "macwall: guard %s skipping stale LayerProxy control=%p (at +0x%x) ptr=%p "
                             "arg2=%p skip#%llu hit#%llu pA=%p cA=%p pB=%p cB=%p okA=%d okB=%d released=%s "
                             "caller=%p",
@@ -665,7 +692,7 @@ void LayerProxyDispatchDetour(void* aLayerProxy, void* aEvent)
 
         if (g_logger)
         {
-            g_logger->InfoF(g_handle,
+            LogMessage(g_logger, g_handle, false,
                             "macwall: guard %s stale LayerProxy control=%p (at +0x%x) ptr=%p event=%p skip#%llu "
                             "pA=%p cA=%p pB=%p cB=%p event_to=%s caller=%p",
                             guard.name, reinterpret_cast<void*>(control), offset, aLayerProxy, aEvent,
@@ -732,7 +759,7 @@ void InkLayerRegisterListenerDetour(void* aLayer, void* aListenerHandle)
             void* caller = __builtin_return_address(0);
             if (g_logger)
             {
-                g_logger->InfoF(g_handle,
+                LogMessage(g_logger, g_handle, false,
                                 "macwall: guard %s unreadable x0=%p (lock at +0x%x) timeout#%llu hit#%llu "
                                 "caller=%p",
                                 guard.name, aLayer, kInkLayerLockOffset,
@@ -769,7 +796,7 @@ void InkLayerRegisterListenerDetour(void* aLayer, void* aListenerHandle)
             void* caller = __builtin_return_address(0);
             if (g_logger)
             {
-                g_logger->InfoF(g_handle,
+                LogMessage(g_logger, g_handle, false,
                                 "macwall: guard %s stale lock byte 0x%02x (dead, skipped instantly) x0=%p "
                                 "lock=+0x%x skip#%llu hit#%llu caller=%p",
                                 guard.name, static_cast<unsigned>(preByte), aLayer,
@@ -832,7 +859,7 @@ void InkLayerRegisterListenerDetour(void* aLayer, void* aListenerHandle)
             void* caller = __builtin_return_address(0);
             if (g_logger)
             {
-                g_logger->InfoF(g_handle,
+                LogMessage(g_logger, g_handle, false,
                                 "macwall: guard %s lock timeout after %lldms (budget %dms) x0=%p lock=%p "
                                 "value=0x%02x timeout#%llu hit#%llu caller=%p",
                                 guard.name, elapsedMs, timeoutMs, aLayer, reinterpret_cast<void*>(lockAddr), held,
@@ -976,7 +1003,7 @@ void BrokerScriptDataDtor(uintptr_t aBase, RED4ext::v1::Logger* aLogger, RED4ext
                     reinterpret_cast<void (*)(void*)>(dlsym(RTLD_DEFAULT, "modsettings_process_script_data"));
 
             if (aLogger)
-                aLogger->InfoF(aHandle, "macwall: script-data dtor chained via %s (original=%p, endpoint=%s)",
+                LogMessage(aLogger, aHandle, false, "macwall: script-data dtor chained via %s (original=%p, endpoint=%s)",
                                peer.name, previous, g_processScriptData ? "found" : "MISSING");
             return;
         }
@@ -993,9 +1020,9 @@ void BrokerScriptDataDtor(uintptr_t aBase, RED4ext::v1::Logger* aLogger, RED4ext
     if (aLogger)
     {
         if (sawPeerSymbol)
-            aLogger->Error(aHandle, "macwall: script-data dtor FAILED (peer present but never chained)");
+            LogMessage(aLogger, aHandle, true, "macwall: script-data dtor FAILED (peer present but never chained)");
         else
-            aLogger->Error(aHandle,
+            LogMessage(aLogger, aHandle, true,
                            "macwall: script-data dtor FAILED (no chain peer; Codeware is required for Mod Settings)");
     }
 }
@@ -1014,12 +1041,12 @@ RED4EXT_C_EXPORT bool RED4EXT_CALL Main(RED4ext::v1::PluginHandle aHandle, RED4e
         g_handle = aHandle;
         g_logger = aSdk->logger;
 
-        aSdk->logger->InfoF(aHandle, "MacWall Gateway v1.5.1: loading (expected game uuid %s)", kExpectedUuidText);
+        LogMessage(aSdk->logger, aHandle, false, "MacWall Gateway v1.5.1: loading (expected game uuid %s)", kExpectedUuidText);
 
         const auto* header = GameImageHeader();
         if (!header)
         {
-            aSdk->logger->Error(aHandle, "macwall: game MH_EXECUTE image header not found");
+            LogMessage(aSdk->logger, aHandle, true, "macwall: game MH_EXECUTE image header not found");
             return false;
         }
 
@@ -1027,20 +1054,20 @@ RED4EXT_C_EXPORT bool RED4EXT_CALL Main(RED4ext::v1::PluginHandle aHandle, RED4e
         uint8_t uuid[16]{};
         if (!ReadImageUuid(header, uuid))
         {
-            aSdk->logger->Error(aHandle, "macwall: game image has no readable LC_UUID; refusing to attach any guard");
+            LogMessage(aSdk->logger, aHandle, true, "macwall: game image has no readable LC_UUID; refusing to attach any guard");
             return true;
         }
 
         const auto actualUuid = FormatUuid(uuid);
         if (std::memcmp(uuid, kExpectedUuid, sizeof(uuid)) != 0)
         {
-            aSdk->logger->ErrorF(aHandle,
+            LogMessage(aSdk->logger, aHandle, true,
                                  "macwall: game uuid=%s does not match expected uuid=%s; refusing to attach any guard",
                                  actualUuid.c_str(), kExpectedUuidText);
             return true;
         }
 
-        aSdk->logger->InfoF(aHandle, "macwall: game uuid=%s (base=%p)", actualUuid.c_str(),
+        LogMessage(aSdk->logger, aHandle, false, "macwall: game uuid=%s (base=%p)", actualUuid.c_str(),
                             reinterpret_cast<void*>(base));
 
         g_sdk = aSdk;
@@ -1052,42 +1079,42 @@ RED4EXT_C_EXPORT bool RED4EXT_CALL Main(RED4ext::v1::PluginHandle aHandle, RED4e
         // `disable = no-nap` is honoured.
         const auto configPath = ConfigPath();
         const bool configFound = ApplyConfig(configPath);
-        aSdk->logger->InfoF(aHandle, "macwall: config %s: %s", configPath.c_str(),
+        LogMessage(aSdk->logger, aHandle, false, "macwall: config %s: %s", configPath.c_str(),
                             configFound ? "loaded" : "not present, all guards enabled by default");
 
         const int attachTimeoutMs = g_attachTimeoutMs.load(std::memory_order_relaxed);
-        aSdk->logger->InfoF(aHandle,
+        LogMessage(aSdk->logger, aHandle, false,
                             "macwall: guard %s timeout=%dms%s (macwall.ini key attach_timeout_ms)",
                             g_guards[kAttachGuardIndex].name, attachTimeoutMs,
                             g_attachTimeoutInvalid ? " [invalid attach_timeout_ms ignored, default kept]" : "");
 
         if (g_noNapDisabled)
         {
-            aSdk->logger->InfoF(aHandle, "macwall: no-nap disabled by config (disable = no-nap)");
+            LogMessage(aSdk->logger, aHandle, false, "macwall: no-nap disabled by config (disable = no-nap)");
         }
         else if (macwall_begin_no_nap())
         {
-            aSdk->logger->InfoF(
-                aHandle, "macwall: no-nap active (NSActivityUserInitiatedAllowingIdleSystemSleep)");
+            LogMessage(
+                aSdk->logger, aHandle, false, "macwall: no-nap active (NSActivityUserInitiatedAllowingIdleSystemSleep)");
         }
         else
         {
-            aSdk->logger->Error(aHandle, "macwall: no-nap FAILED to start");
+            LogMessage(aSdk->logger, aHandle, true, "macwall: no-nap FAILED to start");
         }
 
         if (!g_watchdogStarted.exchange(true, std::memory_order_acq_rel))
         {
             const auto startMs = NowMs();
             std::thread(&WatchdogThread, startMs).detach();
-            aSdk->logger->InfoF(aHandle, "macwall: watchdog started (5 s cadence, stdout [mw] alive lines)");
+            LogMessage(aSdk->logger, aHandle, false, "macwall: watchdog started (5 s cadence, stdout [mw] alive lines)");
         }
 
         g_processScriptData =
             reinterpret_cast<void (*)(void*)>(dlsym(RTLD_DEFAULT, "modsettings_process_script_data"));
         if (g_processScriptData)
-            aSdk->logger->InfoF(aHandle, "macwall: modsettings_process_script_data found");
+            LogMessage(aSdk->logger, aHandle, false, "macwall: modsettings_process_script_data found");
         else
-            aSdk->logger->InfoF(aHandle,
+            LogMessage(aSdk->logger, aHandle, false,
                                 "macwall: modsettings_process_script_data not found (destructor will still run)");
 
         std::thread([base, logger = aSdk->logger, handle = aHandle]() {
@@ -1101,13 +1128,13 @@ RED4EXT_C_EXPORT bool RED4EXT_CALL Main(RED4ext::v1::PluginHandle aHandle, RED4e
             if (guard.detour == &InkLayerRegisterListenerDetour && attachTimeoutMs <= 0)
             {
                 guard.enabled = false;
-                aSdk->logger->InfoF(aHandle,
+                LogMessage(aSdk->logger, aHandle, false,
                                     "macwall: guard %s disabled by attach_timeout_ms=0 (always calls original)",
                                     guard.name);
             }
 
             const auto target = reinterpret_cast<void*>(base + guard.rva);
-            aSdk->logger->InfoF(aHandle, "macwall: guard %s rva=0x%lx target=%p enabled=%s", guard.name,
+            LogMessage(aSdk->logger, aHandle, false, "macwall: guard %s rva=0x%lx target=%p enabled=%s", guard.name,
                                 static_cast<unsigned long>(guard.rva), target, guard.enabled ? "true" : "false");
 
             if (!guard.enabled)
@@ -1116,12 +1143,12 @@ RED4EXT_C_EXPORT bool RED4EXT_CALL Main(RED4ext::v1::PluginHandle aHandle, RED4e
             if (!aSdk->hooking->Attach(aHandle, target, reinterpret_cast<void*>(guard.detour),
                                        reinterpret_cast<void**>(&guard.original)))
             {
-                aSdk->logger->ErrorF(aHandle, "macwall: guard %s hook attach failed", guard.name);
+                LogMessage(aSdk->logger, aHandle, true, "macwall: guard %s hook attach failed", guard.name);
                 continue;
             }
 
             guard.installed = true;
-            aSdk->logger->InfoF(aHandle, "macwall: guard %s attached, original=%p", guard.name,
+            LogMessage(aSdk->logger, aHandle, false, "macwall: guard %s attached, original=%p", guard.name,
                                 reinterpret_cast<void*>(guard.original));
         }
 
@@ -1141,8 +1168,8 @@ RED4EXT_C_EXPORT bool RED4EXT_CALL Main(RED4ext::v1::PluginHandle aHandle, RED4e
                 aSdk->hooking->Detach(aHandle, reinterpret_cast<void*>(base + guard.rva));
                 guard.installed = false;
                 if (aSdk->logger)
-                    aSdk->logger->InfoF(
-                        aHandle,
+                    LogMessage(
+                        aSdk->logger, aHandle, false,
                         "macwall: guard %s detached (hits=%llu skips=%llu partial=%llu full=%llu timeouts=%llu)",
                         guard.name,
                         static_cast<unsigned long long>(guard.hits.load(std::memory_order_relaxed)),

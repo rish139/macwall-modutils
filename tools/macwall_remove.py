@@ -9,7 +9,7 @@
 What it does, in order:
 
   1. manifest — the id must exist and its status must be `installed` or `staged`
-     (a deferred/quarantined entry has nothing loaded to remove)
+     (a deferred entry has nothing loaded to remove)
   2. report — `out/macwall/admit-<id>.report.md` must exist; its `### Atomic staging`
      block is the authoritative list of destinations admit actually wrote
   3. safety gates (before anything is deleted) — every destination must stay inside

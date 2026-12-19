@@ -54,3 +54,17 @@ fields.
 
 Related overlay notes: the overlay key is backtick (`VK_OEM_3`); the shipped F11 value had been
 corrupted by a 15-significant-digit JSON truncation.
+
+## Audit follow-ups (2026-12-19)
+
+- The installed CET source (`out/cet-src/macos/MacShims.cpp`, gitignored local tree) still has the
+  2.3.1 `SharedTargetOwner` RVAs `0x37CE05C` / `0xFFFCB8` instead of Epic `0x3566714` /
+  `0x4AE33D8`. CET currently attaches both targets directly through RED4ext because it loads before
+  TweakXL/Codeware and the owner lookup returns null; the console log shows `INSTALLED`, not
+  `DEFERRED`. Fixing the constants and doing a fresh CET configure (with the documented SDK-overlay
+  rewrite) is an open follow-up; it only matters if plugin load order changes.
+- `macos/MacEntry.cpp` `Query` still reports `1.38.0` while the source tag and the game's IFP log
+  report `1.38.1`; the next CET rebuild should take the version from the CMake/tag value.
+- Known documented gaps unchanged: `GameOptions`/`CPatches_OptionsInit` inactive on macOS,
+  `Game.AddToInventory`, Oodle TweakDBID names, and `GetSingleton("PlayerSystem")` name mismatch
+  (see `docs/LESSONS.md` §3.5).

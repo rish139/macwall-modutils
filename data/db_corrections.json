@@ -101,6 +101,23 @@
    "status": "open",
    "evidence": [],
    "why": "0x4cfbd84 is a callerless twin without the controller-injection flag check; the live async spawn-from-local is 0x4cfbc58 (flag check like every other public spawn function, called from the ink-layer spawning twins 0x4c69648/0x4c6e49c and 0x4b06edc). No async-local spawn ever reached the old hook in traced runs; Virtual Atelier's grid rows go through 0x4cfbc58 and failed the Item:Controller lookup."
+  },
+  {
+   "hash": "3972601611",
+   "name": "StreamingSector_PostLoad",
+   "expect": "1:0x4aaae38",
+   "new": "1:0x4aaa3d0",
+   "status": "open",
+   "evidence": [
+    "upstream/sdk-macos-jackmaxwil/docs/re/port_2.5.0_plugins.md:592",
+    "upstream/sdk-macos-jackmaxwil/docs/re/port_2.5.0_plugins.md:667",
+    "out/epic_rtti_layout.json:3175",
+    "out/epic_rtti_layout.json:6421",
+    "out/sdk-patched/include/RED4ext/Scripting/Natives/worldStreamingSector.hpp:25",
+    "data/epic25_db.json:3781",
+    "docs/ANCHORS.md:307"
+   ],
+   "why": "0x4aaae38 is an exact function start but the wrong function (size 0x23c; a resource PostLoad-style helper over arrays at +0x40/+0x50 that never reads worldStreamingSector fields). ArchiveXL's StreamingSector_PostLoad hook installed there hit 2847 times with zero [WorldStreaming] log lines, so Weeee's .xl sector node deletions never ran. The real Epic 2.5 worldStreamingSector::PostLoad is 1:0x4aaa3d0 (exact start, size 0x2c4 matching the 2.5 body): it reads externInplaceResource at +0xC8, calls CompiledSector processing at +0x40, processes localInplaceResource at +0xA8/+0xB4 and temp at +0xB8/+0xC4 with IsA checks, and ends with the streaming listener call. Epic 2.5 RTTI also gives worldStreamingSector size 232 and worldCompiledSector size 104, matching that body."
   }
  ]
 }

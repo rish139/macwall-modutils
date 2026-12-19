@@ -59,13 +59,13 @@ mods:
   - id: cyberware_ex
     name: "Cyberware-EX"
     version: "1.7.0"
-    # installed on disk (Facade.reds Version()): 1.5.6 — works on the current
-    # frameworks; 1.7.0 above is the held upgrade candidate (TweakXL 1.12.1,
-    # Codeware 1.21.3), deferred until the framework-bump campaign.
+    # installed on disk (Facade.reds Version()): 1.5.6 — verified in game
+    # 2026-12-19 (user); 1.7.0 above is the held upgrade candidate (TweakXL 1.12.1,
+    # Codeware 1.21.3), kept as an upgrade until the framework-bump campaign.
     installed_version: "1.5.6"
     zip: "Cyberware-EX 9429 1.7.0 2026-11-12T18-31Z RXDpXNuME.zip"
     batch: "framework"
-    status: deferred
+    status: installed
     inputs: false
     scc: true
     rules: [path_map, script_staging]
@@ -79,9 +79,10 @@ mods:
       r6/scripts/CyberwareEx/{CyberwareEx.Global.reds,CyberwareEx.reds,LICENSE}
       -> r6/scripts/CyberwareEx/. Requires come from the zip's own redsUserHints toml
       (TWEAKXL_12101 = TweakXL 1.12.1, CODEWARE_12103 = Codeware 1.21.3); it declares no
-      ArchiveXL or CET minimum. Conflict: writes the same r6/scripts/CyberwareEx/ tree as the
-      installed 1.5.6, so staging 1.7.0 overwrites it. Framework-bump campaign with
-      Equipment-EX 1.3.1; do not upgrade either alone.
+      ArchiveXL or CET minimum. Conflict: 1.7.0 writes the same r6/scripts/CyberwareEx/
+      tree as the installed 1.5.6, so admitting the upgrade overwrites it. 1.5.6 is installed
+      and verified in game 2026-12-19 (user); 1.7.0 is a held upgrade (not a blocker), bumped
+      with Equipment-EX 1.3.1; do not upgrade either alone.
 
   - id: dark_future
     name: "Dark Future"
@@ -114,14 +115,14 @@ mods:
   - id: equipment_ex
     name: "Equipment-EX"
     version: "1.3.1"
-    # installed on disk (EquipmentEx.Global.reds Version()): 1.2.9 — works on
-    # the current frameworks; 1.3.1 above is the held upgrade candidate
-    # (TweakXL 1.12.2, ArchiveXL 1.28.8, Codeware 1.21.4), deferred until the
-    # framework-bump campaign with Cyberware-EX 1.7.0.
+    # installed on disk (EquipmentEx.Global.reds Version()): 1.2.9 — verified in game
+    # 2026-12-19 (user); 1.3.1 above is the held upgrade candidate (TweakXL 1.12.2,
+    # ArchiveXL 1.28.8, Codeware 1.21.4), kept as an upgrade until the framework-bump
+    # campaign with Cyberware-EX 1.7.0.
     installed_version: "1.2.9"
     zip: "Equipment-EX 6945 1.3.1 2026-11-13T09-03Z gMz5MuE1i.zip"
     batch: "framework"
-    status: deferred
+    status: installed
     inputs: false
     scc: true
     rules: [path_map, archive_pairing, script_staging]
@@ -135,9 +136,10 @@ mods:
       r6/config/redsUserHints/EquipmentEx.toml; r6/scripts/EquipmentEx/** -> same. Requires come
       from the zip's own redsUserHints toml: ARCHIVEXL_12808 (1.28.7 for the ref and 1.28.8 for
       the method, so 1.28.8 is the effective minimum), TWEAKXL_11202 = 1.12.2, CODEWARE_12104 =
-      1.21.4; it declares no CET minimum. Conflict: overwrites the staged 1.2.9 archive, .xl and
-      r6/scripts/EquipmentEx/ tree byte-for-byte at the same paths; do not stage in Batches 1-3.
-      Framework-bump campaign with Cyberware-EX 1.7.0.
+      1.21.4; it declares no CET minimum. Conflict: 1.3.1 overwrites the installed 1.2.9
+      archive, .xl and r6/scripts/EquipmentEx/ tree at the same paths. 1.2.9 is installed and
+      verified in game 2026-12-19 (user); 1.3.1 is a held upgrade (not a blocker), bumped with
+      Cyberware-EX 1.7.0.
 
   - id: extra_iconics
     name: "Extra Iconics"
@@ -382,7 +384,8 @@ mods:
       r6/scripts/nativeInteractions.reds. Requires come from modules/ui/baseUI.lua:
       CodewareVersion "1.21.0", ArchiveXLVersion "1.28.0", CETVersion "1.38.1"; it declares no
       TweakXL minimum. Despite the name it ships no native dll. Deferred with the framework
-      campaign: installed ArchiveXL is 1.27.4 and CET 1.38.0, both below the declared minimum.
+      campaign: installed ArchiveXL is 1.27.4, below the declared 1.28.0 minimum (CET 1.38.1 and
+      Codeware 1.21.2 already meet their floors).
       The entSpawner favorite JSON assumes entSpawner is already installed.
 
   - id: nca_lite
@@ -434,7 +437,7 @@ mods:
     version: "1.0.0"
     zip: "Realistic Map 4K-17811-1-0-0-1750282643.zip"
     batch: 2
-    status: quarantined
+    status: deferred
     inputs: false
     scc: false
     rules: [path_map]
@@ -443,8 +446,8 @@ mods:
       - "if retried: open the map and confirm no flicker/stutter (the observed failure on this Mac renderer is flicker/stutter)"
     notes: >-
       Zip: "Realistic Map 4K-17811-1-0-0-1750282643.zip". Batch-plan destination:
-      archive/pc/mod/RealisticMap4K.archive -> archive/Mac/mod/. Quarantined: the archive now
-      lives at out/modset/quarantine/RealisticMap4K.archive and is absent from archive/Mac/mod.
+      archive/pc/mod/RealisticMap4K.archive -> archive/Mac/mod/. Deferred: the archive is kept
+      aside outside archive/Mac/mod (under out/modset/) and is absent from archive/Mac/mod.
       Reason: map flicker/stutter on this Mac renderer while the vanilla map is smooth; 16K is not
       a fix. Archive-only, no requirement metadata -> requires null per field.
 
@@ -476,7 +479,7 @@ mods:
     version: "3.1"
     zip: "They Will Remember 19747 3.1 2026-11-16T14-52Z aI50IARRG.zip"
     batch: 3
-    # staged via macwall_admit (tweak_lint 0 FAIL, scc ok); launch_check menu 8 s; in-game gate pending
+    # admitted via macwall_admit (tweak_lint 0 FAIL, scc ok); launch_check menu 8 s; verified in game
     # verified in game: hub tab, kill counts OK; district relation messaging confirmed (Mox
     # friendship message on entering Kabuki); hostile-turf warning unobserved (no hostile district on
     # this save) — treated as working
@@ -830,7 +833,7 @@ mods:
     zip: "RedData 14139 0.11.1 2026-12-04T23-44Z Q6xF6lzUu.zip"
     batch: hud
     # 2026-12-19: added to the manifest; a dependency plugin (JSON + UUID natives for redscript).
-    # Ported to macOS arm64 this session from the MIT upstream (porting/reddata/): the zip's
+    # Ported to macOS arm64 on 2026-12-19 from the MIT upstream (porting/reddata/): the zip's
     # Windows .dll is excluded, the built dylib is installed at red4ext/plugins/RedData/.
     # verified in game 2026-12-19: 7 plugins loaded, RedData listed; a probe called
     # RedData.Json.ParseJson + JsonObject.GetKeyInt64 + JsonObject.ToString + UUID.Generate +
@@ -1019,9 +1022,574 @@ mods:
       normalisation). Boot PASS (out/launch-icy_frost-verdict.json): 8 plugins, 0 attach failures,
       menu 9.1 s, first tick 3.4 s, 38 services OnLoad, 0 [crash] lines, no crash markers;
       verify.sh 8/8 plugins codesign OK + plugin_check OK; macwall_reconcile --check CLEAN; TUI
-      presents 25/2/1 (28/28 entries).
+      presented 25/2/1 (28/28 entries) at the time (the manifest now holds 47 entries).
       CONFIRMED IN GAME 2026-12-19 (user): startup logo, title screen and main menu show the Icy
       Frost theme; menu screens show the dark icy background with no page going blank; HUD Painter's
       preset list shows CHRISTMASPUNK ICY FROST and applying it recolours the HUD; existing menu mods
       still work (wrap-on-wrap overlaps with Dark Future, EquipmentEx, HUD Painter, Immersive Timeskip
       and They Will Remember). Status flipped staged -> installed.
+
+  - id: native_settings_ui
+    name: "Native Settings UI"
+    nexus: 3518
+    version: "1.97"
+    zip: "Native Settings UI 1.97 3518 1.97 2026-10-22T15-26Z cB3xB00Va.zip"
+    batch: "framework"
+    # 2026-12-19: added to the manifest; a pure CET Lua settings library (folder nativeSettings).
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: "1.25"}
+    in_game_gate:
+      - "the pause menu and main menu show the added Mods entry; opening it renders the Native Settings page (tab strip; installed Immersive Third Person already registers a /tppCamera tab, and the placeholder only shows if no mod registers) with no Lua errors, and closing it returns to the game with the vanilla Settings menu intact"
+      - "Mod Settings 0.2.30 still opens from the pause menu and lists/applies its own category alongside Native Settings UI"
+      - "the installed Deceptious Quest Core Utilities registers its tab/options through nativeSettings and they render and persist"
+    notes: >-
+      Zip: "Native Settings UI 1.97 3518 1.97 2026-10-22T15-26Z cB3xB00Va.zip". Pure CET Lua: 5
+      files under bin/x64/plugins/cyber_engine_tweaks/mods/nativeSettings/ (init.lua 64508 B,
+      EventProxy.lua 7025 B, UIButton.lua 4552 B, Cron.lua 2851 B, Ref.lua 1278 B) ->
+      red4ext/plugins/cyber_engine_tweaks/mods/nativeSettings/**. No archive, no .reds, no .xl, no
+      input.xml, no native dll -> rules: [path_map] only, scc: false. Dependencies: the five files
+      require() only each other (Cron, Ref, EventProxy, UIButton); no GetMod/require of other mods,
+      no io/os/filesystem access, no Windows-only code. Consumers get the library table via CET
+      GetMod("nativeSettings") (init.lua returns nativeSettings). Declared requirement: init.lua:5
+      minCETVersion = 1.25, checked in onInit from GetVersion(); repo convention records the
+      declared CET floor only -> requires cet "1.25" (installed CET 1.38.1 returns v1.38.1),
+      other frameworks null. CET APIs used: registerForEvent(onInit/onUpdate),
+      Observe/ObserveAfter/Override on SettingsMainGameController (OnInitialize,
+      ShowBrightnessScreen, ShowControllerScreen, RequestClose, PopulateCategories,
+      OnButtonRelease, PopulateSettingsData, PopulateCategorySettingsOptions, OnSettingHoverOver,
+      RequestRestoreDefaults), gameuiMenuItemListGameController (AddMenuItem,
+      OnMenuItemActivated), PauseMenuGameController.OnMenuItemActivated,
+      SingleplayerMenuGameController.OnTooltipContainerSpawned, SettingsCategoryController.Setup,
+      SettingsSelectorControllerBool (AcceptValue, OnShortcutPress),
+      SettingsSelectorControllerInt/Float (Refresh, ChangeValue, AcceptValue),
+      SettingsSelectorControllerListString.ChangeValue, SettingsSelectorControllerKeyBinding
+      (SetValue, PrepareInputTag, Refresh), plus CName.add (init.lua:28,605-606,627-628; CET
+      CName::Add -> RED4ext::CNamePool::Add, Epic row CNamePool_AddCstr 0xA00C9B -> 0x2da677c
+      confirmed present in the installed CET dylib), NewObject, Game[...] operator callbacks
+      (Ref.lua), SoundPlayEvent + Game.GetPlayer():QueueEvent (click sound), ResRef.FromName
+      base\gameplay\gui\common\shapes\atlas_shapes_sync.inkatlas, and inkScriptWeakHashMap /
+      inkScriptHashMap (Ref.lua). Behavioural overlap, not a file conflict: Mod Settings 0.2.30
+      adds its own pause-menu entry via redscript @wrapMethod(gameuiMenuItemListGameController.
+      AddMenuItem) and wraps SettingsSelectorControllerBool/SettingsSelectorControllerKeyBinding;
+      Native Settings UI uses CET Override on the same menu-list controller and selector
+      controllers (its Lua calls wrapped(), so the redscript chains still run). HUD Painter's
+      MenuIntegration wraps menu controllers but does not touch Settings controllers. No
+      archives -> no gen_mac_names run needed.
+      ADMITTED 2026-12-19 (status deferred -> staged): out/macwall/admit-native_settings_ui.report.md
+      PASS — targeted snapshot (5 destination paths, all absent pre-stage; out/snapshots/
+      cp2077-epic-working-2026-12-19-121449.tar.gz); 5 files staged atomically (Cron.lua,
+      EventProxy.lua, Ref.lua, UIButton.lua, init.lua ->
+      red4ext/plugins/cyber_engine_tweaks/mods/nativeSettings/); compatibility rules: no matching
+      open rules; tweak_lint PASS (92 staged files, 0 property FAIL, 4 UNKNOWN, verdict PARTIAL);
+      input merge skipped (inputs: false); scc compile skipped (scc: false); preflight PASS
+      (PASS=1 FAIL=0 SKIP=6, all plugin stages no-dylib); status deferred -> staged by the tool.
+      BOOT 2026-12-19 (shared boot for the three mods admitted that day, launch_check --tag nsu_dqc_batch
+      --expected-plugins 8 --require-plugin TweakXL PASS, out/launch-nsu_dqc_batch-verdict.json,
+      log out/launch-nsu_dqc_batch.log): 8 plugins (TweakXL, Cyber Engine Tweaks, RedData, Mod
+      Settings, ArchiveXL, MacWall Gateway, Codeware, RedFileSystem), 0 attach failures, no crash
+      markers, no fatal marker, 38 services OnLoad; stages loader 1.0 s, plugins 1.0 s, scripts
+      3.0 s, window 4.0 s, menu 9.0 s; first_tick_s 3.3512. CET log
+      (red4ext/plugins/cyber_engine_tweaks/scripting.log) 2026-12-19 12:39:15: "Mod
+      DeceptiousQuestCore loaded!", "Mod nativeSettings loaded!"; 12:39:21: "[NativeSettings]
+      NativeSettings lib v.1.97 initialized!", followed by "LuaVM: initialization finished!";
+      grep after 12:39 found no Lua errors, tracebacks or failed lines. The game was launched once
+      and stopped by the check. Verified in game 2026-12-19 (user) alongside the Deceptious-family
+      addons; the in_game_gate is confirmed.
+      Status flipped staged -> installed.
+
+  - id: deceptious_quest_core
+    name: "Deceptious Quest Core"
+    nexus: 7831
+    version: "3.3.3"
+    zip: "Deceptious Quest Core 7831 3.3.3 2026-10-27T04-49Z E91D9ddiK.zip"
+    batch: separate
+    # 2026-12-19: added to the manifest; an archive + ArchiveXL config mod (2 files, no scripts).
+    # 2026-12-19: admitted by macwall_admit --apply (targeted snapshot, 2 files staged atomically,
+    # tweak_lint PASS gate, preflight PASS); status deferred -> staged by the tool.
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the journal shows Deceptious Quest Core's own quest/entry content and every line reads correctly (no blank or raw-code text in any locale)"
+      - "the DQC journal entry opens, updates and completes like a vanilla quest with no missing-content warning"
+      - "existing quest/journal mods still work alongside it (Dark Future's journal, They Will Remember's hub/journal, Immersive Timeskip)"
+    notes: >-
+      Zip: "Deceptious Quest Core 7831 3.3.3 2026-10-27T04-49Z E91D9ddiK.zip". Payload (unzip -l):
+      exactly two files under archive/pc/mod/ — zDeceptiousQuestCore.archive (3305472 B) and
+      zDeceptiousQuestCore.archive.xl (1206 B) -> archive/Mac/mod/. No scripts, no tweaks, no
+      input.xml, no .reds, no CET Lua, no native dll -> scc: false, inputs: false. The .xl is an
+      ArchiveXL config declaring three things: streaming block
+      base\journal\deceptiousquestcore.streamingblock; journal
+      base\journal\deceptiousquestcore.journal; and localization.onscreens mapped for all 19 locale keys (en-us plus 18 locales)
+      to base\localization\en-us\dqc_onscreens.json (en-us fallback, so every locale
+      resolves to English text rather than blank). No requirement metadata in the zip and no
+      toml/lua hints -> requires null per field (ArchiveXL 1.27.4 installed loads the .xl; journal
+      and onscreens are game-native). Overlap scan against the installed tree: archive/Mac/mod
+      holds no zDeceptiousQuestCore artifact; no installed .xl references the same streaming
+      block, journal or onscreens path (journal users are darkfuture.archive.xl and
+      they_will_remember.xl, both under their own namespaces); no r6/scripts, r6/tweaks or
+      r6/config file mentions deceptious or DQC except Dark Future's DFModCompatSystem.reds:137
+      reading the quest fact n"deceptious_idle" (a fact read, no file conflict). No archive
+      override collision.
+      ADMITTED 2026-12-19 (status deferred -> staged): out/macwall/admit-deceptious_quest_core.report.md
+      PASS — targeted snapshot (2 destination paths, both absent pre-stage; out/snapshots/
+      cp2077-epic-working-2026-12-19-123210.tar.gz); 2 files staged atomically
+      (zDeceptiousQuestCore.archive + zDeceptiousQuestCore.archive.xl -> archive/Mac/mod/);
+      compatibility rules: no matching open rules; tweak_lint PASS gate (92 staged files, 0
+      property FAIL, 4 UNKNOWN, verdict PARTIAL — all pre-existing); input merge skipped
+      (inputs: false); scc compile skipped (scc: false); preflight PASS (PASS=1 FAIL=0 SKIP=6, all
+      plugin stages no-dylib); status deferred -> staged by the tool. gen_mac_names.py --kraken
+      libkraken.dylib re-run after staging: 26 archives scanned, 2 with names, 13 names, 0 skipped
+      — porting/codeware/MacNames.txt unchanged (git diff empty), so the installed
+      red4ext/plugins/Codeware/Data/MacNames.txt needed no update.
+      BOOT 2026-12-19 (shared boot for the three mods admitted that day, launch_check --tag nsu_dqc_batch
+      --expected-plugins 8 --require-plugin TweakXL PASS, out/launch-nsu_dqc_batch-verdict.json,
+      log out/launch-nsu_dqc_batch.log): 8 plugins (TweakXL, Cyber Engine Tweaks, RedData, Mod
+      Settings, ArchiveXL, MacWall Gateway, Codeware, RedFileSystem), 0 attach failures, no crash
+      markers, no fatal marker, 38 services OnLoad; stages loader 1.0 s, plugins 1.0 s, scripts
+      3.0 s, window 4.0 s, menu 9.0 s; first_tick_s 3.3512. ArchiveXL loaded as one of the 8
+      plugins with 0 attach failures; this archive has no per-mod log line. CET log 2026-12-19
+      12:39:21 shows "LuaVM: initialization finished!" and grep after 12:39 found no Lua errors or
+      tracebacks. The game was launched once and stopped by the check. Verified in game 2026-12-19
+      (user) alongside the Deceptious-family addons; the in_game_gate is confirmed.
+      Status flipped staged -> installed.
+
+  - id: deceptious_quest_core_utilities
+    name: "Deceptious Quest Core Utilities and Settings"
+    nexus: 24404
+    version: "1.3.2"
+    zip: "Deceptious Quest Core Utilities and Settings 24404 1.3.2 2026-08-21T00-28Z cB3xB0q0i.zip"
+    batch: separate
+    # 2026-12-19: added to the manifest; 3 CET Lua files under DeceptiousQuestCore/ (no archive,
+    # no redscript, no tweaks, no input.xml).
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the Native Settings UI page lists a Deceptious Quest Core tab with the 'Running addons:' and placeholder subcategories, with no new Lua error in the CET log"
+      - "with a save loaded, the per-addon Reset buttons and Loop Disabled switches appear for the unlocked DQC addons, and pressing Reset flips the matching deceptious_quest_XX fact to 1 and removes that option from the list"
+      - "each Loop Disabled switch reflects the current quest fact when the menu is reopened or the save reloaded, and toggling it persists across a reload"
+    notes: >-
+      Zip: "Deceptious Quest Core Utilities and Settings 24404 1.3.2 2026-08-21T00-28Z cB3xB0q0i.zip".
+      Payload (unzip -l): exactly 3 Lua files under
+      bin/x64/plugins/cyber_engine_tweaks/mods/DeceptiousQuestCore/ — GameUI.lua (1277 lines,
+      38261 B), init.lua (580 lines, 27388 B), loc.lua (64 lines, 2194 B) ->
+      red4ext/plugins/cyber_engine_tweaks/mods/DeceptiousQuestCore/**. No archive, no .reds,
+      no .xl, no tweaks, no input.xml, no native dll, no metadata/requirements file, no FOMOD
+      -> scc: false, inputs: false, rules: [path_map] only. Requires at runtime: Native
+      Settings UI 1.97 (installed as nativeSettings; GetMod("nativeSettings") returns the
+      library table) and Deceptious Quest Core 3.3.3 (installed as deceptious_quest_core;
+      this mod toggles DQC's quest facts and has nothing to enable without it). No version
+      checks or metadata in the zip, so declared requires are null per field. init.lua:74-81,
+      423 calls GetMod("nativeSettings") and uses addTab, addSubcategory, addButton, addSwitch,
+      removeOption, removeSubcategory — all present in the installed nativeSettings/init.lua
+      (lines 594, 611, 656, 684, 723, 847) with matching signatures. GameUI.lua is psiberx's
+      bundled GameUI library (v1.2.3, framework 1.29.0); require("GameUI")/require("loc")
+      resolve to the files in this folder, and init.lua's GameUI.OnSessionStart/OnMenuOpen/
+      OnMenuClose/OnSessionEnd come from its metatable. Game access is only via
+      Game.GetQuestsSystem() GetFactStr/SetFactStr on deceptious_quest_01..30,
+      slot_{1,3,7,17}_loop_disabled and one more fact (writes), plus reads of a few other quest
+      facts including q304_border_car_queue and q304_farida_started_secured; no io/os/ffi/file access, no Windows-only code. Existing
+      overlap scan: no DeceptiousQuestCore folder or questcore file in the installed tree; no
+      installed mod mentions DeceptiousQuestCore or questcore; no installed GameUI.lua
+      (immersive_third_person, ImmersiveFirstPerson, nativeSettings ship none); no archive or
+      path collision with DQC 3.3.3 (shared quest facts are the intended interface).
+      ADMITTED 2026-12-19 (status deferred -> staged): out/macwall/admit-deceptious_quest_core_utilities.report.md
+      PASS — targeted snapshot (3 destination paths, all missing pre-stage; out/snapshots/
+      cp2077-epic-working-2026-12-19-123803.tar.gz); 3 files staged atomically (GameUI.lua, init.lua,
+      loc.lua -> red4ext/plugins/cyber_engine_tweaks/mods/DeceptiousQuestCore/); compatibility
+      rules: no matching open rules; tweak_lint PASS gate (92 staged files, 0 property FAIL, 4
+      UNKNOWN, verdict PARTIAL); input merge skipped (inputs: false); scc compile skipped
+      (scc: false); preflight PASS (PASS=1 FAIL=0 SKIP=6, all plugin stages no-dylib); status
+      deferred -> staged by the tool. No archives -> no gen_mac_names run needed.
+      BOOT 2026-12-19 (shared boot for the three mods admitted that day, launch_check --tag nsu_dqc_batch
+      --expected-plugins 8 --require-plugin TweakXL PASS, out/launch-nsu_dqc_batch-verdict.json,
+      log out/launch-nsu_dqc_batch.log): 8 plugins (TweakXL, Cyber Engine Tweaks, RedData, Mod
+      Settings, ArchiveXL, MacWall Gateway, Codeware, RedFileSystem), 0 attach failures, no crash
+      markers, no fatal marker, 38 services OnLoad; stages loader 1.0 s, plugins 1.0 s, scripts
+      3.0 s, window 4.0 s, menu 9.0 s; first_tick_s 3.3512. CET log
+      (red4ext/plugins/cyber_engine_tweaks/scripting.log) 2026-12-19 12:39:15: "Mod
+      DeceptiousQuestCore loaded!", "Mod nativeSettings loaded!"; 12:39:21: "[NativeSettings]
+      NativeSettings lib v.1.97 initialized!", followed by "LuaVM: initialization finished!";
+      grep after 12:39 found no Lua errors, tracebacks or failed lines. The game was launched once
+      and stopped by the check. Verified in game 2026-12-19 (user) alongside the Deceptious-family
+      addons; the in_game_gate is confirmed.
+      Status flipped staged -> installed.
+
+  - id: deceptious_family_01
+    name: "Deceptious-family mod 01"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 01.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.
+
+  - id: deceptious_family_02
+    name: "Deceptious-family mod 02"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 02.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.
+
+  - id: faster_checkpoints
+    name: "Faster Checkpoints"
+    nexus: 9724
+    version: "1.2.0"
+    zip: "Faster Checkpoints-9724-1-2-0-1773178570.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the edited checkpoint world sector loads without missing geometry or crash"
+      - "the Faster Checkpoints change is visible at the checkpoint in game"
+    notes: >-
+      Zip: "Faster Checkpoints-9724-1-2-0-1773178570.zip". Payload (unzip -l):
+      archive/pc/mod/FasterCheckpoints.archive and FasterCheckpoints.archive.xl -> archive/Mac/mod/
+      (archive + ArchiveXL config for edited ep1 world sector; no scripts/tweaks/Lua, inputs: false).
+      Deceptious-family addon for installed Deceptious Quest Core 3.3.3 + DQC Utilities 1.3.2
+      + Native Settings UI 1.97 (ArchiveXL 1.27.4 loads .xl, TweakXL 1.11.4 loads yaml, scc compiles
+      .reds when scc: true). No requirement metadata in zip -> requires null per field; destinations
+      checked against staged tree.
+      ADMITTED 2026-12-19 (status deferred -> staged -> installed): out/macwall/admit-faster_checkpoints.report.md PASS.
+      BOOT 2026-12-19 (shared boot for the 16 Deceptious addons, launch_check --tag deceptious_batch
+      --expected-plugins 8 --require-plugin TweakXL PASS, out/launch-deceptious_batch-verdict.json, log
+      out/launch-deceptious_batch.log): 8 plugins, 0 attach failures, no crash markers, no fatal marker,
+      42 services OnLoad; stages loader 1.0 s / plugins 1.0 s / scripts 3.0 s / window 4.0 s / menu 9.0 s,
+      first_tick_s 3.8; CET log 12:53:35 Mod DeceptiousQuestCore, nativeSettings and
+      DeceptiousFamilyMod09 loaded!, 12:53:41 NativeSettings lib v.1.97 initialized! + LuaVM:
+      initialization finished!, no Lua errors or tracebacks after; TweakXL 12:53:33 reads HotFuzz.yaml and
+      DeceptiousFamilyMod08/DeceptiousFamilyMod08*.yaml with only the pre-existing Defender_Pimp gravitySimulation WARN;
+      gen_mac_names re-run: 43 archives, 2 with names, 13 names, MacNames.txt unchanged.
+      verified in game 2026-12-19 (user); the in_game_gate is confirmed.
+
+  - id: californication
+    name: "Californication"
+    nexus: 7833
+    version: "3.1.2"
+    zip: "Californication-7833-3-1-2-1774982483.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "Californication's added journal entry appears and reads correctly (no missing or raw text)"
+      - "the mod's content is reachable in game and advances without errors"
+    notes: >-
+      Zip: "Californication-7833-3-1-2-1774982483.zip". Payload (unzip -l):
+      archive/pc/mod/Californication.archive and Californication.archive.xl -> archive/Mac/mod/
+      (archive + ArchiveXL config with journal, en-us onscreens and streaming block; no
+      scripts/tweaks/Lua, inputs: false). Deceptious-family addon for installed Deceptious
+      Quest Core 3.3.3 + DQC Utilities 1.3.2 + Native Settings UI 1.97 (ArchiveXL 1.27.4 loads
+      .xl, TweakXL 1.11.4 loads yaml, scc compiles .reds when scc: true). No requirement metadata
+      in zip -> requires null per field; destinations checked against staged tree.
+      ADMITTED 2026-12-19 (status deferred -> staged -> installed): out/macwall/admit-californication.report.md PASS.
+      BOOT 2026-12-19 (shared boot for the 16 Deceptious addons, launch_check --tag deceptious_batch
+      --expected-plugins 8 --require-plugin TweakXL PASS, out/launch-deceptious_batch-verdict.json, log
+      out/launch-deceptious_batch.log): 8 plugins, 0 attach failures, no crash markers, no fatal marker,
+      42 services OnLoad; stages loader 1.0 s / plugins 1.0 s / scripts 3.0 s / window 4.0 s / menu 9.0 s,
+      first_tick_s 3.8; CET log 12:53:35 Mod DeceptiousQuestCore, nativeSettings and
+      DeceptiousFamilyMod09 loaded!, 12:53:41 NativeSettings lib v.1.97 initialized! + LuaVM:
+      initialization finished!, no Lua errors or tracebacks after; TweakXL 12:53:33 reads HotFuzz.yaml and
+      DeceptiousFamilyMod08/DeceptiousFamilyMod08*.yaml with only the pre-existing Defender_Pimp gravitySimulation WARN;
+      gen_mac_names re-run: 43 archives, 2 with names, 13 names, MacNames.txt unchanged.
+      verified in game 2026-12-19 (user); the in_game_gate is confirmed.
+
+  - id: deceptious_family_03
+    name: "Deceptious-family mod 03"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 03.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.
+
+  - id: deceptious_family_04
+    name: "Deceptious-family mod 04"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 04.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.
+
+  - id: deceptious_family_05
+    name: "Deceptious-family mod 05"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 05.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.
+
+  - id: deceptious_family_06
+    name: "Deceptious-family mod 06"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 06.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.
+
+  - id: deceptious_family_07
+    name: "Deceptious-family mod 07"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 07.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.
+
+  - id: hot_fuzz
+    name: "Hot Fuzz"
+    nexus: 7832
+    version: "3.1.4"
+    zip: "Hot Fuzz-7832-3-1-4-1774982568.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "Hot Fuzz's added journal content appears and reads correctly (no missing or raw text)"
+      - "the mod's content is reachable and its HotFuzz.yaml tweaks load via TweakXL"
+    notes: >-
+      Zip: "Hot Fuzz-7832-3-1-4-1774982568.zip". Payload (unzip -l):
+      archive/pc/mod/HotFuzz.archive and HotFuzz.archive.xl -> archive/Mac/mod/ (archive +
+      ArchiveXL config with journal, en-us onscreens and streaming block); r6/tweaks/HotFuzz.yaml
+      -> r6/tweaks/HotFuzz.yaml (includes Character.judy_max tweak). No scripts/Lua, inputs: false.
+      Deceptious-family addon for installed Deceptious Quest Core 3.3.3 + DQC Utilities 1.3.2
+      + Native Settings UI 1.97 (ArchiveXL 1.27.4 loads .xl, TweakXL 1.11.4 loads yaml, scc compiles
+      .reds when scc: true). No requirement metadata in zip -> requires null per field; destinations
+      checked against staged tree.
+      ADMITTED 2026-12-19 (status deferred -> staged -> installed): out/macwall/admit-hot_fuzz.report.md PASS.
+      BOOT 2026-12-19 (shared boot for the 16 Deceptious addons, launch_check --tag deceptious_batch
+      --expected-plugins 8 --require-plugin TweakXL PASS, out/launch-deceptious_batch-verdict.json, log
+      out/launch-deceptious_batch.log): 8 plugins, 0 attach failures, no crash markers, no fatal marker,
+      42 services OnLoad; stages loader 1.0 s / plugins 1.0 s / scripts 3.0 s / window 4.0 s / menu 9.0 s,
+      first_tick_s 3.8; CET log 12:53:35 Mod DeceptiousQuestCore, nativeSettings and
+      DeceptiousFamilyMod09 loaded!, 12:53:41 NativeSettings lib v.1.97 initialized! + LuaVM:
+      initialization finished!, no Lua errors or tracebacks after; TweakXL 12:53:33 reads HotFuzz.yaml and
+      DeceptiousFamilyMod08/DeceptiousFamilyMod08*.yaml with only the pre-existing Defender_Pimp gravitySimulation WARN;
+      gen_mac_names re-run: 43 archives, 2 with names, 13 names, MacNames.txt unchanged.
+      verified in game 2026-12-19 (user); the in_game_gate is confirmed.
+
+  - id: deceptious_family_08
+    name: "Deceptious-family mod 08"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 08.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.
+
+  - id: deceptious_family_09
+    name: "Deceptious-family mod 09"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 09.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.
+
+  - id: weeee_new_h10_exit
+    name: "Weeee (New H10 Exit)"
+    nexus: 22334
+    version: "2.0.5"
+    zip: "Weeee (New H10 Exit) 22334 2.0.5 2026-10-28T21-30Z KRvfRxog3.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the new H10 exit area loads with the edited megabuilding geometry (no missing walls/crash)"
+      - "the Weeee H10 exit route is reachable and usable in game"
+    notes: >-
+      Zip: "Weeee (New H10 Exit) 22334 2.0.5 2026-10-28T21-30Z KRvfRxog3.zip". Payload (unzip -l):
+      archive/pc/mod/Weeee.archive and Weeee.archive.xl -> archive/Mac/mod/ (archive + ArchiveXL
+      config with streaming block and sector node deletions); r6/scripts/Weeee/Weeee.reds ->
+      r6/scripts/Weeee/Weeee.reds (ScriptableService world sector edit, compiled by scc). No
+      CET Lua, inputs: false. Deceptious-family addon for installed Deceptious Quest Core
+      3.3.3 + DQC Utilities 1.3.2 + Native Settings UI 1.97 (ArchiveXL 1.27.4 loads .xl, TweakXL
+      1.11.4 loads yaml, scc compiles .reds when scc: true). No requirement metadata in zip ->
+      requires null per field; destinations checked against staged tree.
+      ADMITTED 2026-12-19 (status deferred -> staged -> installed): out/macwall/admit-weeee_new_h10_exit.report.md PASS.
+      BOOT 2026-12-19 (shared boot for the 16 Deceptious addons, launch_check --tag deceptious_batch
+      --expected-plugins 8 --require-plugin TweakXL PASS, out/launch-deceptious_batch-verdict.json, log
+      out/launch-deceptious_batch.log): 8 plugins, 0 attach failures, no crash markers, no fatal marker,
+      42 services OnLoad; stages loader 1.0 s / plugins 1.0 s / scripts 3.0 s / window 4.0 s / menu 9.0 s,
+      first_tick_s 3.8; CET log 12:53:35 Mod DeceptiousQuestCore, nativeSettings and
+      DeceptiousFamilyMod09 loaded!, 12:53:41 NativeSettings lib v.1.97 initialized! + LuaVM:
+      initialization finished!, no Lua errors or tracebacks after; TweakXL 12:53:33 reads HotFuzz.yaml and
+      DeceptiousFamilyMod08/DeceptiousFamilyMod08*.yaml with only the pre-existing Defender_Pimp gravitySimulation WARN;
+      gen_mac_names re-run: 43 archives, 2 with names, 13 names, MacNames.txt unchanged.
+      verified in game 2026-12-19 (user); the in_game_gate is confirmed.
+
+  - id: deceptious_family_10
+    name: "Deceptious-family mod 10"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 10.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.
+
+  - id: encore
+    name: "Encore"
+    nexus: 8413
+    version: "3.2.2"
+    zip: "Encore 8413 3.2.2 2026-10-28T12-15Z VquAqYEno.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "Encore's edited world sectors load without missing geometry or crash"
+      - "the Encore continuation content is reachable and its added journal reads correctly"
+    notes: >-
+      Zip: "Encore 8413 3.2.2 2026-10-28T12-15Z VquAqYEno.zip". Payload (unzip -l):
+      archive/pc/mod/Encore.archive and Encore.archive.xl -> archive/Mac/mod/ (archive + ArchiveXL
+      config with journal, onscreens and streaming); r6/scripts/Encore/Encore.reds ->
+      r6/scripts/Encore/Encore.reds (ScriptableService world sector edit, compiled by scc). No
+      CET Lua, inputs: false. Deceptious-family addon for installed Deceptious Quest Core
+      3.3.3 + DQC Utilities 1.3.2 + Native Settings UI 1.97 (ArchiveXL 1.27.4 loads .xl, TweakXL
+      1.11.4 loads yaml, scc compiles .reds when scc: true). No requirement metadata in zip ->
+      requires null per field; destinations checked against staged tree.
+      ADMITTED 2026-12-19 (status deferred -> staged -> installed): out/macwall/admit-encore.report.md PASS.
+      BOOT 2026-12-19 (shared boot for the 16 Deceptious addons, launch_check --tag deceptious_batch
+      --expected-plugins 8 --require-plugin TweakXL PASS, out/launch-deceptious_batch-verdict.json, log
+      out/launch-deceptious_batch.log): 8 plugins, 0 attach failures, no crash markers, no fatal marker,
+      42 services OnLoad; stages loader 1.0 s / plugins 1.0 s / scripts 3.0 s / window 4.0 s / menu 9.0 s,
+      first_tick_s 3.8; CET log 12:53:35 Mod DeceptiousQuestCore, nativeSettings and
+      DeceptiousFamilyMod09 loaded!, 12:53:41 NativeSettings lib v.1.97 initialized! + LuaVM:
+      initialization finished!, no Lua errors or tracebacks after; TweakXL 12:53:33 reads HotFuzz.yaml and
+      DeceptiousFamilyMod08/DeceptiousFamilyMod08*.yaml with only the pre-existing Defender_Pimp gravitySimulation WARN;
+      gen_mac_names re-run: 43 archives, 2 with names, 13 names, MacNames.txt unchanged.
+      verified in game 2026-12-19 (user); the in_game_gate is confirmed.
+
+  - id: deceptious_family_11
+    name: "Deceptious-family mod 11"
+    version: "1.0.0"
+    zip: "Deceptious-family mod 11.zip"
+    batch: separate
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+    notes: >-
+      Anonymized example entry. It stands in for one of the 11 Deceptious-family mods whose
+      full manifest entries are kept out of the public repository. A full entry records the
+      zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
+      in-game verification result.

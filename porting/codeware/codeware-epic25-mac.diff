@@ -230,8 +230,23 @@ diff -ruN -x .git -x build -x *.dylib a/macos/MacAddressResolver.cpp b/macos/Mac
      };
 diff -ruN -x .git -x build -x *.dylib a/macos/MacEngine.cpp b/macos/MacEngine.cpp
 --- a/macos/MacEngine.cpp	2026-11-18 11:22:02
-+++ b/macos/MacEngine.cpp	2026-11-18 15:29:51
-@@ -449,7 +449,7 @@
++++ b/macos/MacEngine.cpp	2026-12-19 15:51:41
+@@ -165,6 +165,14 @@
+     static auto& counter = Mac::HookCount("LoadGatheredResources");
+     Mac::Hit(counter);
+ 
++    // R22: InitEngine is the primary capture, but LoadGatheredResources is also called with the same engine object
++    // and has been observed firing even when the InitEngine hook's hit counter stayed zero. Capture it here too so
++    // CGameEngine::Get() never stays null once the engine has gathered its resources.
++    if (s_engineSlot == nullptr)
++    {
++        s_engineSlot = static_cast<RED4ext::CGameEngine*>(&aEngine);
++    }
++
+     const auto begin = App::MacHookStats::SinceLoadMs();
+     const bool ok = Raw::CBaseEngine::LoadGatheredResources(aEngine);
+     const auto end = App::MacHookStats::SinceLoadMs();
+@@ -449,7 +457,7 @@
      }
  
      // The dispatcher is created before InitEngine; do not call into the job runtime if it is not there.
@@ -240,6 +255,18 @@ diff -ruN -x .git -x build -x *.dylib a/macos/MacEngine.cpp b/macos/MacEngine.cp
      if (*cell == nullptr)
      {
          MAC_DIAG( "[selftest] R18 jobs: the job dispatcher does not exist yet, test not started\n");
+diff -ruN -x .git -x build -x *.dylib a/macos/MacEngine.hpp b/macos/MacEngine.hpp
+--- a/macos/MacEngine.hpp	2026-11-18 11:22:02
++++ b/macos/MacEngine.hpp	2026-12-19 15:51:41
+@@ -3,7 +3,7 @@
+ // R18 B0. The engine core on macOS.
+ //
+ //   * CGameEngine. The Windows game keeps the engine singleton in a global that RED4ext's CGameEngine::Get() reads. No such
+-//     global has been found on Mac. The Mac InitEngine function (CBaseEngine::InitEngine, 0x3D9E494) receives the engine as
++//     global has been found on Mac. The Mac InitEngine function (CBaseEngine::InitEngine, 0x3FB3694) receives the engine as
+ //     its first argument, so the hook on it records the pointer in a slot owned by this plugin, and that slot is what the
+ //     address hash of CGameEngine resolves to (Mac::StandInFor). Get() returns null until InitEngine has run.
+ //   * EngineTime_Frequency. The game has no double global either; its tick frequency comes from an accessor
 diff -ruN -x .git -x build -x *.dylib a/macos/MacR16a.cpp b/macos/MacR16a.cpp
 --- a/macos/MacR16a.cpp	2026-11-18 11:22:02
 +++ b/macos/MacR16a.cpp	2026-11-18 15:29:51
@@ -395,7 +422,7 @@ diff -ruN -x .git -x build -x *.dylib a/macos/MacSdkRows.inc b/macos/MacSdkRows.
 +        { 4125893577, 0x1b48ca4 },  // DeferredDataBuffer_LoadAsync. LoadResult(DeferredDataBuffer*, int64 a3): a 16 byte result through x8 whose JobHandle is at result+8 (the game never writes result+0); Windows: JobHandle* out in rdx. R22 body twin of Windows 0xB0762C: lock byte at this+0x55 (xchg / swpalb), counter at this+0x50, a JobQueue, the load job; callers include the ArchiveXL resource patch (compiledData.LoadAsync).
 diff -ruN -x .git -x build -x *.dylib a/macos/MacSupport.cpp b/macos/MacSupport.cpp
 --- a/macos/MacSupport.cpp	2026-11-18 11:22:02
-+++ b/macos/MacSupport.cpp	2026-12-19 10:33:54
++++ b/macos/MacSupport.cpp	2026-12-19 15:51:41
 @@ -40,6 +40,13 @@
  // ScriptableService subclass written in redscript) frees it through Allocator<PoolScript>, which looks the pool up
  // in this vault. Without the entry the lookup returns null and the free faults at +0x10.
@@ -460,6 +487,15 @@ diff -ruN -x .git -x build -x *.dylib a/macos/MacSupport.cpp b/macos/MacSupport.
  
      const uintptr_t base = GameBase();
      g_vaultSymbolsOk = true;
+@@ -820,7 +840,7 @@
+ 
+     // InternalExecute skips the native body when the import has not set
+     // isNative yet. The handler slot is the existing OpcodeHandlers table.
+-    const uintptr_t table = static_cast<uintptr_t>(_dyld_get_image_vmaddr_slide(0)) + 0x10908B798ULL;
++    const uintptr_t table = static_cast<uintptr_t>(_dyld_get_image_vmaddr_slide(0)) + 0x9A66A10ULL;
+     const uint32_t reg = aFunc->regIndex;
+     if (reg == 0 || reg > 10000 || !PointerExecutable(table))
+     {
 @@ -844,14 +864,14 @@
  
  namespace
@@ -495,7 +531,7 @@ diff -ruN -x .git -x build -x *.dylib a/macos/MacV1.cpp b/macos/MacV1.cpp
  // mov x21,x2; mov x20,x1; mov x19,x0.
 diff -ruN -x .git -x build -x *.dylib a/macos/hook-offsets.txt b/macos/hook-offsets.txt
 --- a/macos/hook-offsets.txt	2026-11-18 11:22:02
-+++ b/macos/hook-offsets.txt	2026-11-18 15:39:51
++++ b/macos/hook-offsets.txt	2026-12-19 15:51:41
 @@ -1,42 +1,42 @@
  # Image-relative offsets Codeware hooks (RED4EXT_GUM_HOOK_OFFSETS allowlist entries). One per line; # starts a comment.
  # RED4ext-macos installs a detour only for an offset on the allowlist; any other Attach reports success and does nothing.
@@ -571,7 +607,7 @@ diff -ruN -x .git -x build -x *.dylib a/macos/hook-offsets.txt b/macos/hook-offs
 +0x4b5bac8  # InkLogicController_OnInitialize
 +0x4c13cb8  # InkSystem_ProcessInputEvents
 +0x4c177e4  # InkSystem_ProcessCharacterEvent
-+0x4cfbd84  # InkWidgetLibrary_AsyncSpawnFromLocal
++0x4cfbc58  # InkWidgetLibrary_AsyncSpawnFromLocal
 +0x4cfbf50  # InkWidgetLibrary_AsyncSpawnFromExternal
 +0x4cfc208  # InkWidgetLibrary_SpawnFromLocal
 +0x4cfc428  # InkWidgetLibrary_SpawnFromExternal
@@ -886,6 +922,82 @@ diff -ruN -x .git -x build -x *.dylib a/src/App/Callback/Targets/InputTarget.hpp
  
          if (key != Red::EInputKey::IK_None && key != event->key)
              return false;
+diff -ruN -x .git -x build -x *.dylib a/src/App/Scripting/ScriptableServiceContainer.cpp b/src/App/Scripting/ScriptableServiceContainer.cpp
+--- a/src/App/Scripting/ScriptableServiceContainer.cpp	2026-11-18 11:22:03
++++ b/src/App/Scripting/ScriptableServiceContainer.cpp	2026-12-19 14:45:28
+@@ -21,11 +21,18 @@
+ App::ScriptableServiceContainer::ScriptableServiceContainer(const std::filesystem::path& aStateDir)
+     : m_stateFilePath((aStateDir / Red::GetTypeNameStr<ScriptableServiceContainer>().data()).replace_extension(".dat"))
+ {
+-    LoadState();
+ }
+ 
+ void App::ScriptableServiceContainer::OnInitializeScripts()
+ {
++    // Scripted service classes only exist once the script bundle is registered; loading the state in the
++    // constructor (at plugin load) dropped every scripted service. Read it once, when the classes are known.
++    if (!m_stateLoaded)
++    {
++        m_stateLoaded = true;
++        LoadState();
++    }
++
+     Red::DynArray<Red::CClass*> serviceTypes;
+     Red::CRTTISystem::Get()->GetClasses(Red::GetClass<ScriptableService>(), serviceTypes);
+ 
+@@ -263,13 +270,19 @@
+                      restored);
+         }
+ #endif
++        size_t restored = 0;
+         for (auto& service : state->services)
+         {
+             if (service)
+             {
+                 m_services.emplace(service->GetType()->name, std::move(service));
++                ++restored;
+             }
+         }
++#if defined(__APPLE__)
++        std::fprintf(stderr, "[cw] R19 LoadState: restored %zu of %zu service(s)\n", restored,
++                     static_cast<size_t>(state->services.Size()));
++#endif
+     }
+ }
+ 
+diff -ruN -x .git -x build -x *.dylib a/src/App/Scripting/ScriptableServiceContainer.hpp b/src/App/Scripting/ScriptableServiceContainer.hpp
+--- a/src/App/Scripting/ScriptableServiceContainer.hpp	2026-11-18 11:22:03
++++ b/src/App/Scripting/ScriptableServiceContainer.hpp	2026-12-19 14:45:28
+@@ -57,6 +57,7 @@
+ 
+     Core::Map<Red::CName, Red::Handle<ScriptableService>> m_services;
+     std::filesystem::path m_stateFilePath;
++    bool m_stateLoaded{false};
+     bool m_scriptsLoaded{false};
+ 
+     inline static Red::Handle<ScriptableServiceContainer> s_self;
+diff -ruN -x .git -x build -x *.dylib a/src/App/Scripting/ScriptingService.cpp b/src/App/Scripting/ScriptingService.cpp
+--- a/src/App/Scripting/ScriptingService.cpp	2026-11-18 11:22:03
++++ b/src/App/Scripting/ScriptingService.cpp	2026-12-19 14:45:28
+@@ -11,6 +11,7 @@
+ #include "MacR15.hpp"
+ #include "Support/macOS/Lifecycle.hpp"
+ #include "App/Callback/MacHookStats.hpp"
++#include "App/UI/WidgetSpawningService.hpp"
+ 
+ #include <atomic>
+ #include <cstdlib>
+@@ -144,6 +145,10 @@
+ 
+     MAC_DIAG("[cw] services start via %s t=%lldms\n", aVia,
+                  static_cast<long long>(App::MacHookStats::SinceLoadMs()));
++
++    // Pool Data/MacNames.txt before the script services register their Resource/Loaded callbacks and before
++    // main_colors.inkstyle loads, so HUD Painter's PatchTheme can resolve MainColors.* property paths at boot.
++    App::WidgetSpawningService::EnsureMacNames();
+ 
+     auto& container = ScriptableServiceContainer::Get();
+     if (container)
 diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetBuildingService.cpp b/src/App/UI/WidgetBuildingService.cpp
 --- a/src/App/UI/WidgetBuildingService.cpp	2026-11-18 11:22:03
 +++ b/src/App/UI/WidgetBuildingService.cpp	2026-12-18 10:55:58
@@ -978,7 +1090,7 @@ diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetBuildingService.hpp b/s
  }
 diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/src/App/UI/WidgetSpawningService.cpp
 --- a/src/App/UI/WidgetSpawningService.cpp	2026-11-18 11:22:03
-+++ b/src/App/UI/WidgetSpawningService.cpp	2026-12-18 12:13:44
++++ b/src/App/UI/WidgetSpawningService.cpp	2026-12-19 14:45:28
 @@ -5,6 +5,11 @@
  #include "MacEngine.hpp"
  #include "MacR20.hpp"
@@ -991,19 +1103,21 @@ diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/s
  #endif
  
  namespace
-@@ -14,6 +19,55 @@
- Red::ClassLocator<Red::ink::IWidgetController> s_gameControllerType;
- Red::ClassLocator<Red::ink::WidgetLogicController> s_logicControllerType;
+@@ -26,6 +31,57 @@
+ }
+ }
  
 +#if defined(__APPLE__)
 +// "Item:Controller" names baked into widget-library resources (e.g. Virtual Atelier's grid templates
 +// "AtelierStoreItem:VirtualAtelier.UI.AtelierStoresListItemController") reach the spawn hooks as bare CName hashes:
 +// on macOS the game does not put those strings into the name pool, so CName::ToString() has no text, the colon split
 +// below never happens, the engine looks up the whole name, finds no item and the grid stays empty. Names that appear
-+// in scripts are pooled when scripts load, which is why page spawns from script literals work. Register the known
-+// resource names once, before the first spawn: Data/MacNames.txt, one name per line ('#' comments), generated by
-+// tools/gen_mac_names.py from the installed mod archives. Same idea as NightCity Console's name side-table.
-+void EnsureMacNames()
++// in scripts are pooled when scripts load, which is why page spawns from script literals work; resource-only names
++// (the Item:Controller templates, and HUD Painter's MainColors.* inkstyle property paths) come from
++// Data/MacNames.txt, one name per line ('#' comments), generated by tools/gen_mac_names.py from the installed mod
++// archives plus MacExtraNames.txt. It runs once before the first resource/style load (ScriptingService) and remains
++// at the spawn hooks as a safety. Same idea as NightCity Console's name side-table.
++void App::WidgetSpawningService::EnsureMacNames()
 +{
 +    static std::once_flag s_once;
 +    std::call_once(s_once, [] {
@@ -1044,10 +1158,10 @@ diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/s
 +}
 +#endif
 +
- bool IsGameControllerInjectionEnabled()
+ void App::WidgetSpawningService::OnBootstrap()
  {
  #if defined(__APPLE__)
-@@ -60,6 +114,9 @@
+@@ -60,6 +116,9 @@
  Red::Handle<Red::ink::WidgetLibraryItemInstance> App::WidgetSpawningService::OnSpawnLocalMac(
      Red::ink::WidgetLibraryResource& aLibrary, Red::CName aItemName)
  {
@@ -1057,7 +1171,7 @@ diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/s
      static auto& counter = Mac::HookCount("InkWidgetLibrary_SpawnFromLocal");
      Mac::Hit(counter);
  
-@@ -76,6 +133,9 @@
+@@ -76,6 +135,9 @@
  Red::Handle<Red::ink::WidgetLibraryItemInstance> App::WidgetSpawningService::OnSpawnExternalMac(
      Red::ink::WidgetLibraryResource& aLibrary, Red::ResourcePath aExternalPath, Red::CName aItemName)
  {
@@ -1067,7 +1181,7 @@ diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/s
      static auto& counter = Mac::HookCount("InkWidgetLibrary_SpawnFromExternal");
      Mac::Hit(counter);
  
-@@ -123,6 +183,9 @@
+@@ -123,6 +185,9 @@
                                                        Red::CName aItemName,
                                                        bool aFlag)
  {
@@ -1077,7 +1191,7 @@ diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/s
      static auto& counter = Mac::HookCount("InkWidgetLibrary_AsyncSpawnFromLocal");
      Mac::Hit(counter);
  
-@@ -143,6 +206,9 @@
+@@ -143,6 +208,9 @@
                                                           Red::CName aItemName,
                                                           bool aFlag)
  {
@@ -1087,7 +1201,7 @@ diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/s
      static auto& counter = Mac::HookCount("InkWidgetLibrary_AsyncSpawnFromExternal");
      Mac::Hit(counter);
  
-@@ -251,6 +317,9 @@
+@@ -251,6 +319,9 @@
  void App::WidgetSpawningService::OnFinishAsyncSpawn(Red::InkSpawningContext& aContext,
                                                      Red::Handle<Red::ink::WidgetLibraryItemInstance>& aInstance)
  {
@@ -1097,6 +1211,20 @@ diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/s
  #if defined(__APPLE__)
      {
          static auto& counter = Mac::HookCount("InkSpawner_FinishAsyncSpawn");
+diff -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.hpp b/src/App/UI/WidgetSpawningService.hpp
+--- a/src/App/UI/WidgetSpawningService.hpp	2026-11-18 11:22:03
++++ b/src/App/UI/WidgetSpawningService.hpp	2026-12-19 14:45:28
+@@ -16,6 +16,10 @@
+     static constexpr auto WidgetSpawnEventName = "InkWidget/Spawn";
+ 
+     static void ToggleWidgetSpawnEvent(bool aState);
++#if defined(__APPLE__)
++    // Registers Data/MacNames.txt with the CName pool (idempotent); called before resources load and again at spawn.
++    static void EnsureMacNames();
++#endif
+ 
+ protected:
+     void OnBootstrap() override;
 diff -ruN -x .git -x build -x *.dylib a/src/App/UI/inkComponent.hpp b/src/App/UI/inkComponent.hpp
 --- a/src/App/UI/inkComponent.hpp	2026-11-17 21:01:56
 +++ b/src/App/UI/inkComponent.hpp	2026-12-18 10:55:39

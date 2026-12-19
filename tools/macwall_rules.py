@@ -36,7 +36,7 @@ DEFAULT_GAME = (os.environ.get("GAME") or os.environ.get("CP2077_GAME")
                 or "/Users/Shared/Epic Games/Cyberpunk2077")
 
 SUPPORTED = {"yaml_property_alias", "yaml_flat_escape", "file_edit", "archive_pairing",
-             "script_staging", "input_fragments", "quarantine"}
+             "script_staging", "input_fragments", "deferred_absent"}
 # Classes whose matches are drift an open rule can fix; every other class is a check-only invariant.
 ACTIONABLE = {"yaml_property_alias", "yaml_flat_escape", "file_edit"}
 
@@ -176,13 +176,13 @@ def _scan_input_fragments(game_dir, rule):
     return out
 
 
-def _scan_quarantine(game_dir, rule):
+def _scan_deferred_absent(game_dir, rule):
     root = os.path.join(game_dir, "archive", "Mac", "mod")
     out = []
-    for name in rule.get("quarantine_files") or []:
+    for name in rule.get("deferred_files") or []:
         rel = "archive/Mac/mod/" + name
         if os.path.exists(os.path.join(root, name)):
-            out.append(_entry(rule, rel, 0, "quarantined file present"))
+            out.append(_entry(rule, rel, 0, "deferred file present"))
     return out
 
 
@@ -291,7 +291,7 @@ _SCANNERS = {
     "archive_pairing": _scan_archive_pairing,
     "script_staging": _scan_script_staging,
     "input_fragments": _scan_input_fragments,
-    "quarantine": _scan_quarantine,
+    "deferred_absent": _scan_deferred_absent,
 }
 
 
@@ -669,8 +669,8 @@ def run_self_test():
             for probe_rule, needle in (
                 (dict(edit_rule, status="declined", expect={}), "not open"),
                 (dict(flat_rule, **{"class": "nope"}), "unsupported-class"),
-                ({"id": "self-test.check-only", "class": "quarantine", "status": "open",
-                  "quarantine_files": []}, "check-only rule"),
+                ({"id": "self-test.check-only", "class": "deferred_absent", "status": "open",
+                  "deferred_files": []}, "check-only rule"),
                 (dict(edit_rule, applies_when={"kind": "line_regex"}), "missing-applies_when"),
             ):
                 res = apply_rule(td, probe_rule, probe)

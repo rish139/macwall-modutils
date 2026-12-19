@@ -304,7 +304,7 @@ Total: **354** verified anchors.
 | QuestsSystem_CreateContext | 3144298192 | `1:0x482fdc8` |  |
 | NodeRef_Create | 3491172781 | `1:0x49c21ec` |  |
 | ResourceSerializer_OnResourceReady | 1147149338 | `1:0x4a04ab0` |  |
-| StreamingSector_PostLoad | 3972601611 | `1:0x4aaae38` |  |
+| StreamingSector_PostLoad | 3972601611 | `1:0x4aaa3d0` |  |
 | PlayerSystem_OnPlayerSpawned | 2050111212 | `1:0x4ae33d8` |  |
 | InkSpawner_FinishAsyncSpawn | 2698985195 | `1:0x4aee2c0` | TEMP: points at never-called twin 0x4aee2c0; real FinishAsyncSpawn not yet identified |
 | JobQueue_ctor_FromParams | 2193429752 | `1:0x4aee354` |  |

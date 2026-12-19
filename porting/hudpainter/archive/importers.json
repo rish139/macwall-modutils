@@ -1,0 +1,2322 @@
+{
+ "description": "inkstyle resources importing main_colors.inkstyle directly or transitively, with >=1 inkStylePropertyReference referencedPath starting MainColors.",
+ "main_colors": "base\\gameplay\\gui\\common\\main_colors.inkstyle",
+ "total_inkstyle_resources_identified": 192,
+ "count": 97,
+ "importers": [
+  {
+   "path": "base\\gameplay\\gui\\common\\components\\slots_style.inkstyle",
+   "count": 75,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveRed",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkGrey",
+    "MainColors.DarkRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDark",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Gold",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.PanelDarkRed",
+    "MainColors.PanelRed",
+    "MainColors.Red",
+    "MainColors.White",
+    "MainColors.Yellow"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1679,
+   "hash": "0x6556a8e3c9349332"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\components\\toggles_style.inkstyle",
+   "count": 13,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 4076,
+   "hash": "0xf2aac6ff15a080da"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\corp_generic.inkstyle",
+   "count": 8,
+   "keys": [
+    "MainColors.Red",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 25440,
+   "hash": "0x722a3bca8faf0b89"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\corp_zetatech.inkstyle",
+   "count": 5,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Red",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3793,
+   "hash": "0xe0795e240289f896"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\damage_types.inkstyle",
+   "count": 27,
+   "keys": [
+    "MainColors.DamageTypeChemical",
+    "MainColors.DamageTypeChemical_Critical",
+    "MainColors.DamageTypeEMP",
+    "MainColors.DamageTypeEMP_Critical",
+    "MainColors.DamageTypePhysical",
+    "MainColors.DamageTypePhysical_Critical",
+    "MainColors.DamageTypeThermal",
+    "MainColors.DamageTypeThermal_Critical",
+    "MainColors.DamageType_Critical"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 442,
+   "hash": "0x1ae35e35c81e5bfa"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\dialogs_popups.inkstyle",
+   "count": 21,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.MildBlue",
+    "MainColors.MildRed",
+    "MainColors.Red",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 760,
+   "hash": "0x2ec3fb76b944a1c8"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\fullscreen_list_items.inkstyle",
+   "count": 29,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2982,
+   "hash": "0xae84d8b5045cfd60"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\main_style.inkstyle",
+   "count": 23,
+   "keys": [
+    "MainColors.ActiveYellow",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Gold",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2717,
+   "hash": "0x9e50bf2fbbfeca42"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\mappins.inkstyle",
+   "count": 30,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveGreen",
+    "MainColors.ActiveRed",
+    "MainColors.ActiveWhite",
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.DamageTypeChemical_Critical",
+    "MainColors.DarkGold",
+    "MainColors.DarkGrey",
+    "MainColors.Grey",
+    "MainColors.PanelWhite",
+    "MainColors.RelicColor",
+    "MainColors.StreetCred",
+    "MainColors.StrongFastTravel",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle",
+    "base\\gameplay\\gui\\common\\rarity_hud.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3053,
+   "hash": "0xb25a596948795f89"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\stats_colors_style.inkstyle",
+   "count": 2,
+   "keys": [
+    "MainColors.Red",
+    "MainColors.StreetCred"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 124,
+   "hash": "0x7c2c7c76b221dbd"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\style_stealth.inkstyle",
+   "count": 31,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.CombatRed",
+    "MainColors.CombatRedNoHDR",
+    "MainColors.DarkBlue",
+    "MainColors.DarkGrey",
+    "MainColors.EnemyBase",
+    "MainColors.EnemyBaseNoHDR",
+    "MainColors.Gold",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.Red",
+    "MainColors.RelicColor"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1051,
+   "hash": "0x401c05644088fe90"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\styles\\interactable_style.inkstyle",
+   "count": 18,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Grey",
+    "MainColors.Neutral",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2347,
+   "hash": "0x8a47d2efefa12491"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\styles\\panel.inkstyle",
+   "count": 2,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Gold"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 290,
+   "hash": "0x120f73c10b2dfaa3"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\styles\\shard.inkstyle",
+   "count": 2,
+   "keys": [
+    "MainColors.Gold",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2001,
+   "hash": "0x77f99522acab265d"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\styles\\tutorial.inkstyle",
+   "count": 10,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Blue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Red",
+    "MainColors.TutorialColorIntensity",
+    "MainColors.White",
+    "MainColors.Yellow"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\mappins.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1754,
+   "hash": "0x699040f979b1126f"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\tooltip\\tooltip_hud.inkstyle",
+   "count": 32,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 857,
+   "hash": "0x34785e858781609d"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\tooltip\\tooltip_menu.inkstyle",
+   "count": 22,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.DarkRed",
+    "MainColors.Green",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1600,
+   "hash": "0x6128f91d66eee649"
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\tooltip\\tooltip_style.inkstyle",
+   "count": 126,
+   "keys": [
+    "MainColors.ActiveGreen",
+    "MainColors.ActiveRed",
+    "MainColors.ActiveYellow",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.CombatRed",
+    "MainColors.DamageTypeEMP",
+    "MainColors.DamageTypeThermal",
+    "MainColors.DarkBlue",
+    "MainColors.DarkGrey",
+    "MainColors.DarkRed",
+    "MainColors.FaintBlue",
+    "MainColors.FaintRed",
+    "MainColors.FaintYellow",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Gold",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.MildBlue",
+    "MainColors.MildGreen",
+    "MainColors.MildOrange",
+    "MainColors.MildRed",
+    "MainColors.MildYellow",
+    "MainColors.PanelBlue",
+    "MainColors.PanelDarkBlue",
+    "MainColors.PanelRed",
+    "MainColors.Red",
+    "MainColors.SupRed",
+    "MainColors.White",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle",
+    "base\\gameplay\\gui\\common\\rarity_menus.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 4035,
+   "hash": "0xf0210a3b708f08b5"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\codex\\codex_style.inkstyle",
+   "count": 27,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Fullscreen_PrimaryForegroundDarker",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\styles\\panel.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1604,
+   "hash": "0x617885c81a368699"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\crafting\\crafting_style.inkstyle",
+   "count": 29,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Green",
+    "MainColors.Red",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 4014,
+   "hash": "0xeeb06c15bf200a59"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\dlc\\assets\\dlc_content.inkstyle",
+   "count": 9,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.FaintRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDark",
+    "MainColors.Red",
+    "MainColors.SupBlue",
+    "MainColors.White"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\fullscreen\\perks\\perks_style_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2816,
+   "hash": "0xa3a0bb2a3bddea4c"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\dlc\\patch_notes.inkstyle",
+   "count": 7,
+   "keys": [
+    "MainColors.ActiveYellow",
+    "MainColors.DarkGrey",
+    "MainColors.DarkRed",
+    "MainColors.White",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3179,
+   "hash": "0xb9f053d82095cf18"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\emporium\\emporium_features_popup.inkstyle",
+   "count": 4,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Blue",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\dialogs_popups.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2542,
+   "hash": "0x95d69b17d4b508de"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\fullscreen_main_colors.inkstyle",
+   "count": 14,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.DarkRed",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2217,
+   "hash": "0x82fdf271dfeab75f"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\glamdoc\\glamdoc_poor.inkstyle",
+   "count": 45,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveGreen",
+    "MainColors.ActiveRed",
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.CombatRed",
+    "MainColors.DamageTypeThermal",
+    "MainColors.DarkGold",
+    "MainColors.FaintRed",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.MildGreen",
+    "MainColors.PanelDarkRed",
+    "MainColors.Red",
+    "MainColors.StreetCred",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3851,
+   "hash": "0xe4918c8fda667dbc"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\hacking_minigame\\hacking_minigame_style.inkstyle",
+   "count": 35,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.CombatRed",
+    "MainColors.FaintRed",
+    "MainColors.Green",
+    "MainColors.PanelBlack",
+    "MainColors.PanelDarkRed",
+    "MainColors.PanelRed",
+    "MainColors.Red",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle",
+    "base\\gameplay\\gui\\fullscreen\\hacking_minigame\\hacking_minigame_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 887,
+   "hash": "0x35eb9cf19e10658f"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\hub_menu\\hub_menu_style.inkstyle",
+   "count": 24,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Fullscreen_VioletBackground",
+    "MainColors.Grey",
+    "MainColors.PanelBlue",
+    "MainColors.PanelRed",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\fullscreen\\perks\\perks_style_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3667,
+   "hash": "0xd943f84d95a31937"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\inventory\\backpack_style.inkstyle",
+   "count": 35,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Green",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3035,
+   "hash": "0xb153c7970615c40b"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\inventory\\inventory_style.inkstyle",
+   "count": 59,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDark",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.MildRed",
+    "MainColors.Red",
+    "MainColors.SupBlue"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1894,
+   "hash": "0x71db22c78eed98a5"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\main_menu\\character_creation.inkstyle",
+   "count": 34,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Red",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 898,
+   "hash": "0x36a602e78e79f945"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\main_menu\\gog_popup_style.inkstyle",
+   "count": 5,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Grey",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2490,
+   "hash": "0x9269d04d350401f8"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\main_menu\\load_game_menu.inkstyle",
+   "count": 20,
+   "keys": [
+    "MainColors.ActiveWhite",
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Fullscreen_PrimaryForegroundDarker",
+    "MainColors.Grey",
+    "MainColors.MildBlue",
+    "MainColors.Red",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1930,
+   "hash": "0x743fe0d3f1b9f457"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\main_menu\\pitch_style.inkstyle",
+   "count": 6,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.SupRed"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 182,
+   "hash": "0xbfc5e64156f6fc0"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\perks\\new_perks_style.inkstyle",
+   "count": 150,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.FaintRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDark",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Fullscreen_PrimaryForegroundDarker",
+    "MainColors.Fullscreen_RedDarkBackground",
+    "MainColors.Fullscreen_SecondaryBackground2",
+    "MainColors.Fullscreen_SecondaryBackground3",
+    "MainColors.Gold",
+    "MainColors.Grey",
+    "MainColors.MildBlue",
+    "MainColors.MildRed",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1334,
+   "hash": "0x510d457dc7a39e6a"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\perks\\perks_style.inkstyle",
+   "count": 65,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.DarkRed",
+    "MainColors.FaintBlue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Fullscreen_RedDarkBackground",
+    "MainColors.Gold",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.Hacking",
+    "MainColors.MediumBlue",
+    "MainColors.MildRed",
+    "MainColors.MildYellow",
+    "MainColors.PanelBlue",
+    "MainColors.PanelDarkBlue",
+    "MainColors.PanelDarkRed",
+    "MainColors.PanelGold",
+    "MainColors.PanelRed",
+    "MainColors.Red",
+    "MainColors.RelicColor",
+    "MainColors.SupBlue",
+    "MainColors.White",
+    "MainColors.Yellow"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\fullscreen\\perks\\perks_style_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3083,
+   "hash": "0xb412d100fa696769"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\perks\\perks_style_colors.inkstyle",
+   "count": 8,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Fullscreen_SecondaryBackground1",
+    "MainColors.Fullscreen_SecondaryBackground2",
+    "MainColors.Fullscreen_SecondaryBackground3",
+    "MainColors.Fullscreen_SecondaryBackground4",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2236,
+   "hash": "0x83dda5dac2bca78e"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\perks\\perks_tabs.inkstyle",
+   "count": 6,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1010,
+   "hash": "0x3e00d5c1a40cc4f4"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\phone_quest_menu\\messenger.inkstyle",
+   "count": 48,
+   "keys": [
+    "MainColors.ActiveYellow",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.FaintBlue",
+    "MainColors.Gold",
+    "MainColors.Grey",
+    "MainColors.MildBlue",
+    "MainColors.MildYellow",
+    "MainColors.Red",
+    "MainColors.TutorialColor",
+    "MainColors.TutorialIntensity",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 879,
+   "hash": "0x359565c16cf95975"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\quest_log\\journal_style.inkstyle",
+   "count": 30,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Fullscreen_PrimaryForegroundDarker",
+    "MainColors.Gold",
+    "MainColors.MildRed",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\styles\\panel.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2570,
+   "hash": "0x96f0b703210d49c5"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\quest_log\\questlogstyle.inkstyle",
+   "count": 35,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.BodyFontWeight",
+    "MainColors.DarkBlue",
+    "MainColors.FaintBlue",
+    "MainColors.Fullscreen_PrimaryBackgroundDark",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Gold",
+    "MainColors.Grey",
+    "MainColors.MildBlue",
+    "MainColors.MildGreen",
+    "MainColors.MildRed",
+    "MainColors.PanelBlue",
+    "MainColors.PanelDarkBlue",
+    "MainColors.PanelDarkRed",
+    "MainColors.Red",
+    "MainColors.White",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1493,
+   "hash": "0x5ab09164d4a7eac1"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\ripperdoc\\ripperdoc_poor.inkstyle",
+   "count": 45,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveGreen",
+    "MainColors.ActiveRed",
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.CombatRed",
+    "MainColors.DamageTypeThermal",
+    "MainColors.DarkGold",
+    "MainColors.FaintRed",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.MildGreen",
+    "MainColors.PanelDarkRed",
+    "MainColors.Red",
+    "MainColors.StreetCred",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 897,
+   "hash": "0x369116fc86db0748"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\settings\\controlls.inkstyle",
+   "count": 4,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.BodyFontWeight",
+    "MainColors.Bumped_ReadableMedium",
+    "MainColors.HeaderFontWeight"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1199,
+   "hash": "0x4902df7cd3a864c0"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\settings\\settings.inkstyle",
+   "count": 81,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveRed",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.DarkRed",
+    "MainColors.FaintBlue",
+    "MainColors.FaintRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDark",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Grey",
+    "MainColors.MildRed",
+    "MainColors.Red",
+    "MainColors.SupBlue",
+    "MainColors.SupRed"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\fullscreen\\perks\\perks_style_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2323,
+   "hash": "0x894889e775da7ae9"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\stats\\player_stats_screen.inkstyle",
+   "count": 25,
+   "keys": [
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Fullscreen_PrimaryForegroundDarker",
+    "MainColors.MildRed",
+    "MainColors.PanelDarkRed",
+    "MainColors.Red",
+    "MainColors.StreetCred",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2124,
+   "hash": "0x7e87c9ed1a1f32fc"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\wardrobe\\wardrobe_style.inkstyle",
+   "count": 53,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDark",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.MildRed",
+    "MainColors.Red",
+    "MainColors.SupBlue"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2300,
+   "hash": "0x87c23fccebf5869d"
+  },
+  {
+   "path": "base\\gameplay\\gui\\fullscreen\\world_map\\world_map_style.inkstyle",
+   "count": 81,
+   "keys": [
+    "MainColors.ActiveRed",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.CombatRed",
+    "MainColors.DarkGreen",
+    "MainColors.DarkRed",
+    "MainColors.FaintBlue",
+    "MainColors.FaintRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDark",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Gold",
+    "MainColors.Green",
+    "MainColors.MediumBlue",
+    "MainColors.MildBlue",
+    "MainColors.MildRed",
+    "MainColors.Orange",
+    "MainColors.Red",
+    "MainColors.StreetCred",
+    "MainColors.White",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3871,
+   "hash": "0xe63b5e5a7a623555"
+  },
+  {
+   "path": "base\\gameplay\\gui\\quests\\assets\\briefing.inkstyle",
+   "count": 3,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.DarkRed",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1004,
+   "hash": "0x3d94f66b51e08260"
+  },
+  {
+   "path": "base\\gameplay\\gui\\quests\\assets\\q115_health_stats_ripperdoc_monitor.inkstyle",
+   "count": 3,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Red",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 55802,
+   "hash": "0xfa8cc64bf87df911"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\ammo_counter\\ammo_counter.inkstyle",
+   "count": 8,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.FaintRed",
+    "MainColors.Grey",
+    "MainColors.Red",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3865,
+   "hash": "0xe5a15b17ae49e05b"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\braindance\\braindance_style.inkstyle",
+   "count": 13,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveGreen",
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.Green",
+    "MainColors.MildBlue",
+    "MainColors.MildGreen",
+    "MainColors.MildYellow",
+    "MainColors.Red",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3274,
+   "hash": "0xc0c2d9ab019d9d61"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\camera_hud\\cctv_hud.inkstyle",
+   "count": 4,
+   "keys": [
+    "MainColors.CombatRed",
+    "MainColors.Green",
+    "MainColors.Orange",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 27453,
+   "hash": "0x7b080b806aec9a72"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\connected_devices\\connected_devices_style.inkstyle",
+   "count": 4,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.DarkRed",
+    "MainColors.FaintBlue",
+    "MainColors.MildRed"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 53228,
+   "hash": "0xeee083274fe1dad7"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\crosshair\\crosshair_colors.inkstyle",
+   "count": 21,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveRed",
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.DarkRed",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3935,
+   "hash": "0xea5bca32a04e201e"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\cyberware_breach\\cyberware_breach_style.inkstyle",
+   "count": 6,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 909,
+   "hash": "0x37890df86f30659b"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\damage_indicator\\style_damage_indicator.inkstyle",
+   "count": 5,
+   "keys": [
+    "MainColors.Cyberspace",
+    "MainColors.DarkBlue",
+    "MainColors.GettingHacked",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1999,
+   "hash": "0x77efbd1adfb02e15"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\dpad_hint\\dpad_style.inkstyle",
+   "count": 56,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Gold",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.MildRed",
+    "MainColors.PanelDarkRed",
+    "MainColors.PanelRed",
+    "MainColors.Red",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1602,
+   "hash": "0x6158ca12f8c34e8b"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\healthbar\\barscolors.inkstyle",
+   "count": 11,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.DarkGreen",
+    "MainColors.DarkRed",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3512,
+   "hash": "0xcf85b1ee74f485f4"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\healthbar\\nameplatecolors.inkstyle",
+   "count": 77,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.CombatRed",
+    "MainColors.CombatRedNoHDR",
+    "MainColors.DarkBlue",
+    "MainColors.DarkGrey",
+    "MainColors.EnemyBase",
+    "MainColors.EnemyMinimapBase",
+    "MainColors.Gold",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.Orange",
+    "MainColors.Red",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3130,
+   "hash": "0xb7aa787325a773f3"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\healthbar\\playerhealthbar_style.inkstyle",
+   "count": 14,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.Orange",
+    "MainColors.Overshield",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1079,
+   "hash": "0x41c1097e57c6611a"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\hud_progress_bar\\progress_bar.inkstyle",
+   "count": 29,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveGreen",
+    "MainColors.ActiveRed",
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkestOpacity",
+    "MainColors.MildGreen",
+    "MainColors.MildOrange",
+    "MainColors.Orange",
+    "MainColors.Red",
+    "MainColors.RelicColor",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1229,
+   "hash": "0x4aaa719e57b7fa31"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\interactions\\contacts.inkstyle",
+   "count": 6,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 812,
+   "hash": "0x31c8a9254edbf723"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\interactions\\dialogchoicesstyle.inkstyle",
+   "count": 21,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.FastTravel",
+    "MainColors.Gold",
+    "MainColors.Grey",
+    "MainColors.MildRed",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3393,
+   "hash": "0xc80fa7116c690417"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\mappins\\interaction\\quick_hack_mappin.inkstyle",
+   "count": 21,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveRed",
+    "MainColors.Blue",
+    "MainColors.FaintBlue",
+    "MainColors.FaintRed",
+    "MainColors.MediumBlue",
+    "MainColors.Red",
+    "MainColors.RelicColor",
+    "MainColors.RelicDark",
+    "MainColors.SupRed"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1367,
+   "hash": "0x5281a1e8f9a2d272"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\mappins\\mappincolors.inkstyle",
+   "count": 5,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Gold",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1216,
+   "hash": "0x49e6a067ce619060"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\minimap\\minimap.inkstyle",
+   "count": 10,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.CombatRed",
+    "MainColors.Green",
+    "MainColors.Red",
+    "MainColors.Warning"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3158,
+   "hash": "0xb8de8490a5f6f225"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\notifications\\item_preview_style.inkstyle",
+   "count": 4,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3827,
+   "hash": "0xe39a10e201e68c9b"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\notifications\\item_quantity_picker_style.inkstyle",
+   "count": 6,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Fullscreen_PrimaryForegroundDarker",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3905,
+   "hash": "0xe859f63c093abe33"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\notifications\\notification.inkstyle",
+   "count": 175,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveWhite",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.Cyberspace",
+    "MainColors.DarkBlue",
+    "MainColors.DarkGrey",
+    "MainColors.DarkRed",
+    "MainColors.FaintBlue",
+    "MainColors.FaintRed",
+    "MainColors.FaintYellow",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Green",
+    "MainColors.Purple",
+    "MainColors.Red",
+    "MainColors.RelicColor",
+    "MainColors.StreetCred",
+    "MainColors.SupBlue",
+    "MainColors.Warning",
+    "MainColors.White",
+    "MainColors.Yellow",
+    "MainColors.hudFluffOpacity"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1677,
+   "hash": "0x654a3b258d60f910"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\notifications\\stats_progress_notification.inkstyle",
+   "count": 3,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Green",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 30740,
+   "hash": "0x89b1b83a6a5e5844"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\notifications\\vendor_confirmation_style.inkstyle",
+   "count": 7,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveYellow",
+    "MainColors.FaintYellow",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.MildBlue",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 4216,
+   "hash": "0xfb47e5850e70814d"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\phone\\hud_phone_style.inkstyle",
+   "count": 48,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.Grey",
+    "MainColors.MediumBlue",
+    "MainColors.Neutral",
+    "MainColors.Red",
+    "MainColors.TutorialColor",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle",
+    "base\\gameplay\\gui\\widgets\\phone\\phone_colorblind_contact_list_override.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3670,
+   "hash": "0xd9704e01f7dbff49"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\quests\\quest.inkstyle",
+   "count": 36,
+   "keys": [
+    "MainColors.ActiveGreen",
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.CombatRed",
+    "MainColors.Red",
+    "MainColors.StreetCred",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3577,
+   "hash": "0xd379f4986bd7a50a"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\quickhacks\\quickhack_style.inkstyle",
+   "count": 179,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.DarkRed",
+    "MainColors.FaintBlue",
+    "MainColors.FaintRed",
+    "MainColors.Fullscreen_PrimaryBackgroundDark",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Fullscreen_SecondaryBackground2",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.Hacking",
+    "MainColors.MildGreen",
+    "MainColors.MildRed",
+    "MainColors.Orange",
+    "MainColors.QuickhackAccent",
+    "MainColors.Red",
+    "MainColors.White",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3166,
+   "hash": "0xb94af07222d42f7c"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\radial_wheel\\emporium_pattern_tutorial_panel.inkstyle",
+   "count": 4,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Blue",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\dialogs_popups.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1609,
+   "hash": "0x61d64610dcbe9667"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\radial_wheel\\radial_styles.inkstyle",
+   "count": 36,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveRed",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.MildBlue",
+    "MainColors.MildRed",
+    "MainColors.Red",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2709,
+   "hash": "0x9dfcd3739bbdfb32"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\scanning\\scanning_style.inkstyle",
+   "count": 18,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Blue",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1086,
+   "hash": "0x424e41a1a0c9e9f1"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\staminabar\\staminabar_style.inkstyle",
+   "count": 17,
+   "keys": [
+    "MainColors.ActiveGreen",
+    "MainColors.ActiveWhite",
+    "MainColors.ActiveYellow",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.CombatRed",
+    "MainColors.DarkGreen",
+    "MainColors.FaintRed",
+    "MainColors.FaintYellow",
+    "MainColors.Green",
+    "MainColors.Red",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 1309,
+   "hash": "0x4f54498ce803a84b"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\time_skip\\time_skip.inkstyle",
+   "count": 6,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveWhite",
+    "MainColors.Blue",
+    "MainColors.Grey",
+    "MainColors.MildBlue"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 2154,
+   "hash": "0x7fc444567590b93d"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\vehicle\\v_standard2_thorton_galena\\thorton_styles.inkstyle",
+   "count": 1,
+   "keys": [
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 4969,
+   "hash": "0x164cacd7b51ce072"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\vehicle_control\\vehicles.inkstyle",
+   "count": 48,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.LightPurple",
+    "MainColors.MediumBlue",
+    "MainColors.MildRed",
+    "MainColors.Neutral",
+    "MainColors.Purple",
+    "MainColors.Red",
+    "MainColors.Yellow"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 4183,
+   "hash": "0xf908e82f9f95397c"
+  },
+  {
+   "path": "base\\gameplay\\gui\\widgets\\wanted\\colors_wanted.inkstyle",
+   "count": 7,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Blue",
+    "MainColors.DarkBlue",
+    "MainColors.MildBlue"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_1_engine.archive",
+   "index": 3903,
+   "hash": "0xe83365b5ff2cffa6"
+  },
+  {
+   "path": "base\\gameplay\\gui\\world\\computers\\computer.inkstyle",
+   "count": 87,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.DarkGrey",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.MildBlue",
+    "MainColors.Red",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 17247,
+   "hash": "0x4d4218c70e423de5"
+  },
+  {
+   "path": "base\\gameplay\\gui\\world\\computers\\computer_acitve.inkstyle",
+   "count": 35,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.Grey",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 46058,
+   "hash": "0xcef107750340e34a"
+  },
+  {
+   "path": "base\\gameplay\\gui\\world\\data_terms\\data_term.inkstyle",
+   "count": 8,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.DarkRed",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 24018,
+   "hash": "0x6ba65a216e9a7ff5"
+  },
+  {
+   "path": "base\\gameplay\\gui\\world\\intercom\\call_button_styles.inkstyle",
+   "count": 20,
+   "keys": [
+    "MainColors.DarkGold",
+    "MainColors.PanelBlue",
+    "MainColors.PanelGreen"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\corp_zetatech.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 339,
+   "hash": "0x187879c9390460d"
+  },
+  {
+   "path": "base\\gameplay\\gui\\world\\internet\\home\\home_page_style.inkstyle",
+   "count": 2,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.Neutral"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 43747,
+   "hash": "0xc4a1c9d17ec71361"
+  },
+  {
+   "path": "base\\gameplay\\gui\\world\\internet\\templates\\vehicles\\vehicle_website_style.inkstyle",
+   "count": 14,
+   "keys": [
+    "MainColors.ActiveBlue",
+    "MainColors.ActiveWhite",
+    "MainColors.Blue",
+    "MainColors.DarkGrey",
+    "MainColors.Grey",
+    "MainColors.Neutral",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 25695,
+   "hash": "0x73414936856c272b"
+  },
+  {
+   "path": "base\\gameplay\\gui\\world\\radio\\radio_ui.inkstyle",
+   "count": 4,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Blue",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 14440,
+   "hash": "0x40c705ef0e2ffa95"
+  },
+  {
+   "path": "base\\gameplay\\gui\\world\\vending_machines\\gunmachine_button_style.inkstyle",
+   "count": 11,
+   "keys": [
+    "MainColors.DarkBlue",
+    "MainColors.PanelBlue",
+    "MainColors.PanelWhite",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 2063,
+   "hash": "0x9745ebc2cc7e2e2"
+  },
+  {
+   "path": "base\\gameplay\\gui\\world\\vending_machines\\jukebox_button_style.inkstyle",
+   "count": 5,
+   "keys": [
+    "MainColors.DarkBlue",
+    "MainColors.DarkGold",
+    "MainColors.PanelBlue",
+    "MainColors.PanelRed"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 20683,
+   "hash": "0x5c5c30f202f90649"
+  },
+  {
+   "path": "base\\gameplay\\gui\\world\\vending_machines\\vendingmachine_style.inkstyle",
+   "count": 2,
+   "keys": [
+    "MainColors.Gold",
+    "MainColors.Red"
+   ],
+   "direct": false,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_style.inkstyle"
+   ],
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 10658,
+   "hash": "0x2f9722cd16752976"
+  },
+  {
+   "path": "ep1\\gameplay\\gui\\widgets\\crosshairs\\scopes\\rasetsu\\rasetsu.inkstyle",
+   "count": 1,
+   "keys": [
+    "MainColors.ActiveBlue"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/ep1/ep1_2_gamedata.archive",
+   "index": 7518,
+   "hash": "0x3ece652d2d8c29e0"
+  },
+  {
+   "path": "ep1\\gameplay\\gui\\widgets\\crosshairs\\scopes\\scope_06\\scope_06.inkstyle",
+   "count": 1,
+   "keys": [
+    "MainColors.ActiveWhite"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/ep1/ep1_2_gamedata.archive",
+   "index": 12540,
+   "hash": "0x6841e9811140574a"
+  },
+  {
+   "path": "ep1\\gameplay\\gui\\world\\computers\\computer_acitve_oa.inkstyle",
+   "count": 17,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Grey",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/ep1/ep1_2_gamedata.archive",
+   "index": 7973,
+   "hash": "0x425b37d2e952c86a"
+  },
+  {
+   "path": "ep1\\gameplay\\gui\\world\\computers\\computer_bunker.inkstyle",
+   "count": 15,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.DarkGrey",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle",
+    "ep1\\gameplay\\gui\\world\\computers\\outer_bunker_puzzle\\bunker_outer_puzzle.inkstyle"
+   ],
+   "archive": "archive/Mac/ep1/ep1_2_gamedata.archive",
+   "index": 21152,
+   "hash": "0xaf8c2bebfa0f0e5a"
+  },
+  {
+   "path": "ep1\\gameplay\\gui\\world\\computers\\computer_bunker_interactive.inkstyle",
+   "count": 20,
+   "keys": [
+    "MainColors.DarkGrey",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.Red"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle",
+    "ep1\\gameplay\\gui\\world\\computers\\bunker_reference.inkstyle"
+   ],
+   "archive": "archive/Mac/ep1/ep1_2_gamedata.archive",
+   "index": 304,
+   "hash": "0x276277ab5c57893"
+  },
+  {
+   "path": "ep1\\gameplay\\gui\\world\\computers\\computer_oa.inkstyle",
+   "count": 38,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.DarkGrey",
+    "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+    "MainColors.Green",
+    "MainColors.Grey",
+    "MainColors.Red",
+    "MainColors.White"
+   ],
+   "direct": true,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "archive": "archive/Mac/ep1/ep1_2_gamedata.archive",
+   "index": 13561,
+   "hash": "0x70be789c859c513d"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "base\\gameplay\\gui\\common\\themes\\main_colors_johnny.inkstyle",
+   "reason": "Johnny theme, patched by HUD Painter with Johnny-type preset colours",
+   "imports": [],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "path": "base\\gameplay\\gui\\common\\main_colors.inkstyle",
+   "reason": "target of the fix, patched by HUD Painter itself",
+   "imports": [
+    "base\\gameplay\\gui\\common\\themes\\big_font.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\hud_fluff_override.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\main_colors_alt_color.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\main_colors_colorblind_deuteranopia.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\main_colors_colorblind_protanopia.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\main_colors_colorblind_tritanopia.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\main_colors_imprint.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\main_colors_johnny.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\main_colors_kurt.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\main_colors_possessed.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\main_colors_theme_sample.inkstyle",
+    "base\\gameplay\\gui\\common\\themes\\main_colors_yaiba_proxy.inkstyle"
+   ],
+   "count": 5,
+   "keys": [
+    "MainColors.ActiveRed",
+    "MainColors.Blue",
+    "MainColors.Green"
+   ]
+  }
+ ],
+ "unresolved": [
+  {
+   "hash": "0x3935805446f6e6d",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 799,
+   "size": 2493,
+   "imports": [],
+   "style_ids": [
+    "Default",
+    "Default",
+    "Default",
+    "Default"
+   ],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "hash": "0xb35587af634af37",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 2486,
+   "size": 2540,
+   "imports": [],
+   "style_ids": [
+    "cell",
+    "cell",
+    "cell",
+    "cell",
+    "cell",
+    "cell",
+    "cell",
+    "cell",
+    "cell",
+    "cell",
+    "cell",
+    "cell"
+   ],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "hash": "0x1f594dc8f5b76dcd",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 7018,
+   "size": 5974,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "style_ids": [
+    "Thumbnail",
+    "Thumbnail",
+    "Thumbnail",
+    "MenuButton",
+    "MenuButton",
+    "MenuButton",
+    "MenuButton",
+    "WindowButton",
+    "WindowButton",
+    "WindowButton",
+    "WindowButton",
+    "CloseButton",
+    "CloseButton",
+    "CloseButton",
+    "ReturnButton",
+    "ReturnButton",
+    "ReturnButton"
+   ],
+   "count": 68,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Grey",
+    "MainColors.Red",
+    "MainColors.White"
+   ]
+  },
+  {
+   "hash": "0x2a665f86fe1d59f0",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 9481,
+   "size": 2636,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "style_ids": [
+    "ActionButton",
+    "ActionButton",
+    "ActionButton"
+   ],
+   "count": 18,
+   "keys": [
+    "MainColors.ActiveYellow",
+    "MainColors.Blue",
+    "MainColors.Yellow"
+   ]
+  },
+  {
+   "hash": "0x2a8e24eeda2c8c71",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 9518,
+   "size": 1225,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "style_ids": [
+    "StealthAlert",
+    "StealthAlert",
+    "StealthAlert",
+    "StealthAlert",
+    "StealthAlert"
+   ],
+   "count": 5,
+   "keys": [
+    "MainColors.Red"
+   ]
+  },
+  {
+   "hash": "0x312a0154c14e6dc5",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 10992,
+   "size": 1118,
+   "imports": [],
+   "style_ids": [
+    "InventoryButton",
+    "InventoryButton",
+    "InventoryButton",
+    "InventoryButton"
+   ],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "hash": "0x5f65553be0b0a933",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 21341,
+   "size": 2493,
+   "imports": [],
+   "style_ids": [
+    "Default",
+    "Default",
+    "Default",
+    "Default"
+   ],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "hash": "0x76d073349532f2d3",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 26496,
+   "size": 1174,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "style_ids": [
+    "Tooltip",
+    "TooltipStat",
+    "TooltipStat",
+    "TooltipStat"
+   ],
+   "count": 4,
+   "keys": [
+    "MainColors.Blue",
+    "MainColors.Red"
+   ]
+  },
+  {
+   "hash": "0x8078f6859aada365",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 28618,
+   "size": 995,
+   "imports": [],
+   "style_ids": [
+    "ButtonBumperBar",
+    "ButtonBumperBar"
+   ],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "hash": "0x9d671812b4d7dea7",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 35061,
+   "size": 1320,
+   "imports": [],
+   "style_ids": [
+    "Button",
+    "Button",
+    "Button"
+   ],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "hash": "0xa0e9626940500b93",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 35865,
+   "size": 2250,
+   "imports": [],
+   "style_ids": [
+    "Default",
+    "Default",
+    "Default",
+    "Default"
+   ],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "hash": "0xac854157b42ae6d9",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 38476,
+   "size": 2152,
+   "imports": [],
+   "style_ids": [
+    "Default",
+    "Default",
+    "Default"
+   ],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "hash": "0xc130a3823fcd22c5",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 42966,
+   "size": 1139,
+   "imports": [],
+   "style_ids": [
+    "Button"
+   ],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "hash": "0xded92231264d4515",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 49578,
+   "size": 5994,
+   "imports": [],
+   "style_ids": [
+    "ShopColor",
+    "TabButton",
+    "TabButton",
+    "TabButton",
+    "TabButton",
+    "TabButton",
+    "TabButton",
+    "CartButton",
+    "CartButton",
+    "CartButton",
+    "CartButton",
+    "ItemDisplay",
+    "ItemDisplay",
+    "ItemDisplay",
+    "SkillDisplay",
+    "SkillDisplay",
+    "SkillDisplay",
+    "FilterButton"
+   ],
+   "count": 0,
+   "keys": []
+  },
+  {
+   "hash": "0xfdc2dcc76b950b61",
+   "archive": "archive/Mac/content/basegame_4_gamedata.archive",
+   "index": 56507,
+   "size": 967,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "style_ids": [
+    "GenericTooltip"
+   ],
+   "count": 2,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Red"
+   ]
+  },
+  {
+   "hash": "0xe59d44f6d366bef5",
+   "archive": "archive/Mac/ep1/ep1_2_gamedata.archive",
+   "index": 27714,
+   "size": 5974,
+   "imports": [
+    "base\\gameplay\\gui\\common\\main_colors.inkstyle"
+   ],
+   "style_ids": [
+    "Thumbnail",
+    "Thumbnail",
+    "Thumbnail",
+    "MenuButton",
+    "MenuButton",
+    "MenuButton",
+    "MenuButton",
+    "WindowButton",
+    "WindowButton",
+    "WindowButton",
+    "WindowButton",
+    "CloseButton",
+    "CloseButton",
+    "CloseButton",
+    "ReturnButton",
+    "ReturnButton",
+    "ReturnButton"
+   ],
+   "count": 68,
+   "keys": [
+    "MainColors.Black",
+    "MainColors.Grey",
+    "MainColors.Red",
+    "MainColors.White"
+   ]
+  }
+ ]
+}

@@ -8,6 +8,9 @@ This document is the campaign retrospective. For the reusable procedure see
 see [`LESSONS.md`](LESSONS.md); for the layering rationale see
 § 0 of [`WINDOWS_TO_MACOS_PORTING.md`](WINDOWS_TO_MACOS_PORTING.md).
 
+*Figures in §2–§10 (anchor counts, plugin counts, boot counts) are campaign-time; the current
+installed state is summarized in §11 and the README.*
+
 ---
 
 ## 1. TL;DR
@@ -21,7 +24,8 @@ Ending point: **all four frameworks run on the Epic 2.5 build** — TweakXL 1.11
 1.27.4, Codeware 1.21.2, and CET 1.38.0 (rebuilt as 1.38.1 before the stack settled) — with four plugins loaded, zero hook attach failures, and a
 clean boot to the main menu. (The stack has since grown to eight frameworks — Mod Settings 0.2.30,
 MacWall Gateway 1.5.1 and the two dependency framework plugins RedData 0.11.1 and RedFileSystem
-0.16.1 joined it; see `docs/LESSONS.md` for the current state.)
+0.16.1 joined it, and ArchiveXL 1.27.4 is now a tracked macOS port in `porting/archivexl/`; see
+§11 and `docs/LESSONS.md` for the current state.)
 
 The single most important discovery: **the standard Codeware never reads the RED4ext address DB.**
 It carries its own hard-coded Steam-2.5 address tables (`MacRows`, the SDK `macOSAddressTable`,
@@ -253,7 +257,7 @@ Verified by boot to the main menu/watchdog, modded script cache, 70 s window:
 - CET: all 15 hooks `INSTALLED`, engine window + input monitor found.
 - Codeware: initialized, RTTI post-register, `codeware_postLoadScripts called`, services
   (`CustomPopupManager`, `ButtonHintsManager`, `ScriptableEnv`) loaded.
-- DB: 828 entries, **351 verified**; `verify.sh` reports `OK` for all plugins.
+- DB: 828 entries, **351 verified** (campaign-time; current: 831 entries, 354 verified — §11); `verify.sh` reports `OK` for all plugins.
 
 Not done at that point: an in-game play-through with a specific mod triggered. The boot path and
 script execution were verified; the final "does this mod do its thing in-game" confirmation is a
@@ -266,7 +270,7 @@ manual step (recorded per mod in `mods.yaml`).
 - Redistributable-free, local-only artifacts (dylibs are gitignored, not committed):
   - source-rebuilt Codeware 1.21.2 (Epic RVAs).
   - source-rebuilt CET 1.38.0 (Epic RVAs).
-  - `data/epic25_db.json` — 351 verified Epic anchors.
+  - `data/epic25_db.json` — 351 verified Epic anchors at campaign end (current: 354 of 831 — §11).
 - Game install (`/Users/Shared/Epic Games/Cyberpunk2077`):
   - `red4ext/bin/x64/cyberpunk2077_addresses.json` = the 351 DB.
   - `red4ext/plugins/Codeware/Codeware.dylib` = the rebuilt Codeware.
@@ -501,6 +505,81 @@ inputs, write `r6/cache/inputContexts.xml` + `inputUserMappings.xml`, and write
 `r6/cache/*.xml` were byte-identical to vanilla, which validated the mechanism safely. The only
 feature that genuinely needs the DLL is the dynamic `InputLoader::Add` C++ API for other plugin
 dylibs; static `r6/input/*.xml` mods work without it.
+
+## 11. After the Codeware/CET campaign: current state (2026-12-19)
+
+The campaign ended with four plugin frameworks and 351 verified anchors. The installed stack now
+has RED4ext 1.29.1 plus eight framework plugins with 0 attach failures and 831 entries / 354
+verified anchors: TweakXL 1.11.4, ArchiveXL 1.27.4 (`porting/archivexl/`), Codeware 1.21.2, CET
+1.38.1, Mod Settings 0.2.30, MacWall Gateway 1.5.1, RedData 0.11.1 and RedFileSystem 0.16.1
+(`data/frameworks.json` unchanged).
+
+- **ArchiveXL macOS port (`porting/archivexl/`, tracked diff `archivexl-epic25-mac.diff`)** — 2.5
+  `.xl` archive scope (`ArchiveScope` Mod = 6), 2.5 `worldStreamingSector`/`worldCompiledSector`
+  layout with RTTI-validated `PatchSector` and the `StreamingSector_PostLoad` hook at
+  `1:0x4aaa3d0` (DB correction 3972601611). Streaming-block merging is **ON by default**
+  (`ARCHIVEXL_MAC_NO_STREAMING_BLOCKS=1` opts out); the block-merge write matches 2.5 RTTI and
+  restores the world content of 14 block mods (Weeee slide, Dark Future worldbuilder, Deceptious
+  mods…). The macOS log writer now flushes INFO/DEBUG lines.
+
+  **The save-load crash was a dummy-node swap, not RegisterSpots and not streaming blocks.** The
+  port's node deletion swapped a dummy `worldStaticMeshNode` into the setup of a cooked mesh node
+  (`Weeee #1390 test_glass_megabuilding`, innerNodeIndex 495); the cooked-mesh instance read the
+  dummy's `meshAppearance` CName ("default", FNV1a64 `0xebada5168620c5fe`) as a pointer →
+  SIGSEGV at `Cyberpunk2077+0x49d03bc`. It recurred with `RegisterSpots` off, and streaming
+  blocks were never the cause. Fix: never swap nodes for cooked/instanced types; `HideNodeSetup`
+  (setup scale 0, Z −2000), `HideCookedMeshInnerNode` (clears the inner record's mesh path),
+  `HideInstancedMeshInnerNode` (zeroes the per-instance RenderProxyTransform scales via
+  transformRanges). Weeee's wall and glass are hidden; confirmed in game.
+
+  **Equipment-EX wardrobe freeze** — same-thread self-deadlock: the game write-locks the owner's
+  `gameAttachmentSlots` byte lock (+0x100) and, while holding it, calls GetSuffixes; ArchiveXL's
+  inner-sleeves check (`IsVisualTagActive` → `FindSlotData`) waited on that lock forever. Only
+  inner-torso families with the inner-sleeves suffix froze. Fix: `SlotsReadGuard` try-acquires a
+  reader without waiting; if write-locked, skip the check and keep the game's suffix (`[axl]
+  visual-tag check skipped`). Confirmed in game.
+
+  Still fail-closed OFF (unverified 2.5 layouts, no installed consumer): `QuestPhase`
+  (`ARCHIVEXL_MAC_QUESTPHASE=1`) and `AIWorkspotManager::RegisterSpots`
+  (`ARCHIVEXL_MAC_SPOTS_HOOK=1`). Bisect gates: `ARCHIVEXL_MAC_NO_EXTENSIONS`,
+  `ARCHIVEXL_MAC_NO_SECTOR_HOOK`.
+
+- **HUD Painter (`porting/hudpainter/`)** — runs with no repo-owned script: its zip is untouched
+  and it relies on the framework/port fixes (Codeware names + state persistence, RedData,
+  RedFileSystem). An importer fix (`zz_HudPainterImporters.reds` + `importers.json`, 97 styles)
+  was built 2026-12-19 on the engine behaviour that importing styles copy resolved `MainColors.*`
+  values at compile (`0x104cf9084`) and never refresh them. An A/B test on 2026-12-20 with the
+  `FROST WHITE PURPLE` preset active measured 31 points across main menu, HUD in world and hub
+  inventory: hub 13 of 15 identical and 2 off by 1 RGB unit, main menu 4 of 5 identical (the
+  fifth differed only by a controller button glyph in B), HUD the same colours with small
+  brightness shifts from the scene behind the translucent HUD — so the fix changed nothing
+  visible at boot. It was retired 2026-12-20: removed from the game (`r6/scripts/HUDPainter/`),
+  the script cache recompiled without it, and both files moved to `porting/hudpainter/archive/`.
+  The engine finding stays: a preset change through HUD Painter's Apply reaches importing styles
+  only after a restart (the next launch applies the active preset fully at boot). New
+  user-confirmed preset `FROST WHITE PURPLE.json` (in `porting/hudpainter/` and
+  `r6/storages/HUDPainter/`): Icy Frost with blue/cyan → soft lavender-white, Active*/accent
+  keys → purple. Unpaintable by design: literal-colour
+  `buttons_pause_menu.inkstyle`/`common_button.inkstyle`; `base_buttons.inkwidget`'s keyboard
+  indicator binds nonexistent `MainColors.MindBlue`.
+
+- **Manifest and release** — 47 entries: 44 installed = 42 mods + 2 dependency framework plugins
+  (0 staged, 3 deferred: `in_world_navigation`, `native_interactions`, `realistic_map_4k`); the
+  TUI hides the 2 frameworks and presents 45 mods (42 installed + 3 deferred). Of the 42 installed
+  mods, 36 run with their own files untouched (13 no fixes, 20 framework/port fixes, 3
+  installer-side handling only); 6 are changed: `always_first_equip`, `extra_iconics`,
+  `immersive_timeskip`, `immersive_first_person`, `immersive_third_person` and
+  `inventory_adjustments_hub` (reasons in README). The release bundle
+  `out/macwall-frameworks-epic25-v0.1.0.zip` is **stale** (predates the ArchiveXL port and the
+  Codeware R23 build; RedData/RedFileSystem are not in it) and must be rebuilt before release.
+
+- **Open items** — release bundle rebuild; CET `SharedTargetOwner` 2.3.1 RVAs and `Query` reporting
+  1.38.0; dense-crowd lag case; In-World Navigation arm64 DLL port; framework-bump campaign (TweakXL
+  1.12.x / ArchiveXL 1.28.x / Codeware 1.21.4) unlocking Cyberware-EX 1.7.0, Equipment-EX 1.3.1 and
+  Native Interactions; `RegisterSpots`/`QuestPhase` 2.5 layout validation; guard #2
+  (`attach-controller-lock`) attach path unverified in the latest boots (0 hits/timeouts) — verify
+  on a TWR-tab repro (`docs/MACWALL.md`).
+
 
 ---
 

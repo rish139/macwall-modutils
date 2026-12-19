@@ -327,7 +327,7 @@
         { 3904113489, 0x2b09c },  // CString_copy
         { 3947570603, 0x1a240f8 },  // ResourceToken_OnLoaded
         { 3961524856, 0x2d7d7e4 },  // SoundBankManager_ReadSoundBanksJson
-        { 3972601611, 0x4aaae38 },  // StreamingSector_PostLoad
+        { 3972601611, 0x4aaa3d0 },  // StreamingSector_PostLoad
         { 3978435378, 0x19e70d4 },  // ISerializable_sub_A0
         { 3993832650, 0x1a51374 },  // ScriptBundle_dtor
         { 3998356057, 0x1a287f0 },  // ResourcePath_Create

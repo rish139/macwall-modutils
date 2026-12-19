@@ -1254,8 +1254,6 @@ print("stub probe wrote cache/nexus/files/6945.json")
         for want in [
             Some(model::StatusKind::Installed),
             Some(model::StatusKind::Deferred),
-            Some(model::StatusKind::Quarantined),
-            Some(model::StatusKind::Other),
             None,
         ] {
             handle_key(&mut app, key(KeyCode::Char('f')));

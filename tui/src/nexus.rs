@@ -820,7 +820,7 @@ pub fn manifest_match_entry<'a>(
 }
 
 pub fn manifest_match(mod_: &NexusMod, manifest: &[ModEntry]) -> Option<StatusKind> {
-    manifest_match_entry(mod_, manifest).map(|m| m.kind)
+    manifest_match_entry(mod_, manifest).map(|m| m.effective_kind())
 }
 
 /// Reverse of `manifest_match_entry`: the catalog candidate a manifest entry
@@ -1122,16 +1122,14 @@ pub fn classify(
                 && (rn == mn || (mn.len() >= 5 && rn.contains(&mn)))
         });
         if let Some(m) = manifest_dep {
-            let (detail, status) = match m.kind {
+            let (detail, status) = match m.effective_kind() {
                 StatusKind::Installed => ("installed in mods.yaml".into(), ReqStatus::Ok),
                 StatusKind::Deferred => ("deferred in mods.yaml".into(), ReqStatus::Info),
-                StatusKind::Quarantined => ("quarantined in mods.yaml".into(), ReqStatus::Info),
-                StatusKind::Other => ("declared in mods.yaml".into(), ReqStatus::Info),
             };
             if status == ReqStatus::Missing {
                 dep.push(format!("requires {name} ({detail})"));
             }
-            if matches!(m.kind, StatusKind::Deferred | StatusKind::Quarantined) {
+            if m.effective_kind() == StatusKind::Deferred {
                 soft.push(format!("requires {name} — {detail}"));
             }
             reqs.push(ReqView { name, detail, status });
@@ -1194,8 +1192,6 @@ pub fn classify(
         let overlay = match status {
             StatusKind::Installed => "already installed in mods.yaml",
             StatusKind::Deferred => "deferred in mods.yaml",
-            StatusKind::Quarantined => "quarantined in mods.yaml",
-            StatusKind::Other => "listed in mods.yaml",
         };
         soft.push(overlay.to_string());
     }

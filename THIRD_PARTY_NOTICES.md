@@ -16,10 +16,11 @@ are referenced, cloned at build time, or their generated address data is include
 | [codeman101 CET macOS port](https://github.com/codeman101/CyberEngineTweaks) | codeman101 | 2.5 macOS CET port (CET build lineage here) |
 | [codeman101/RED4ext-macos](https://github.com/codeman101/RED4ext-macos) | codeman101 | 2.5 macOS loader lineage |
 | [TweakXL](https://github.com/psiberx/cp2077-tweak-xl) | psiberx | TweakXL upstream |
-| [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl) | psiberx | ArchiveXL upstream |
+| [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl) | psiberx | ArchiveXL upstream; macOS 2.5 port in `porting/archivexl/` (tracked diff `archivexl-epic25-mac.diff`) |
 | [Codeware](https://github.com/psiberx/cp2077-codeware) | psiberx | Codeware upstream; macOS changes tracked as `porting/codeware/codeware-epic25-mac.diff` |
 | [cp2077-tweak-xl-macos](https://github.com/jackmaxwil/cp2077-tweak-xl-macos) / [fentz26](https://github.com/fentz26/cp2077-tweak-xl-macos) | jackmaxwil, fentz26 | macOS TweakXL builds/address library |
-| [cp2077-archive-xl-macos](https://github.com/jackmaxwil/cp2077-archive-xl-macos) / [fentz26](https://github.com/fentz26/cp2077-archive-xl-macos) | jackmaxwil, fentz26 | macOS ArchiveXL builds/address library |
+| [cp2077-archive-xl-macos](https://github.com/jackmaxwil/cp2077-archive-xl-macos) / [fentz26](https://github.com/fentz26/cp2077-archive-xl-macos) | jackmaxwil, fentz26 | macOS ArchiveXL builds/address library; port lineage for `porting/archivexl/` (base commit `033f7ec`) |
+| **ArchiveXL macOS 2.5 port** (`porting/archivexl/`) | this repository, on the psiberx/jackmaxwil/fentz26 ArchiveXL lineage | Tracked diff `archivexl-epic25-mac.diff`: 2.5 `.xl` archive scope; `worldStreamingSector`/`worldCompiledSector` layout with RTTI-validated `PatchSector`; `StreamingSector_PostLoad` hook (`1:0x4aaa3d0`, DB correction 3972601611); streaming-block merging ON by default (`ARCHIVEXL_MAC_NO_STREAMING_BLOCKS=1` opts out); `HideNodeSetup`/`HideCookedMeshInnerNode`/`HideInstancedMeshInnerNode`; wardrobe `SlotsReadGuard` deadlock fix; `QuestPhase` and `RegisterSpots` still fail-closed off |
 | [codeman101 RED4ext-macos v0.3.0](https://github.com/codeman101/RED4ext-macos/releases/tag/v0.3.0) | codeman101 | Standard 2.5 bundle; Steam 2.5 DB in `data/base/codeman101_v0.3.0_steam_2.5.0.json`; standard Codeware 1.21.x |
 | [mod_settings](https://github.com/jackhumbert/mod_settings) | jackhumbert | Mod Settings upstream; macOS arm64 0.2.30 rebuilt from tracked sources in `porting/modsettings/` |
 | [cyberpunk2077-input-loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) | jackhumbert | Input Loader upstream; credit for its `r6/input` merge mechanism, reimplemented without a plugin on macOS in `tools/input_loader_mac.py` |
@@ -35,7 +36,7 @@ The revisions the ports in this repository were built from (see each porting/*/R
 - jackmaxwil/RED4ext.SDK-macos `a9df0f1`; fentz26/RED4ext.SDK-macos `game-2.5` `64c1cd0`
 - codeman101/RED4ext-macos `c6bc501` (v0.3.0); codeman101/CyberEngineTweaks `macos-upstream` `b4a0e23`
 - codeman101/cp2077-codeware `mac-v1-1.21` `e58683fb`; codeman101/RED4ext.SDK-macos `mac-next-sdk1212` `cc4ceeac`
-- fentz26/cp2077-tweak-xl-macos `4ba4565`; fentz26/cp2077-archive-xl-macos `033f7ec`
+- fentz26/cp2077-tweak-xl-macos `4ba4565`; fentz26/cp2077-archive-xl-macos `033f7ec` (base of the tracked `porting/archivexl/archivexl-epic25-mac.diff`)
 - jackhumbert/mod_settings v0.2.30
 - rayshader/cp2077-red-data v0.11.1 `94581f7`; psiberx/cp2077-red-lib `48cb21d4` (vendored for the RedData port); simdjson 5.4.1, stduuid v1.2.3
 - rayshader/cp2077-red-filesystem v0.16.1 `722d013`; rayshader/cp2077-red-data `api` `26b9608` (header-only RedData API used by the RedFileSystem port)
@@ -59,42 +60,56 @@ pinned revisions above, and the local modifications are tracked in this reposito
 `porting/`. Cyber Engine Tweaks is GPL-3.0 and is offered with complete corresponding source — a
 source archive of the patched tree, plus the patches and build notes in `porting/cet/`.
 
+**Release status:** the current bundle `out/macwall-frameworks-epic25-v0.1.0.zip` is stale — it
+predates the ArchiveXL port and the Codeware R23 build, and RedData and RedFileSystem are not in
+it. It must be rebuilt before release.
+
 ## Third-party mods
 
 No mod archives or mod files are redistributed in this repository. Every mod is downloaded by the
 user from Nexus Mods (or the author's own release page). `mods.yaml` is a recipe and transform
 index — zip name, destination mapping, framework requirements, compatibility rules and in-game
 gates — not a redistribution of the mods. Nexus mod IDs below come from the manifest's `nexus:`
-field or from the Nexus download name recorded in its `zip:` field.
+field or from the Nexus download name recorded in its `zip:` field; author credits are the Nexus
+author names recorded in the local metadata cache. No mod licence is asserted here.
 
 | Mod | Manifest id | Nexus mod ID | Credit |
 |---|---|---|---|
-| All Vanilla Clothes Atelier Store | `all_vanilla_clothes_atelier` | 5544 | |
-| Always First Equip | `always_first_equip` | 2557 | |
-| Cyberware-EX | `cyberware_ex` | 9429 | |
-| Dark Future | `dark_future` | 16300 | |
-| Equipment-EX | `equipment_ex` | 6945 | |
-| Extra Iconics | `extra_iconics` | 15889 | |
-| Immersive First Person | `immersive_first_person` | 2675 | |
-| Immersive Third Person - Best Of Both Worlds V2 | `immersive_third_person` | 32203 | |
-| Immersive Timeskip | `immersive_timeskip` | 5115 | |
-| In-World Navigation | `in_world_navigation` | 4583 | |
-| Inventory Adjustments Hub | `inventory_adjustments_hub` | 19632 | |
-| Level 80 CAP | `level_80_cap` | 15659 | |
-| Native Interactions Framework | `native_interactions` | 21422 | |
-| NCA Lite - Standard Density | `nca_lite` | 10395 | |
-| Preem Scopes | `preem_scopes` | 10021 | |
-| Realistic Map 4K | `realistic_map_4k` | 17811 | |
-| ResetAttributesAlwaysAvailable | `reset_attributes_always_available` | 9240 | |
-| They Will Remember | `they_will_remember` | 19747 | |
-| Trigger Mode Control | `trigger_mode_control` | 13077 | |
-| Virtual Atelier | `virtual_atelier` | 2987 | |
-| Skip Intro Logos | `skip_intro_logos` | 10289 | |
-| Combined Cyberware | `combined_cyberware_tweaks` | 9605 | |
-| Unlocked Attachments | `unlocked_attachments` | — | TweakXL YAML by yakuzadeso |
-| VanillaPlus Series - AutoDrive Unleashed | `auto_drive_unleashed` | 41645 | |
-| HUD Painter | `hud_painter` | 14935 | |
+| 11 Deceptious-family mods | `deceptious_family_01`–`deceptious_family_11` | — | Deceptious |
+| All Vanilla Clothes Atelier Store | `all_vanilla_clothes_atelier` | 5544 | ErenN77 |
+| Always First Equip | `always_first_equip` | 2557 | DJ_Kovrik |
+| Californication | `californication` | 7833 | Deceptious |
 | Christmaspunk 2077 - Icy Frost | `icy_frost` | 40307 | pinkelectricity; FOMOD options selected via manifest `pick`, zip unmodified, not redistributed |
+| Combined Cyberware | `combined_cyberware_tweaks` | 9605 | bloodaxis |
+| Cyberware-EX | `cyberware_ex` | 9429 | psiberx |
+| Dark Future | `dark_future` | 16300 | Dark Fortune Teller |
+| Deceptious Quest Core | `deceptious_quest_core` | 7831 | Deceptious |
+| Deceptious Quest Core Utilities and Settings | `deceptious_quest_core_utilities` | 24404 | Deceptious |
+| Encore | `encore` | 8413 | Deceptious |
+| Equipment-EX | `equipment_ex` | 6945 | psiberx and DJ_Kovrik |
+| Extra Iconics | `extra_iconics` | 15889 | Seijax |
+| Faster Checkpoints | `faster_checkpoints` | 9724 | Deceptious |
+| Hot Fuzz | `hot_fuzz` | 7832 | Deceptious |
+| HUD Painter | `hud_painter` | 14935 | DJ_Kovrik |
+| Immersive First Person | `immersive_first_person` | 2675 | Bonaniki |
+| Immersive Third Person - Best Of Both Worlds V2 | `immersive_third_person` | 32203 | CybrDrake |
+| Immersive Timeskip | `immersive_timeskip` | 5115 | DJ_Kovrik |
+| In-World Navigation | `in_world_navigation` | 4583 | Jack Humbert |
+| Inventory Adjustments Hub | `inventory_adjustments_hub` | 19632 | svarmod |
+| Level 80 CAP | `level_80_cap` | 15659 | DeepVision |
+| Native Interactions Framework | `native_interactions` | 21422 | keanuWheeze |
+| Native Settings UI | `native_settings_ui` | 3518 | keanuWheeze |
+| Night City Alive - Lite (Standard Density) | `nca_lite` | 10395 | Katane |
+| Preem Scopes | `preem_scopes` | 10021 | CyanideX |
+| Realistic Map 4K | `realistic_map_4k` | 17811 | SvenVH |
+| ResetAttributesAlwaysAvailable | `reset_attributes_always_available` | 9240 | yakuzadeso |
+| Skip Intro Logos | `skip_intro_logos` | 10289 | heero139 |
+| They Will Remember | `they_will_remember` | 19747 | Eris404 |
+| Trigger Mode Control | `trigger_mode_control` | 13077 | Seijax |
+| Unlocked Attachments | `unlocked_attachments` | — | yakuzadeso (TweakXL YAML) |
+| VanillaPlus Series - AutoDrive Unleashed | `auto_drive_unleashed` | 41645 | Wiented |
+| Virtual Atelier | `virtual_atelier` | 2987 | Pacings and djkovrik |
+| Weeee (New H10 Exit) | `weeee_new_h10_exit` | 22334 | Deceptious |
 
 RedData (`red_data`, 14139) and RedFileSystem (`red_file_system`, 13378) are dependency framework
 plugins, not mods: they are credited in the upstream frameworks table above, and they have manifest

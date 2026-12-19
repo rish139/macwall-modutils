@@ -943,8 +943,7 @@ impl App {
     // ------------------------------------------------------------- mods view
 
     /// Filtered MODS rows in display order: fixed status groups
-    /// (installed → deferred → quarantined → other), alphabetical inside.
-    /// Values are indices into `repo.mods`; positions are the stable SelectMod keys.
+    /// (installed → deferred), alphabetical inside.
     pub fn mods_filtered(&self) -> Vec<usize> {
         let q = self.mods.query.trim().to_lowercase();
         let mut idx: Vec<usize> = self
@@ -957,7 +956,7 @@ impl App {
                     return false;
                 }
                 if let Some(f) = self.mods.status_filter {
-                    if m.kind != f {
+                    if m.effective_kind() != f {
                         return false;
                     }
                 }
@@ -974,9 +973,9 @@ impl App {
         idx.sort_by(|a, b| {
             let ma = &self.repo.mods[*a];
             let mb = &self.repo.mods[*b];
-            ma.kind
+            ma.effective_kind()
                 .rank()
-                .cmp(&mb.kind.rank())
+                .cmp(&mb.effective_kind().rank())
                 .then_with(|| ma.name.to_lowercase().cmp(&mb.name.to_lowercase()))
                 .then_with(|| ma.id.to_lowercase().cmp(&mb.id.to_lowercase()))
         });
@@ -1005,9 +1004,7 @@ impl App {
         self.mods.status_filter = match self.mods.status_filter {
             None => Some(StatusKind::Installed),
             Some(StatusKind::Installed) => Some(StatusKind::Deferred),
-            Some(StatusKind::Deferred) => Some(StatusKind::Quarantined),
-            Some(StatusKind::Quarantined) => Some(StatusKind::Other),
-            Some(StatusKind::Other) => None,
+            Some(StatusKind::Deferred) => None,
         };
         self.mods.selected = 0;
         self.mods.scroll = 0;

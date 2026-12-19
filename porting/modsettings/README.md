@@ -164,12 +164,18 @@ the environment is processed twice.
   the button (~20 actions: click, select, use_item, buy_perk, equip_item, world_map_menu_fast_travel,
   …), so a Bool toggle flipped 10–20 times per click and persisted whichever write landed last
   (often `false`). Fix: `if !e.IsAction(n"click") { return false; }` plus unregister-before-register.
-- **Packed controller:** the packed `settingsSelectorBool` widget uses the **game's**
-  `SettingsSelectorControllerBool`; `ModStngsSelectorControllerBool` is dead code. The live fix is
-  `@wrapMethod(SettingsSelectorControllerBool)` in
-  `redscript/SelectorControllers/ModStngsSelectorControllerBoolWrap.reds`: it renders the
-  localized label + modified flag, sets `onState`/`offState`, forces the row interactive, and
-  registers body click handlers that call `ModConfigVarBool.Toggle()`.
+- **Packed controller:** the packed `settingsSelectorBool` widget uses the **custom**
+  `ModStngsSelectorControllerBool` subclass (runtime `[ms] bool init ModStngsSelectorControllerBool`),
+  while Native Settings UI and the vanilla settings rows use the base
+  `SettingsSelectorControllerBool`. `SelectorControllers/ModStngsSelectorControllerBool.reds`
+  renders the localized label + modified flag, sets `onState`/`offState`, forces the row
+  interactive, and registers body click handlers that call `ModConfigVarBool.Toggle()` for Mod
+  Settings rows. `ModStngsSelectorControllerBoolWrap.reds` keeps the base-class `Refresh`,
+  `AcceptValue` and `Setup` wrappers (they forward via `wrappedMethod` when Mod Settings is
+  inactive or the entry is not a `ModConfigVarBool`) but must **not** wrap `OnInitialize`:
+  unregistering the native `OnLeft`/`OnRight` body callbacks there is global to every
+  `SettingsSelectorControllerBool` row and breaks switches in Native Settings UI and vanilla
+  Options.
 - **`updatePolicy`:** `IRuntimeVariable.cpp` defaults to `ConfirmationRequired`. Changing the
   default to `Immediately` was considered and **dropped** — Apply works and the policy is fine;
   don't re-open it.

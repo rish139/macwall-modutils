@@ -24,7 +24,7 @@ adapters, native guards and declared compatibility fixes that macOS needs.
 |---|---|---|
 | **1. Native guard host** | Owns macOS-only crash repairs as modular guards (guard #1–#3, below). A new crash becomes one guard: RVA + ABI + predicate. Guards are gated by the game Mach-O UUID (`C2BDBD51…`) and configurable via `macwall.ini`. | `porting/macwall_gateway/src/Main.cpp` |
 | **2. Inter-plugin broker** | Chains a hook another plugin owns and routes the data to the plugin that needs it. Current use: Codeware owns `CScriptedDataEnvironment::~`; MacWall chains onto Codeware's cooperative chain and calls Mod Settings' `modsettings_process_script_data`. This is the seam for plugins not written to cooperate on macOS. | `Main.cpp` (`BrokerScriptDataDtor`) |
-| **3. Compatibility rule engine** | One evidence-gated mechanism, applied to **all matching mods** and backfilled to existing ones. No per-mod code. Examples: `$props: AutoFlats` + `TweakDBID(...)` for RTTI-less TweakDB flats, `.xl` pairing, input-fragment merge, quarantine. | `data/compat_rules.json`, `tools/macwall_rules.py`, `tools/macwall_reconcile.py` |
+| **3. Compatibility rule engine** | One evidence-gated mechanism, applied to **all matching mods** and backfilled to existing ones. No per-mod code. Examples: `$props: AutoFlats` + `TweakDBID(...)` for RTTI-less TweakDB flats, `.xl` pairing, input-fragment merge. | `data/compat_rules.json`, `tools/macwall_rules.py`, `tools/macwall_reconcile.py` |
 | **4. Admission gateway** | Takes any Windows mod zip through one gated pipeline: path translation (`archive/pc/mod → archive/Mac/mod`, CET Lua → plugin mods), atomic staging, rules, `tweak_lint`, input merge, `scc`, `preflight`, snapshot, boot, verbatim report. | `mods.yaml`, `tools/macwall_admit.py` |
 
 ## MacWall Gateway (plugin)
@@ -71,6 +71,14 @@ exactly `0x80`. The detour:
   is skipped (the original returns void and both callers ignore `x0` afterwards), and the job
   completes;
 - logs rate-limited (first 8 skips, then every 64th) through the plugin logger and on stdout.
+
+**Latest evidence (2026-12-19 audit):** the hook is installed at `1:0x4c68084` but
+`red4ext/logs/hookstats.json` reports 0 hits and all 12 recorded launch logs report
+`attach_hits=0 attach_timeouts=0` (including a 2878 s session with 26123 cleanup and 17156
+dispatch hits). The function body matches the derivation (lock `+0x108`, listener list `+0xA8`),
+so this is an **open item**: either the deadlock path was not exercised in those sessions or the
+hook sits on an unexecuted path; verify on a TWR-tab repro before treating the guard as cover.
+The final audit boot (`framework_audit_final`, 2026-12-19) confirms the `[mw]` mirror on stdout (load, config, three attach lines, watchdog/alive) and still shows `attach_hits=0` with `dispatch_hits=6` over the 42 s run.
 
 **Guard #3 `layerproxy-dispatch`.** Same pair validation for the unguarded dispatch sibling
 reached from `inkLogicController::QueueEvent`. Both pairs sound → call the original untouched (the
@@ -136,8 +144,12 @@ blank or absent file leaves every guard enabled. Keys are case-insensitive.
 - Per-guard counters (`hits`, `skips`, `partial`, `full`, `timeouts`, redirects) are reported in
   the unload log line, in every `[mw] alive` watchdog line and in the loader's
   `red4ext/logs/hookstats.json` (installed / image offset / hit counts per hook).
-- The plugin logs to the RED4ext log (`macwall: …`, `InfoF`/`ErrorF`) at load, config read,
-  guard attach, timeouts/skips (rate-limited) and unload.
+- The plugin logs at load, config read, guard attach, timeouts/skips (rate-limited), unload and
+  script-data broker chain (`macwall: …`) through the RED4ext logger **and mirrors every line to
+  stdout/stderr as `[mw] …`**. RED4ext names a per-plugin log file from the dylib stem
+  (`macwall_gateway-<ts>.log`) but its startup log rotation prunes files whose prefix does not
+  match the lowercased display name (`MacWall Gateway` → `macwall gateway`), so the file is
+  deleted on every boot; the `[mw]` mirror keeps the diagnostics in the captured launch log.
 - Guard skip/redirect diagnostics on stdout carry the stale control pointer, both weak-handle
   pairs, the released pair, and — for guard #3 — the target vtable, event class hash and, for
   the first two skips, the target's first 0x60 bytes.
@@ -165,10 +177,18 @@ any legacy `inkguard` plugin out of `plugins/` so only MacWall Gateway hooks the
   audio rows. Those need CET/Codeware rebuilds or stay documented gaps.
 - If a packed UI widget must use a different controller class, the archive must be repacked
   (MacWall does not rewrite packed assets). The Bool selector is the worked example: the packed
-  widget uses the game's `SettingsSelectorControllerBool`, so the fix lives in a `@wrapMethod`.
+  widget uses the custom `ModStngsSelectorControllerBool` subclass, so the Mod Settings fix lives
+  in that class's redscript, while the base-class `OnInitialize` wrap had to leave the native
+  `OnLeft`/`OnRight` handlers in place for Native Settings UI and vanilla Options rows.
 - A rule that cannot be grounded is `declined` with a reason rather than guessed.
 - The root cause of stale ink objects (garbage-field layer proxies that reach guards #1–#3)
   remains unknown; the guards contain the consequence, not the cause.
+- Guards #1 and #3 read `x0+0x38..0x50` before probing `x0` itself (`ProbeReadable`); a garbage
+  `x0` (rather than a valid object with garbage fields) can still fault inside those detours.
+  Guard #2 probes its layer pointer before touching the lock.
+- The shared `MacPools.inc` list (656 generated pools) matches Epic 2.5 exports for 655 of 656
+  pools plus the 7 core pools (35/35 expected RVAs); `PoolNetworkSessionRecordingTool` has no
+  `PoolStorageProxy` symbols in this build, so an allocation through it would return null.
 
 ### Extending the gateway
 
@@ -192,7 +212,7 @@ any legacy `inkguard` plugin out of `plugins/` so only MacWall Gateway hooks the
 4. **One mechanism for all mods.** A fix added for one mod must be expressible as a rule/guard and
    swept across the rest.
 5. **Windows mods untouched.** Only adapters/guards/declared fixes are ours.
-6. **Reversible.** Snapshot before every change; `restore.sh --snapshot`; quarantined artifacts.
+6. **Reversible.** Snapshot before every change; `restore.sh --snapshot`; replaced files are backed up under `_modkit_backup/`.
 7. **Honest limits.** MacWall does not reimplement an engine and cannot fix CET-internal gaps.
 
 See § 0 of `docs/WINDOWS_TO_MACOS_PORTING.md` for the layering rationale behind these rules.
@@ -281,11 +301,11 @@ one stable key/column grid.
   wide and narrow):
   - **stack health** — `● frameworks 8/8`, `● scripts compiled` (or `! missing`), `● inputs N
     merged` (or `! N stale`), `● anchors 354 of 831`, `● game DB synced` (`! differs` / `— missing`);
-  - **mod set** — `N mods`, `● installed N`, `◇ deferred N`, `✕ quarantined N` (zero groups omitted);
+  - **mod set** — `N mods` (45: the 2 dependency frameworks are hidden), `● installed N`, `◇ deferred N` (zero groups omitted);
   - **activity** — `✓ last boot PASS <dur> · <mode>`, `● boots N/M passed`, `● running <t>s` while
     a launch is tracked, `● reports N`; a manifest parse error renders as a red `! manifest: …` line.
 - Three panels underneath: **MOD SET** (status counts; clickable **ATTENTION** list of
-  deferred/quarantined/other mods that jumps to the mod; **RUNTIME CACHE** rows for script
+  deferred mods that jumps to the mod; **RUNTIME CACHE** rows for script
   cache, input fragments and address DB), **FRAMEWORKS** (RED4ext + the eight frameworks with
   versions or `MISSING`; repo health: preflight, compat rules, admit reports with ages/counts),
   **RECENT BOOTS** (boot verdicts plus hero-launch entries synthesized from the per-session
@@ -296,19 +316,19 @@ one stable key/column grid.
 
 ### 2 MODS — the manifest
 
-- Slim centred clickable 4-group status row `● N · ◇ M · ✕ K · ○ O` (installed → deferred →
-  quarantined → other; each chip sets that status filter; `f` cycles, `all` clears via the
-  toolbar chip).
+- Slim centred clickable status row `● N · ◇ M` (installed → deferred; each chip sets that status
+  filter; `f` cycles, the toolbar `status: all` clears).
 - Toolbar: live search box (`[/] filter mods…`) and the `[f] status: <filter>` chip.
 - Dependency framework entries (RedData, RedFileSystem — flagged by `manifest_id` in
   `data/frameworks.json`) are **not** mods: they are hidden from this page and its counts/title
-  (`MOD MANIFEST · <shown>/<mods>` excludes them); the framework stack lives on OVERVIEW →
+  (`MOD MANIFEST · <shown>/<mods>` excludes them; with the current manifest that is 45 mods:
+  42 installed + 3 deferred); the framework stack lives on OVERVIEW →
   FRAMEWORKS and NEXUS → ported frameworks.
-- 50/50 split. Left card: `mods.yaml` grouped into fixed sections `installed` → `deferred` →
-  `quarantined` → `other` (a legacy raw `status: staged` entry parses and presents as installed
-  while the raw manifest is untouched), each non-empty group preceded by a faint rule header and
-  rows sorted alphabetically. Columns: gutter marker, status glyph (word only on wider cards),
-  mod name, right-aligned version and batch (`FW`/`SP`).
+- 50/50 split. Left card: `mods.yaml` grouped into fixed sections `installed` → `deferred`
+  (a raw `status: staged` entry parses and presents as installed while the raw manifest is
+  untouched), each non-empty group preceded by a faint rule header and rows sorted alphabetically.
+  Columns: gutter marker, status glyph (word only on wider cards), mod name, right-aligned version
+  and batch (`FW`/`SP`).
 - Right card: detail with title + status tag, meta line (id/batch/tags left, version right),
   optional `installed_version` (`installed 1.5.6 · tracked candidate 1.7.0`) with a `HELD UPGRADE`
   block showing per-framework `needs ≥ <floor> · have <installed>` when the tracked candidate's
@@ -323,9 +343,8 @@ one stable key/column grid.
 - Actions:
   - `a` add — the admit pipeline (`macwall_admit.py --apply <id>` behind its confirm modal,
     streamed in the console): targeted snapshot by default (`--full-snapshot` keeps the whole
-    tree); on PASS the manifest status is flipped atomically to `staged` (deferred/pending →
-    staged; an already `installed` entry stays `installed`; blocked statuses and failed applies
-    leave the manifest untouched).
+    tree); on PASS the manifest status is flipped atomically to `staged` (deferred → staged;
+    an already `installed` or `staged` entry is kept; failed applies leave the manifest untouched).
   - `r` remove — `tools/macwall_remove.py`: targeted snapshot of the recorded destinations + mod
     dirs to prune, delete the files the admit report recorded, prune emptied mod dirs, recompile
     the script cache with the game's `scc` when the removal set holds `r6/scripts/` paths, then
@@ -364,8 +383,8 @@ There is no load, download, multi-select or add-from-Nexus flow.
   - `── ported frameworks · N ──` (`Tier::PortedStack`, badge `◆ framework`; Windows builds of
     already-ported frameworks — RED4ext, TweakXL, ArchiveXL, Codeware, CET, Mod Settings,
     redscript, Input Loader, RedData and RedFileSystem — cannot be swapped/installed from NEXUS;
-  - `── my mods · N ──` (matches a `mods.yaml` entry and is not a framework; `● installed` incl. legacy `staged` /
-    held-upgrade, `◇ deferred`, `✕ quarantined`, `○ other`);
+  - `── my mods · N ──` (matches a `mods.yaml` entry and is not a framework; `● installed` incl. raw `staged` /
+    held-upgrade, `◇ deferred`);
   - `── other mods · N ──` (state `—`).
   Columns: focus gutter, tier glyph, MOD, STATE, right-aligned ENDORSE, DOWNLOADS.
 - **Manifest matching:** normalized names matched **exact-only**; explicit `nexus: <modId>`

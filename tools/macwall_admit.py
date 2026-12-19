@@ -24,7 +24,7 @@ the compiled script cache when `scc: true` and the input-merge targets when `inp
 atomically, applies macwall_reconcile rules, merges inputs when declared, compiles with scc
 when declared, runs preflight when present, and writes out/macwall/admit-<id>.report.md.
 On PASS it atomically rewrites the manifest entry's `status:` to `staged` (an entry already
-`installed` stays `installed`; blocked statuses are never touched); on FAIL the status is
+`installed` stays `installed`; unknown/legacy statuses read as `deferred`); on FAIL the status is
 left untouched. It never launches the game.
 """
 
@@ -49,6 +49,7 @@ import macwall_rules as R  # noqa: E402
 from manifest_status import (  # noqa: E402
     Refusal,
     entry_status,
+    normalize_status,
     rewrite_status,
     write_atomic,
 )
@@ -72,7 +73,6 @@ KNOWN_FRAMEWORKS = {
     "macwall_gateway": "1.5.1",
 }
 
-BLOCKED_STATUS = {"quarantined", "quarantine", "excluded", "exclude"}
 CET_MODS = "bin/x64/plugins/cyber_engine_tweaks/mods/"
 CET_DEST = "red4ext/plugins/cyber_engine_tweaks/mods/"
 # The compiled script cache the game loads; `scc: true` overwrites it during apply, so the
@@ -112,7 +112,7 @@ def _normalize_mod(mod_id, raw):
     return {
         "id": str(raw.get("id") or mod_id),
         "name": str(raw.get("name") or mod_id),
-        "status": str(raw.get("status") or "pending").strip().lower(),
+        "status": normalize_status(raw.get("status") or "pending"),
         "batch": raw.get("batch", ""),
         "inputs": raw.get("inputs", False),
         "scc": raw.get("scc", raw.get("compile", False)),
@@ -569,8 +569,8 @@ def _apply_rules(game):
 def _finalize_status(config_path, mod_id, gates_ok):
     """Report line for the manifest status once the gates finish.
 
-    On PASS, atomically rewrite the entry: deferred/staged/pending -> staged, while an
-    already-installed entry stays installed and blocked statuses are never touched. On
+    On PASS, atomically rewrite the entry: deferred/legacy -> staged, while an
+    already-installed entry stays installed and an already-staged entry stays staged. On
     FAIL the manifest is left untouched (the report records the failure).
     """
     if not gates_ok:
@@ -578,8 +578,6 @@ def _finalize_status(config_path, mod_id, gates_ok):
     with open(config_path, "r", encoding="utf-8") as fh:
         original = fh.read()
     current = entry_status(original, mod_id)
-    if current in BLOCKED_STATUS:
-        return "status: %s (blocked status, left untouched)" % current
     if current == "installed":
         return "status: installed (kept)"
     if current == "staged":
@@ -628,8 +626,6 @@ def cmd_plan(mod, zip_path, stage_ops=()):
 
 def _gate_blockers(mod, installed, force):
     blockers = []
-    if mod["status"] in BLOCKED_STATUS:
-        blockers.append("status is %s" % mod["status"])
     failures = requirement_failures(mod, installed)
     if failures:
         blockers.append("requires exceed installed frameworks: " + "; ".join(failures))
@@ -660,8 +656,6 @@ def cmd_apply(game, config_path, mod, zip_path, installed, force, want_boot,
         return 1
     if force:
         forced = []
-        if mod["status"] in BLOCKED_STATUS:
-            forced.append("status=" + mod["status"])
         forced += requirement_failures(mod, installed)
         if forced:
             lines += ["## Forced overrides", "", "- " + "\n- ".join(forced), ""]
@@ -838,9 +832,9 @@ def run_self_test():
         "  - id: staged_mod\n"
         "    name: \"Staged Mod\"\n"
         "    status: staged\n"
-        "  - id: quarantined_mod\n"
-        "    name: \"Quarantined Mod\"\n"
-        "    status: quarantined\n"
+        "  - id: legacy_mod\n"
+        "    name: \"Legacy Mod\"\n"
+        "    status: pending\n"
         "  - id: fail_mod\n"
         "    name: \"Fail Mod\"\n"
         "    status: deferred\n"
@@ -872,12 +866,13 @@ def run_self_test():
                   "PASS installed line wrong: %r" % (line,))
             check(config.read_bytes() == before, "PASS installed: manifest rewritten")
 
-            # 3. PASS: a blocked status is never touched (even with --force)
-            line = _finalize_status(config, "quarantined_mod", True)
-            check("blocked" in line and entry_status(
-                config.read_text(encoding="utf-8"), "quarantined_mod") == "quarantined",
-                  "PASS blocked: status changed: %r" % (line,))
-            check(config.read_bytes() == before, "PASS blocked: manifest rewritten")
+            # 3. PASS: an unknown/legacy status reads as deferred and is rewritten to staged
+            line = _finalize_status(config, "legacy_mod", True)
+            check(line == "status: deferred -> staged",
+                  "PASS legacy line wrong: %r" % (line,))
+            check(entry_status(config.read_text(encoding="utf-8"), "legacy_mod") == "staged",
+                  "PASS legacy: entry not staged")
+            before = config.read_bytes()
 
             # 4. PASS: already staged stays staged without a rewrite
             line = _finalize_status(config, "staged_mod", True)
@@ -1020,7 +1015,7 @@ def main(argv=None):
     ap.add_argument("--boot", action="store_true",
                     help="also print the manual boot/classify commands (never executed)")
     ap.add_argument("--force", action="store_true",
-                    help="override quarantined/excluded status or unmet requires (recorded)")
+                    help="override unmet requires (recorded)")
     ap.add_argument("--full-snapshot", action="store_true",
                     help="snapshot the whole game tree (slow, ~1.4 GB) instead of only the "
                          "paths the apply touches")
@@ -1075,9 +1070,6 @@ def main(argv=None):
             return 2
         return cmd_plan(mod, zip_path, stage_ops)
 
-    if mod["status"] in BLOCKED_STATUS:
-        print("WARNING: %s is %s; --apply will refuse without --force"
-              % (mod["id"], mod["status"]), file=sys.stderr)
     return cmd_apply(game, os.path.abspath(args.config), mod, zip_path, installed,
                      args.force, args.boot, args.full_snapshot)
 

@@ -136,42 +136,29 @@ struct RawMod {
 pub enum StatusKind {
     Installed,
     Deferred,
-    Quarantined,
-    Other,
 }
 
 impl StatusKind {
     /// Fixed group order used by the MODS list and its section headers.
-    pub fn all() -> [StatusKind; 4] {
-        [
-            StatusKind::Installed,
-            StatusKind::Deferred,
-            StatusKind::Quarantined,
-            StatusKind::Other,
-        ]
+    pub fn all() -> [StatusKind; 2] {
+        [StatusKind::Installed, StatusKind::Deferred]
     }
     pub fn rank(&self) -> usize {
         match self {
             StatusKind::Installed => 0,
             StatusKind::Deferred => 1,
-            StatusKind::Quarantined => 2,
-            StatusKind::Other => 3,
         }
     }
     pub fn label(&self) -> &'static str {
         match self {
             StatusKind::Installed => "INSTALLED",
             StatusKind::Deferred => "DEFERRED",
-            StatusKind::Quarantined => "QUARANTINED",
-            StatusKind::Other => "OTHER",
         }
     }
     pub fn word(&self) -> &'static str {
         match self {
             StatusKind::Installed => "installed",
             StatusKind::Deferred => "deferred",
-            StatusKind::Quarantined => "quarantined",
-            StatusKind::Other => "other",
         }
     }
 }
@@ -214,17 +201,21 @@ impl ModEntry {
     }
 
     /// True when an older version is installed on disk while `version` above
-    /// is a held upgrade candidate (manifest `installed_version:`).
+    /// is a held upgrade candidate (manifest `installed_version:`), regardless
+    /// of the manifest status (`installed` or `deferred`).
     pub fn installed_at_older(&self) -> bool {
         self.installed_version
             .as_deref()
-            .map(|v| !v.trim().is_empty())
+            .map(|v| {
+                let v = v.trim();
+                !v.is_empty() && !v.eq_ignore_ascii_case(self.version.trim())
+            })
             .unwrap_or(false)
     }
 
     /// Presentation status: a mod with `installed_version` IS installed on
-    /// disk; the manifest status (deferred etc.) describes the held upgrade,
-    /// not the install. Admit gating keeps using `kind`.
+    /// disk; the manifest status describes the held upgrade, not the install.
+    /// Admit gating keeps using `kind`.
     pub fn effective_kind(&self) -> StatusKind {
         if self.installed_at_older() {
             StatusKind::Installed
@@ -299,12 +290,13 @@ fn yaml_to_string(v: &Option<Yaml>) -> String {
 }
 
 fn status_kind(status: &str) -> StatusKind {
-    match status.to_lowercase().as_str() {
+    match status.trim().to_lowercase().as_str() {
         // Manifest entries still written as `staged` are presented as installed.
         "installed" | "staged" => StatusKind::Installed,
         "deferred" | "pending" => StatusKind::Deferred,
-        "quarantined" | "quarantine" => StatusKind::Quarantined,
-        _ => StatusKind::Other,
+        // Backward-compat: the retired `quarantined` status (and any other
+        // legacy status) is treated as deferred.
+        _ => StatusKind::Deferred,
     }
 }
 
@@ -442,11 +434,9 @@ impl Repo {
         self.mods.iter().filter(|m| !self.is_framework_mod(m)).count()
     }
 
-    pub fn status_counts(&self) -> (usize, usize, usize, usize) {
+    pub fn status_counts(&self) -> (usize, usize) {
         let mut installed = 0;
         let mut deferred = 0;
-        let mut quarantined = 0;
-        let mut other = 0;
         // Presentation counts: installed_version mods count as installed
         // (the manifest status describes their held upgrade, not the install).
         for m in &self.mods {
@@ -456,11 +446,9 @@ impl Repo {
             match m.effective_kind() {
                 StatusKind::Installed => installed += 1,
                 StatusKind::Deferred => deferred += 1,
-                StatusKind::Quarantined => quarantined += 1,
-                StatusKind::Other => other += 1,
             }
         }
-        (installed, deferred, quarantined, other)
+        (installed, deferred)
     }
 
     pub fn latest_verdict(&self) -> Option<&Verdict> {
@@ -944,7 +932,7 @@ mod tests {
         let all = StatusKind::all();
         assert_eq!(
             all.iter().map(|k| k.word()).collect::<Vec<_>>(),
-            vec!["installed", "deferred", "quarantined", "other"]
+            vec!["installed", "deferred"]
         );
         for (i, k) in all.iter().enumerate() {
             assert_eq!(k.rank(), i);
@@ -978,8 +966,9 @@ mod tests {
         assert_eq!(status_kind("installed"), StatusKind::Installed);
         assert_eq!(status_kind("deferred"), StatusKind::Deferred);
         assert_eq!(status_kind("pending"), StatusKind::Deferred);
-        assert_eq!(status_kind("quarantined"), StatusKind::Quarantined);
-        assert_eq!(status_kind("mystery"), StatusKind::Other);
+        // unknown/legacy statuses (the retired fourth status included) are deferred
+        assert_eq!(status_kind("legacy_removed"), StatusKind::Deferred);
+        assert_eq!(status_kind("mystery"), StatusKind::Deferred);
 
         let staged = ModEntry {
             status: "staged".into(),
@@ -987,10 +976,21 @@ mod tests {
         };
         assert_eq!(staged.kind, StatusKind::Installed);
         assert_eq!(staged.status, "staged");
+
+        // a held upgrade is installed on disk whether the manifest says installed or deferred
+        let mut held = entry_with_kind(status_kind("installed"));
+        held.version = "1.7.0".into();
+        held.installed_version = Some("1.5.6".into());
+        assert!(held.installed_at_older());
+        assert_eq!(held.effective_kind(), StatusKind::Installed);
+        let mut held_deferred = held.clone();
+        held_deferred.kind = StatusKind::Deferred;
+        assert_eq!(held_deferred.effective_kind(), StatusKind::Installed);
+
     }
 
     #[test]
-    fn status_counts_are_four_groups() {
+    fn status_counts_are_two_groups() {
         let repo = Repo {
             root: PathBuf::new(),
             game: PathBuf::new(),
@@ -999,8 +999,6 @@ mod tests {
                 entry_with_kind(StatusKind::Installed),
                 entry_with_kind(StatusKind::Installed),
                 entry_with_kind(StatusKind::Deferred),
-                entry_with_kind(StatusKind::Quarantined),
-                entry_with_kind(StatusKind::Other),
             ],
             manifest_error: None,
             frameworks: FrameworkSet::default(),
@@ -1011,8 +1009,8 @@ mod tests {
             cache: CacheInfo::default(),
             rules: RuleSummary::default(),
         };
-        let (installed, deferred, quarantined, other) = repo.status_counts();
-        assert_eq!((installed, deferred, quarantined, other), (2, 1, 1, 1));
+        let (installed, deferred) = repo.status_counts();
+        assert_eq!((installed, deferred), (2, 1));
     }
 
     #[test]

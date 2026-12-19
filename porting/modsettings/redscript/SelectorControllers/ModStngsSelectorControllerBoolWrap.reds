@@ -1,9 +1,12 @@
-// The packed settingsSelectorBool widget uses the game's
-// SettingsSelectorControllerBool: tools/ModStngs.1sc replaces the custom
-// ModStngsSelectorControllerBool controller name before packing. So this wrap
-// is the live path for mod Bool rows. The native Refresh expects a
-// user::ConfigVarBool and paints the design placeholder ("testtesttest...")
-// for our ModConfigVarBool, so render the label, value and interactivity here.
+// The packed settingsSelectorBool widget uses the custom
+// ModStngsSelectorControllerBool subclass (runtime [ms] bool init
+// ModStngsSelectorControllerBool), while Native Settings UI and the vanilla
+// settings rows use the base SettingsSelectorControllerBool. The native Refresh
+// expects a user::ConfigVarBool and leaves the design placeholder
+// ("testtesttest...") for our ModConfigVarBool, so the mod rendering lives in
+// these addMethods/wrappers. OnInitialize is deliberately not wrapped here:
+// removing the native OnLeft/OnRight body handlers globally broke switch
+// toggling for every base-class row outside Mod Settings.
 
 @addMethod(SettingsSelectorControllerBool)
 private func ModBoolLabelText() -> String {
@@ -77,27 +80,6 @@ private func RefreshModBoolRow() -> Void {
 @addMethod(SettingsSelectorControllerBool)
 private func ModBoolTrace(where: String, value: ref<ModConfigVarBool>, before: Bool) -> Void {
   ModSettings.MacLog("bool " + where + " " + NameToString(value.GetName()) + " " + ToString(before) + " -> " + ToString(value.GetValue()));
-}
-
-@wrapMethod(SettingsSelectorControllerBool)
-protected cb func OnInitialize() -> Bool {
-  let result: Bool = wrappedMethod();
-  // The native controller may already register OnLeft/OnRight on the two
-  // bodies. Remove those first so one click cannot toggle twice, then install
-  // our own handlers.
-  if inkWidgetRef.IsValid(this.m_offStateBody) {
-    inkWidgetRef.UnregisterFromCallback(this.m_offStateBody, n"OnRelease", this, n"OnLeft");
-    inkWidgetRef.UnregisterFromCallback(this.m_offStateBody, n"OnRelease", this, n"OnRight");
-    inkWidgetRef.UnregisterFromCallback(this.m_offStateBody, n"OnRelease", this, n"OnModBoolOff");
-    inkWidgetRef.RegisterToCallback(this.m_offStateBody, n"OnRelease", this, n"OnModBoolOff");
-  };
-  if inkWidgetRef.IsValid(this.m_onStateBody) {
-    inkWidgetRef.UnregisterFromCallback(this.m_onStateBody, n"OnRelease", this, n"OnLeft");
-    inkWidgetRef.UnregisterFromCallback(this.m_onStateBody, n"OnRelease", this, n"OnRight");
-    inkWidgetRef.UnregisterFromCallback(this.m_onStateBody, n"OnRelease", this, n"OnModBoolOn");
-    inkWidgetRef.RegisterToCallback(this.m_onStateBody, n"OnRelease", this, n"OnModBoolOn");
-  };
-  return result;
 }
 
 @wrapMethod(SettingsSelectorControllerBool)

@@ -1,0 +1,720 @@
+{
+  "propertiesDefault": [
+    {
+      "name": "MainColors.Red",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelRed",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.ActiveRed",
+      "red": 0.7827,
+      "green": 0.4892,
+      "blue": 1.3209,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DamageType_Critical",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.MildRed",
+      "red": 0.6483,
+      "green": 0.6346,
+      "blue": 0.6824,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DarkRed",
+      "red": 0.1478,
+      "green": 0.1204,
+      "blue": 0.2627,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelDarkRed",
+      "red": 0.1478,
+      "green": 0.1204,
+      "blue": 0.2627,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.FaintRed",
+      "red": 0.1588,
+      "green": 0.1294,
+      "blue": 0.2824,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.CombatRed",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.CombatRedNoHDR",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.MediumRed",
+      "red": 0.1169,
+      "green": 0.0953,
+      "blue": 0.2078,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DarkerRed",
+      "red": 0.3874,
+      "green": 0.3793,
+      "blue": 0.4078,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Blue",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelBlue",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DamageTypeEMP",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.ActiveBlue",
+      "red": 0.8,
+      "green": 0.5,
+      "blue": 1.35,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DamageTypeEMP_Critical",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.MildBlue",
+      "red": 0.5341,
+      "green": 0.5666,
+      "blue": 0.5922,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DarkBlue",
+      "red": 0.6557,
+      "green": 0.6419,
+      "blue": 0.6902,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelDarkBlue",
+      "red": 0.6557,
+      "green": 0.6419,
+      "blue": 0.6902,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.FaintBlue",
+      "red": 0.1714,
+      "green": 0.1678,
+      "blue": 0.1804,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.MediumBlue",
+      "red": 0.8308,
+      "green": 0.8133,
+      "blue": 0.8745,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DarkerBlue",
+      "red": 0.0684,
+      "green": 0.0557,
+      "blue": 0.1216,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Yellow",
+      "red": 0.812,
+      "green": 0.7286,
+      "blue": 1.1192,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Gold",
+      "red": 0.812,
+      "green": 0.7286,
+      "blue": 1.1192,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelGold",
+      "red": 0.812,
+      "green": 0.7286,
+      "blue": 1.1192,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Overshield",
+      "red": 0.812,
+      "green": 0.7286,
+      "blue": 1.1192,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.ActiveYellow",
+      "red": 0.9656,
+      "green": 0.8665,
+      "blue": 1.331,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.MildYellow",
+      "red": 0.4581,
+      "green": 0.411,
+      "blue": 0.6314,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.FaintYellow",
+      "red": 0.1456,
+      "green": 0.1186,
+      "blue": 0.2588,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DarkGold",
+      "red": 0.6145,
+      "green": 0.5514,
+      "blue": 0.8471,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelDarkGold",
+      "red": 0.6145,
+      "green": 0.5514,
+      "blue": 0.8471,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelDarkYellow",
+      "red": 0.1341,
+      "green": 0.1313,
+      "blue": 0.1412,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Green",
+      "red": 0.9294,
+      "green": 0.5041,
+      "blue": 0.8388,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelGreen",
+      "red": 0.9294,
+      "green": 0.5041,
+      "blue": 0.8388,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DamageTypeChemical",
+      "red": 0.9294,
+      "green": 0.5041,
+      "blue": 0.8388,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.MildGreen",
+      "red": 0.6118,
+      "green": 0.3318,
+      "blue": 0.5521,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.ActiveGreen",
+      "red": 1.3144,
+      "green": 0.7129,
+      "blue": 1.1863,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DarkGreen",
+      "red": 0.6392,
+      "green": 0.3467,
+      "blue": 0.5769,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelDarkGreen",
+      "red": 0.6392,
+      "green": 0.3467,
+      "blue": 0.5769,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Purple",
+      "red": 0.6549,
+      "green": 0.3804,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.LightPurple",
+      "red": 0.6549,
+      "green": 0.3804,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.StreetCred",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Black",
+      "red": 0.0,
+      "green": 0.0,
+      "blue": 0.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelBlack",
+      "red": 0.0,
+      "green": 0.0,
+      "blue": 0.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Grey",
+      "red": 0.62625,
+      "green": 0.60375,
+      "blue": 0.58875,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DarkGrey",
+      "red": 0.45882356,
+      "green": 0.45882356,
+      "blue": 0.45882356,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelDarkGrey",
+      "red": 0.525489986,
+      "green": 0.525489986,
+      "blue": 0.525489986,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DarkerGrey",
+      "red": 0.313726008,
+      "green": 0.313726008,
+      "blue": 0.313726008,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.panelDarkerGrey",
+      "red": 0.341176003,
+      "green": 0.341176003,
+      "blue": 0.341176003,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelDarkestGrey",
+      "red": 0.0463,
+      "green": 0.0377,
+      "blue": 0.0824,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.White",
+      "red": 1.0,
+      "green": 1.0,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelWhite",
+      "red": 1.0,
+      "green": 1.0,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.ActiveWhite",
+      "red": 0.8,
+      "green": 0.5,
+      "blue": 1.35,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Orange",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.MildOrange",
+      "red": 0.68,
+      "green": 0.6101,
+      "blue": 0.9373,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Warning",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Neutral",
+      "red": 0.75294125,
+      "green": 0.7843138,
+      "blue": 0.8117648,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Hacking",
+      "red": 0.7804,
+      "green": 0.4233,
+      "blue": 0.7043,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Cyberspace",
+      "red": 1.0,
+      "green": 0.5424,
+      "blue": 0.9025,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.GettingHacked",
+      "red": 0.7255,
+      "green": 0.651,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.FastTravel",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.StrongFastTravel",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.QuickhackAccent",
+      "red": 0.4773,
+      "green": 0.2983,
+      "blue": 0.8055,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelGrey",
+      "red": 0.6483,
+      "green": 0.6346,
+      "blue": 0.6824,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DamageTypePhysical",
+      "red": 0.9294118,
+      "green": 0.9058824,
+      "blue": 0.90196085,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DamageTypeThermal",
+      "red": 0.6828,
+      "green": 0.6127,
+      "blue": 0.9412,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DamageTypePhysical_Critical",
+      "red": 1.1977,
+      "green": 1.1301,
+      "blue": 1.119,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DamageTypeChemical_Critical",
+      "red": 1.1977,
+      "green": 0.6496,
+      "blue": 1.081,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.DamageTypeThermal_Critical",
+      "red": 1.0631,
+      "green": 0.9539,
+      "blue": 1.4654,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.TutorialColorIntensity",
+      "red": 1.18,
+      "green": 0.64,
+      "blue": 1.065,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.TutorialIntensity",
+      "red": 1.18,
+      "green": 0.64,
+      "blue": 1.065,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.TutorialColor",
+      "red": 1.0,
+      "green": 0.5424,
+      "blue": 0.9025,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.NPC_Chatter",
+      "red": 0.842,
+      "green": 0.8243,
+      "blue": 0.8863,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.EnemyBase",
+      "red": 0.7951,
+      "green": 0.7135,
+      "blue": 1.096,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.EnemyBaseNoHDR",
+      "red": 0.7255,
+      "green": 0.651,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.EnemyMinimapBase",
+      "red": 0.6601,
+      "green": 0.5923,
+      "blue": 0.9098,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Fullscreen_PrimaryForegroundDarker",
+      "red": 0.4508,
+      "green": 0.4413,
+      "blue": 0.4745,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Fullscreen_PrimaryBackgroundDark",
+      "red": 0.0728,
+      "green": 0.0593,
+      "blue": 0.1294,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Fullscreen_PrimaryBackgroundDarkest",
+      "red": 0.0507,
+      "green": 0.0413,
+      "blue": 0.0902,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Fullscreen_SecondaryBackground1",
+      "red": 0.5291,
+      "green": 0.5179,
+      "blue": 0.5569,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Fullscreen_SecondaryBackground2",
+      "red": 0.1826,
+      "green": 0.1787,
+      "blue": 0.1922,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Fullscreen_SecondaryBackground3",
+      "red": 0.1853,
+      "green": 0.151,
+      "blue": 0.3294,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Fullscreen_SecondaryBackground4",
+      "red": 0.3912,
+      "green": 0.383,
+      "blue": 0.4118,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Fullscreen_VioletBackground",
+      "red": 0.1378,
+      "green": 0.1349,
+      "blue": 0.1451,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Fullscreen_RedDarkBackground",
+      "red": 0.1826,
+      "green": 0.1787,
+      "blue": 0.1922,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.SubtitleSpeaker",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.NameplateBackground",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.SupBlue",
+      "red": 0.4456,
+      "green": 0.4727,
+      "blue": 0.494,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.SupRed",
+      "red": 0.8324,
+      "green": 0.8149,
+      "blue": 0.8762,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.RelicColor",
+      "red": 0.855,
+      "green": 0.837,
+      "blue": 0.9,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.RelicDark",
+      "red": 0.1147,
+      "green": 0.0935,
+      "blue": 0.2039,
+      "alpha": 1
+    }
+  ],
+  "propertiesJohnny": [
+    {
+      "name": "MainColors.Red",
+      "red": 0.7255,
+      "green": 0.651,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.ActiveRed",
+      "red": 0.7255,
+      "green": 0.651,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.CombatRed",
+      "red": 0.7255,
+      "green": 0.651,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.PanelRed",
+      "red": 0.7255,
+      "green": 0.651,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Blue",
+      "red": 1.0952,
+      "green": 1.1618,
+      "blue": 1.2142,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.ActiveBlue",
+      "red": 1.2756,
+      "green": 1.3532,
+      "blue": 1.4142,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.Yellow",
+      "red": 0.902,
+      "green": 0.9569,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.ActiveYellow",
+      "red": 0.902,
+      "green": 0.9569,
+      "blue": 1.0,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.SubtitleRed",
+      "red": 1.0952,
+      "green": 1.1618,
+      "blue": 1.2142,
+      "alpha": 1
+    },
+    {
+      "name": "MainColors.SubtitleBlue",
+      "red": 0.7255,
+      "green": 0.651,
+      "blue": 1.0,
+      "alpha": 1
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 # Windows → macOS arm64: RED4ext Plugin/Framework Porting Playbook
 
 For porting a Windows RED4ext plugin or framework to the **Epic Games Store macOS arm64
-build of Cyberpunk 2077 2.5**. This is the reusable procedure distilled from the Codeware,
-CET, Input Loader and Mod Settings work in this repository. Use it with
+build of Cyberpunk 2077 2.5**. This is the reusable procedure distilled from the Codeware, CET,
+ArchiveXL, Input Loader and Mod Settings work in this repository. Use it with
 [`JOURNEY.md`](JOURNEY.md) (the Codeware/CET campaign trail),
 [`LESSONS.md`](LESSONS.md) (the bug-class catalog). This file does not repeat the story; it
 tells you what to do.
@@ -45,7 +45,7 @@ own the problem.
 | layer | what it is | what it owns | examples |
 |---|---|---|---|
 | **0 — MacWall Gateway guards** | The native guard host in `porting/macwall_gateway/` (see `docs/MACWALL.md`) | macOS-only native crashes and deadlocks in engine code, with generic predicates — never mod-specific logic | guard #1 `layerproxy-cleanup` (wardrobe-exit ink teardown), guard #2 `attach-controller-lock` (ink byte-lock deadlock → skip + log), guard #3 `layerproxy-dispatch` (stale-pair dispatch) |
-| **1 — framework ports this project owns** | The macOS rebuilds of the frameworks: Mod Settings, Codeware, CET, Input Loader (`porting/modsettings/`, `porting/codeware/`, `porting/cet/`, `tools/input_loader_mac.py`) | address tables, ABI shapes, enum ordinals, RTTI registration, script provisioning, input merging — the platform gaps that every mod depends on | `IType::FromString` ABI shim (`MacTypeFromString.hpp`), enum resolution through `CEnum` tables, `EConfigVarType` order, `Module.reds` generation, `RawInputBuffer::GetInputs()` |
+| **1 — framework ports this project owns** | The macOS rebuilds of the frameworks: Mod Settings, Codeware, CET, ArchiveXL, Input Loader (`porting/modsettings/`, `porting/codeware/`, `porting/cet/`, `porting/archivexl/`, `tools/input_loader_mac.py`) | address tables, ABI shapes, enum ordinals, RTTI registration, script provisioning, input merging, archive scope and streaming blocks — the platform gaps that every mod depends on | `IType::FromString` ABI shim (`MacTypeFromString.hpp`), enum resolution through `CEnum` tables, `EConfigVarType` order, `Module.reds` generation, `RawInputBuffer::GetInputs()`, ArchiveXL 2.5 `.xl` archive scope + `SlotsReadGuard` |
 | **1.5 — declarative rule transforms** | `data/compat_rules.json`, applied by `tools/macwall_rules.py` / `tools/macwall_reconcile.py` and run by `tools/macwall_admit.py` | evidence-gated transforms on the **staged** files of any matching mod — YAML flat escapes, line edits, invariants — each with an `expect` guard and a re-apply-safe match | `yaml-flat-escape.extraiconics-attachmentSlot`, `file-edit.immersivetimeskip-replace-timeskip` |
 | **2 — the mod itself** | The mod's own code, only when the mod's code is genuinely broken on the game version | compile shims for a missing callee, excludes for an unresolvable module, a declared config switch | `porting/alwaysfirstequip/AlwaysFirstEquipShim.reds`; `inventory_adjustments_hub` `exclude:` of `darkFutureSupport.reds` |
 
@@ -197,11 +197,81 @@ lightest possible layer-1.5 fix, and it stays a rule instead of a remembered man
 - `data/compat_rules.json` — every rule, every `declined` decision with its reason, the
   evidence-gated `expect` guards.
 - `porting/*/README.md` — the per-port notes: `porting/modsettings/README.md`,
-  `porting/codeware/README.md`, `porting/cet/README.md`, `porting/alwaysfirstequip/README.md`,
+  `porting/codeware/README.md`, `porting/cet/README.md`, `porting/archivexl/README.md`,
+  `porting/hudpainter/README.md`, `porting/alwaysfirstequip/README.md`,
   `porting/extraiconics/README.md`, `porting/immersivetimeskip/README.md`,
   `porting/virtualatelier/README.md`.
 - `docs/LESSONS.md` — the technical lessons and bug-class catalog behind the layering.
 - `docs/MACWALL.md` — the gateway reference (guards, broker, rule engine, admission pipeline).
+
+### Current stack and 2026-12-19 ArchiveXL/HUD Painter work
+
+The installed stack is RED4ext 1.29.1 plus eight framework plugins — TweakXL 1.11.4,
+ArchiveXL 1.27.4 (macOS port, `porting/archivexl/`), Codeware 1.21.2, CET 1.38.1, Mod Settings
+0.2.30, MacWall Gateway 1.5.1, RedData 0.11.1, RedFileSystem 0.16.1 — with 0 attach failures and
+`data/frameworks.json` unchanged. The address DB is **831 entries / 354 verified** (Epic 2.5.0,
+build 5814786, UUID `C2BDBD51…`). The manifest holds 47 entries: **44 installed** (42 mods + 2
+dependency framework plugins), **0 staged**, **3 deferred**; the TUI hides the 2 dependency
+frameworks and presents **45 mods: 42 installed + 3 deferred**. Of the 42 installed mods, **36
+run with their own files untouched** (13 need no fixes, 20 needed framework/port fixes, 3 only
+installer-side handling: `dark_future` and `trigger_mode_control` input XML merge, `icy_frost`
+FOMOD option pick); **6 changed**: `always_first_equip` (added shim script), `extra_iconics` (one
+YAML rewritten by compat rule), `immersive_timeskip` (one `Config.reds` line by rule),
+`immersive_first_person` and `immersive_third_person` (Windows DLLs excluded; optional native
+features absent), and `inventory_adjustments_hub` (optional `darkFutureSupport.reds` excluded).
+The 2 dependency framework plugins replace their Windows DLL with our native port.
+
+**ArchiveXL macOS port (`porting/archivexl/`, tracked diff `archivexl-epic25-mac.diff`).** The
+2.5 mod-archive scope (`ArchiveScope` Mod = 6) makes `.xl` discovery work; the 2.5
+`worldStreamingSector`/`worldCompiledSector` layout is RTTI-validated in `PatchSector`, with the
+`StreamingSector_PostLoad` hook at `1:0x4aaa3d0` (DB correction 3972601611). Streaming-block
+merging is **ON by default** (`ARCHIVEXL_MAC_NO_STREAMING_BLOCKS=1` opts out); the block-merge
+write matches 2.5 RTTI and restores the world content of 14 block mods (Weeee slide, Dark Future
+worldbuilder, Deceptious mods…). The macOS log writer now flushes INFO/DEBUG lines (crashes used
+to erase them).
+
+- **Save-load crash (proven):** the port's node deletion swapped a dummy `worldStaticMeshNode`
+  into the setup of a cooked mesh node (Weeee #1390 `test_glass_megabuilding`, innerNodeIndex
+  495); the cooked-mesh instance read the dummy's `meshAppearance` CName ("default", FNV1a64
+  `0xebada5168620c5fe`) as a pointer → SIGSEGV at `Cyberpunk2077+0x49d03bc`. **Not RegisterSpots**
+  (the crash recurred with it off), and **streaming blocks were never the cause**. Fix: never
+  swap nodes for cooked/instanced types; `HideNodeSetup` (setup scale 0, Z −2000),
+  `HideCookedMeshInnerNode` (clears the inner record's mesh path; the engine skips attaching),
+  `HideInstancedMeshInnerNode` (zeroes the per-instance RenderProxyTransform scales via
+  transformRanges). Weeee's wall and glass are hidden; confirmed in game.
+- **Equipment-EX wardrobe freeze (proven):** same-thread self-deadlock — the game write-locks the
+  owner's `gameAttachmentSlots` byte lock (+0x100) and, while holding it, calls GetSuffixes;
+  ArchiveXL's inner-sleeves check (`IsVisualTagActive` → `FindSlotData`) waits on that lock
+  forever. Only inner-torso families with the inner-sleeves suffix froze. Fix: `SlotsReadGuard`
+  try-acquires a reader without waiting; if write-locked, skip the check and keep the game's
+  suffix (`[axl] visual-tag check skipped`). Confirmed in game.
+- **Still fail-closed OFF** (unverified 2.5 layouts, no installed consumer): `QuestPhase`
+  (`ARCHIVEXL_MAC_QUESTPHASE=1`) and `AIWorkspotManager::RegisterSpots`
+  (`ARCHIVEXL_MAC_SPOTS_HOOK=1`). Bisect gates: `ARCHIVEXL_MAC_NO_EXTENSIONS`,
+  `ARCHIVEXL_MAC_NO_SECTOR_HOOK`.
+
+**HUD Painter (`porting/hudpainter/`).** RedData + RedFileSystem are native ports; Codeware
+MacNames (incl. 94 MainColors keys), service-state persistence and vault pools are in place.
+HUD Painter runs with no repo-owned script: its zip is untouched and it relies on those
+framework/port fixes. Importing styles copy resolved `MainColors.*` values when compiled
+(`0x104cf9084`) and never refresh them, so a preset change through Apply reaches them only
+after a restart (the next launch applies the active preset fully at boot). The importer fix
+(`zz_HudPainterImporters.reds` + `importers.json`, 97 styles) was retired 2026-12-20 — an A/B
+test with the `FROST WHITE PURPLE` preset active showed no visible difference at boot — and is
+kept, uninstalled, in `porting/hudpainter/archive/`. New user-confirmed preset
+`FROST WHITE PURPLE.json` (in `porting/hudpainter/` and `r6/storages/HUDPainter/`): Icy Frost
+with blue/cyan → soft lavender-white, Active*/accent keys → purple. Unpaintable by design:
+literal-colour `buttons_pause_menu.inkstyle` and `common_button.inkstyle`;
+`base_buttons.inkwidget`'s keyboard indicator binds nonexistent `MainColors.MindBlue`.
+
+**Open items:** release bundle rebuild
+(`out/macwall-frameworks-epic25-v0.1.0.zip` is stale: it predates the ArchiveXL port and the
+Codeware R23 build, and RedData/RedFileSystem are not in it); CET `SharedTargetOwner` 2.3.1 RVAs
+and `Query` reporting 1.38.0; dense-crowd lag case; In-World Navigation arm64 DLL port;
+framework-bump campaign (TweakXL 1.12.x / ArchiveXL 1.28.x / Codeware 1.21.4) for Cyberware-EX
+1.7.0, Equipment-EX 1.3.1 and Native Interactions; `RegisterSpots`/`QuestPhase` 2.5 layout
+validation; guard #2 (`attach-controller-lock`) attach path unverified in the latest boots (0
+hits/timeouts) — verify on a TWR-tab repro (`docs/MACWALL.md`).
 
 ## 1. When to use this playbook + prerequisites
 
@@ -861,6 +931,8 @@ Checklist:
 | A "verified" anchor caused a crash | Verified-but-wrong is worse than unverified | Revert to the honest count; verify by behavior, not by wishful static matching. |
 | Gate passes but the plugin still crashes | Self-resolving plugin (class b) | Patch its own tables; the DB gate was cosmetic. |
 | Game refuses after a plugin change | DB UUID/version mismatch or DB-present unverified hashes | Match `C2BDBD51…` / `2.5.0`; resolve or remove the unverified entries; do not fake `verified`. |
+| SIGSEGV at `Cyberpunk2077+0x49d03bc` on save load after `.xl` discovery is fixed | node deletion swapped a dummy `worldStaticMeshNode` into a cooked mesh node's setup (`Weeee #1390` `test_glass_megabuilding`, innerNodeIndex 495); the cooked instance read the dummy's `meshAppearance` CName as a pointer. Not `RegisterSpots`, not streaming blocks | never swap nodes for cooked/instanced types; `HideNodeSetup` (scale 0, Z −2000), `HideCookedMeshInnerNode`, `HideInstancedMeshInnerNode`; streaming-block merging stays ON by default |
+| Wardrobe freeze on inner-torso families (`Equipment-EX`) | same-thread self-deadlock: the game holds the owner's `gameAttachmentSlots` byte lock (+0x100) and calls GetSuffixes; ArchiveXL's inner-sleeves check waits on it forever | `SlotsReadGuard` try-acquires a reader; if write-locked, skip the check and keep the game's suffix (`[axl] visual-tag check skipped`) |
 
 ---
 
@@ -1015,6 +1087,7 @@ verdict.
 | **CET 1.38.0** (final stack: 1.38.1) | 0a+0b, 1, 2, 3, 4, 5, 7 | (a) + (b) | **Source rebuild** (`macos-upstream`) | `ScriptBinderLoad` `0x1113E44 → 0x1A484E4` (+ deferral); `MacVault` 35 rows; `OpcodeHandlers` `0x9A5C940 → 0x9A66A10`; 4 stale non-`__TEXT` rows; 14 DB hashes | CET cycles (JOURNEY rows 9–14); final **4 plugins**, 0 attach failures | `cyber_engine_tweaks.dylib`; Lua VM + 15 hooks + overlay |
 | **Input Loader** | 0c, 1, 2, 6, 7 | (c) file producer | **Reimplement as a tool**, no plugin | None; engine already owns the input config keys | boot verdict (input loader trial) | `tools/input_loader_mac.py`; merges XML + writes mac ini |
 | **Mod Settings** | 0d+0a, 2, 3/4, 6, 7 | (d) + hash hooks | **Windows→macOS source port**, tracked in `porting/modsettings/` (see its README) | 3 live hooks + 3 direct calls by hash (`REGISTER_HOOK_HASH`, `UniversalRelocFunc`, `ModModuleHookHash`); the SDK table carries the plugin's own hashes | Step 5 loop per fix; final stack has it as the 5th framework plugin | Template for `DllMain`→`Main`, `GetModuleFileNameW`→dyld, `wchar_t`→UTF-8, RTTI registrar, `scripts->Add`, `ArchiveXL::RegisterArchive` |
+| **ArchiveXL 1.27.4** (macOS port) | 0, 1, 2 (diff-based port), 3, 4, 5, 7 | macOS 2.5 port, tracked diff `archivexl-epic25-mac.diff` | `porting/archivexl/` (base fentz26 `033f7ec`) | 2.5 archive scope 6; `worldStreamingSector`/`worldCompiledSector` RTTI layout; `StreamingSector_PostLoad` hook `1:0x4aaa3d0` (DB correction 3972601611); streaming blocks ON by default; `HideNodeSetup`/`HideCookedMeshInnerNode`/`HideInstancedMeshInnerNode`; `SlotsReadGuard`; log flush | 8 plugins, 0 attach failures; Weeee wall/glass hidden and wardrobe freeze fixed (confirmed in game) | `ArchiveXL.dylib`; `QuestPhase`/`RegisterSpots` still off |
 
 Use the table to pick the closest precedent, then follow the numbered steps. When in doubt,
 re-read Step 1: **prove the premise before optimizing it.**

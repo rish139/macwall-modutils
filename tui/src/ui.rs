@@ -145,8 +145,6 @@ fn status_color(kind: StatusKind) -> Color {
     match kind {
         StatusKind::Installed => GREEN,
         StatusKind::Deferred => VIOLET,
-        StatusKind::Quarantined => MAGENTA,
-        StatusKind::Other => DIM,
     }
 }
 
@@ -154,8 +152,6 @@ fn status_glyph(kind: StatusKind) -> &'static str {
     match kind {
         StatusKind::Installed => "●",
         StatusKind::Deferred => "◇",
-        StatusKind::Quarantined => "✕",
-        StatusKind::Other => "○",
     }
 }
 
@@ -1045,16 +1041,13 @@ fn page_slim_row_h(tab: Tab) -> u16 {
 }
 
 /// Centred slim row of clickable MODS status chips — aligned glyph + count
-/// groups (`● 15 · ◇ 4 · ✕ 1 · ○ 0`), the live counts that used to sit
-/// in the old `▌ MODS …` header row. Includes `other` so every rendered group
-/// can be isolated by the filter.
+/// groups (`● 42 · ◇ 3`), the live counts that used to sit in the old
+/// `▌ MODS …` header row.
 fn draw_mods_status_chips(f: &mut Frame, app: &App, area: Rect) {
-    let (inst, deferred, quar, other) = app.repo.status_counts();
+    let (inst, deferred) = app.repo.status_counts();
     let chips = [
         (StatusKind::Installed, format!("● {inst}"), GREEN),
         (StatusKind::Deferred, format!("◇ {deferred}"), VIOLET),
-        (StatusKind::Quarantined, format!("✕ {quar}"), MAGENTA),
-        (StatusKind::Other, format!("○ {other}"), DIM),
     ];
     let widths: Vec<u16> = chips
         .iter()
@@ -1535,7 +1528,7 @@ fn dossier_lines(app: &App, width: usize) -> Vec<Line<'static>> {
     lines.extend(flow_chips(health, w));
 
     // 2. mod set
-    let (inst, deferred, quar, other) = app.repo.status_counts();
+    let (inst, deferred) = app.repo.status_counts();
     let mut set: Vec<Vec<Span<'static>>> = Vec::new();
     set.push(vec![
         s(format!("{}", app.repo.mod_count()), fg(TEXT)),
@@ -1544,12 +1537,6 @@ fn dossier_lines(app: &App, width: usize) -> Vec<Line<'static>> {
     set.push(chip("●", GREEN, "installed", &format!("{inst}"), TEXT));
     if deferred > 0 {
         set.push(chip("◇", VIOLET, "deferred", &format!("{deferred}"), TEXT));
-    }
-    if quar > 0 {
-        set.push(chip("✕", MAGENTA, "quarantined", &format!("{quar}"), TEXT));
-    }
-    if other > 0 {
-        set.push(chip("○", DIM, "other", &format!("{other}"), TEXT));
     }
     lines.extend(flow_chips(set, w));
 
@@ -1618,18 +1605,13 @@ fn draw_mod_set_panel(f: &mut Frame, app: &App, area: Rect) {
     if w == 0 || inner.height == 0 {
         return;
     }
-    let (inst, deferred, quar, other) = app.repo.status_counts();
+    let (inst, deferred) = app.repo.status_counts();
     let mut lines: Vec<Line<'static>> = Vec::new();
     let rows = [
         (StatusKind::Installed, inst),
         (StatusKind::Deferred, deferred),
-        (StatusKind::Quarantined, quar),
-        (StatusKind::Other, other),
     ];
     for (kind, n) in rows {
-        if kind == StatusKind::Other && n == 0 {
-            continue;
-        }
         let col = status_color(kind);
         lines.push(row_left_right(
             vec![
@@ -1656,7 +1638,7 @@ fn draw_mod_set_panel(f: &mut Frame, app: &App, area: Rect) {
         if need.is_empty() {
             lines.push(Line::from(""));
             lines.push(section("ATTENTION"));
-            lines.push(Line::from(s("nothing deferred, quarantined or other", fg(FAINT))));
+            lines.push(Line::from(s("nothing deferred", fg(FAINT))));
         } else {
             // RUNTIME CACHE needs 5 rows (blank + heading + 3 cache rows); only
             // hold them back when the panel can show the whole block
@@ -1674,12 +1656,12 @@ fn draw_mod_set_panel(f: &mut Frame, app: &App, area: Rect) {
                 let rect = Rect::new(inner.x, row_y, inner.width, 1);
                 app.add_hit(rect, HitAction::JumpMod(*idx));
                 let hover = app.hovered(rect);
-                let col = status_color(m.kind);
+                let col = status_color(m.effective_kind());
                 let ver = format!("v{}", m.version);
                 let name_budget = w.saturating_sub(2 + ver.chars().count() + 1);
                 lines.push(row_left_right(
                     vec![
-                        tag(format!("{} ", status_glyph(m.kind)), col),
+                        tag(format!("{} ", status_glyph(m.effective_kind())), col),
                         s(
                             fit(&m.name, name_budget),
                             if hover { fg(YELLOW) } else { fg(TEXT) },
@@ -2051,7 +2033,7 @@ enum ModsRow {
 }
 
 /// Display rows for the MODS list: fixed status groups
-/// (installed → deferred → quarantined → other), alphabetical inside,
+/// (installed → deferred), alphabetical inside,
 /// each non-empty group preceded by a faint section header. `global` is the
 /// position in `mods_filtered()` (the stable SelectMod key / selected index).
 fn mods_display_rows(filtered: &[usize], mods: &[ModEntry]) -> Vec<ModsRow> {
@@ -2386,13 +2368,14 @@ fn draw_mod_detail(f: &mut Frame, app: &App, area: Rect) {
         draw_action_bar(f, app, inner, ay, &items, MODS_BAR_LADDER);
     }
 
-    let col = status_color(m.kind);
+    let kind = m.effective_kind();
+    let col = status_color(kind);
     let mut lines: Vec<Line<'static>> = Vec::new();
 
     // title + status tag
     let left = vec![s(fit(&m.name, w.saturating_sub(16)), fg(TEXT))];
     let right = vec![tag(
-        format!("{} {}", status_glyph(m.kind), m.kind.label()),
+        format!("{} {}", status_glyph(kind), kind.label()),
         col,
     )];
     lines.push(row_split(left, right, w));
@@ -5186,8 +5169,6 @@ mod tests {
         let status = match kind {
             StatusKind::Installed => "installed",
             StatusKind::Deferred => "deferred",
-            StatusKind::Quarantined => "quarantined",
-            StatusKind::Other => "pending",
         };
         ModEntry {
             id: name.to_lowercase().replace(' ', "_"),
@@ -5640,7 +5621,7 @@ mod tests {
             "dossier tagline should use the em dash"
         );
         assert!(!text.contains("epic 2.5 - macos toolkit"), "hyphen tagline left over");
-        for needle in ["frameworks 8/8", "scripts compiled", "anchors 354 of 831", "game DB synced", "installed 23", "last boot"] {
+        for needle in ["frameworks 8/8", "scripts compiled", "anchors 354 of 831", "game DB synced", "installed 42", "last boot"] {
             assert!(text.contains(needle), "dossier chip missing: {needle:?}");
         }
         assert!(text.contains("MOD SET"), "missing mod set panel");
@@ -5967,8 +5948,8 @@ mod tests {
     fn mods_slim_status_chips_are_aligned_clickable_groups() {
         let mut app = app_for_repo();
         app.tab = Tab::Mods;
-        let (inst, deferred, quar, _) = app.repo.status_counts();
-        let expected = format!("● {inst} · ◇ {deferred} · ✕ {quar}");
+        let (inst, deferred) = app.repo.status_counts();
+        let expected = format!("● {inst} · ◇ {deferred}");
         for (w, h) in [(120u16, 40u16), (72, 24)] {
             let text = render(&app, w, h).join("\n");
             assert!(
@@ -5978,7 +5959,6 @@ mod tests {
             for kind in [
                 StatusKind::Installed,
                 StatusKind::Deferred,
-                StatusKind::Quarantined,
             ] {
                 assert!(
                     app.hits
@@ -6041,7 +6021,7 @@ mod tests {
         };
         for group in [
             &["RED4ext", "TweakXL", "ArchiveXL", "Codeware", "Mod Settings", "MacWall Gateway"][..],
-            &["● INSTALLED", "◇ DEFERRED", "✕ QUARANTINED"][..],
+            &["● INSTALLED", "◇ DEFERRED"][..],
         ] {
             let cols: Vec<usize> = group.iter().map(|n| end_col(n)).collect();
             assert!(
@@ -6187,12 +6167,11 @@ mod tests {
             );
         }
         // the dossier's mod-set chips carry the counts (labels included)
-        let (i, d, q, _) = app.repo.status_counts();
+        let (i, d) = app.repo.status_counts();
         for (w, text) in [(120u16, &text), (132, &render(&app, 132, 40).join("\n"))] {
             for needle in [
                 format!("installed {i}"),
                 format!("deferred {d}"),
-                format!("quarantined {q}"),
             ] {
                 assert!(text.contains(&needle), "{w}-col dossier missing mod chip {needle:?}");
             }
@@ -6324,7 +6303,6 @@ mod tests {
             HitAction::EditArgs,
             HitAction::StatusFilter(Some(StatusKind::Installed)),
             HitAction::StatusFilter(Some(StatusKind::Deferred)),
-            HitAction::StatusFilter(Some(StatusKind::Quarantined)),
             HitAction::TierFilter(None),
             HitAction::Key('/'),
             HitAction::Key('f'),
@@ -6358,7 +6336,7 @@ mod tests {
             .repo
             .mods
             .iter()
-            .any(|m| m.kind != StatusKind::Installed);
+            .any(|m| m.effective_kind() != StatusKind::Installed);
         if has_need {
             assert!(
                 seen.iter().any(|a| matches!(a, HitAction::JumpMod(_))),
@@ -6555,7 +6533,6 @@ mod tests {
         for (kind, expected) in [
             (StatusKind::Installed, "INSTALLED COUNTERPART"),
             (StatusKind::Deferred, "MANIFEST COUNTERPART"),
-            (StatusKind::Quarantined, "MANIFEST COUNTERPART"),
         ] {
             let app = app_with_fixture(
                 fixture_mod(1234, "Dark Future", "2.0.0", "A redscript mod."),
@@ -6763,7 +6740,7 @@ mod tests {
     fn mods_list_renders_group_headers_and_status_filter_hides_groups() {
         let mut app = app_for_repo();
         app.tab = Tab::Mods;
-        // tall enough that every group header (23 installed rows first) is on screen
+        // tall enough that every group header (42 installed rows first) is on screen
         let text = render(&app, 120, 80).join("\n");
         let installed = app
             .repo
@@ -6789,23 +6766,17 @@ mod tests {
         let pos_deferred = text.find("── deferred ·").expect("deferred header");
         assert!(pos_installed < pos_deferred, "installed before deferred");
 
-        let quarantined = app
-            .repo
-            .mods
-            .iter()
-            .filter(|m| m.effective_kind() == StatusKind::Quarantined)
-            .count();
-        app.mods.status_filter = Some(StatusKind::Quarantined);
+        app.mods.status_filter = Some(StatusKind::Deferred);
         let only = render(&app, 120, 40).join("\n");
         assert!(
-            only.contains(&format!("── quarantined · {quarantined}")),
-            "filtered quarantined header missing"
+            only.contains(&format!("── deferred · {deferred}")),
+            "filtered deferred header missing"
         );
         assert!(
             !only.contains("── installed ·"),
             "status filter must hide other groups"
         );
-        assert_eq!(app.mods_filtered().len(), quarantined);
+        assert_eq!(app.mods_filtered().len(), deferred);
     }
 
     #[test]
@@ -6822,6 +6793,14 @@ mod tests {
         app.repo.mods = vec![entry];
         app.mods.selected = 0;
         let text = render(&app, 120, 40).join("\n");
+        assert!(
+            text.contains("● INSTALLED"),
+            "held-upgrade mod must present as installed:\n{text}"
+        );
+        assert!(
+            text.contains("▲ 1.5.6"),
+            "list row must mark the installed version ahead of the candidate:\n{text}"
+        );
         assert!(
             text.contains("installed 1.5.6 · tracked candidate 1.7.0"),
             "installed/tracked line missing:\n{text}"
@@ -6867,32 +6846,30 @@ mod tests {
     }
 
     #[test]
-    fn mods_other_group_is_filterable_with_chip_and_cycle() {
+    fn mods_deferred_group_is_filterable_with_chip_and_cycle() {
         let mut app = app_for_repo();
         app.tab = Tab::Mods;
-        let mut entry = manifest_entry("Mystery Mod", "1.0", StatusKind::Other, &[]);
-        entry.status = "mystery".into();
+        let entry = manifest_entry("Deferred Mod", "1.0", StatusKind::Deferred, &[]);
         app.repo.mods = vec![entry];
         app.mods.status_filter = None;
         app.mods.selected = 0;
         let text = render(&app, 120, 40).join("\n");
         assert!(
-            text.contains("── other · 1 ──"),
-            "other group header missing:\n{text}"
+            text.contains("── deferred · 1 ──"),
+            "deferred group header missing:\n{text}"
         );
         let hits = app.hits.borrow();
         assert!(
             hits.iter()
-                .any(|h| h.action == HitAction::StatusFilter(Some(StatusKind::Other))),
-            "other status chip hit missing"
+                .any(|h| h.action == HitAction::StatusFilter(Some(StatusKind::Deferred))),
+            "deferred status chip hit missing"
         );
         drop(hits);
-        for _ in 0..4 {
-            app.cycle_status_filter();
-        }
-        assert_eq!(app.mods.status_filter, Some(StatusKind::Other));
+        app.cycle_status_filter();
+        app.cycle_status_filter();
+        assert_eq!(app.mods.status_filter, Some(StatusKind::Deferred));
         let filtered_text = render(&app, 120, 40).join("\n");
-        assert!(filtered_text.contains("── other · 1 ──"));
+        assert!(filtered_text.contains("── deferred · 1 ──"));
         assert!(!filtered_text.contains("── installed ·"));
         let _ = render(&app, 72, 24);
     }
@@ -7060,22 +7037,20 @@ mod tests {
             fixture_mod(107, "Cyber Engine Tweaks", "1.39.2", "Scripting framework."),
             fixture_mod(6945, "Equipment-EX", "1.3.3", "Outfit manager."),
             fixture_mod(6947, "Deferred Mod", "1.0.0", "Deferred mod."),
-            fixture_mod(6948, "Quarantined Mod", "1.0.0", "Quarantined mod."),
             fixture_mod(6949, "Other Mod", "1.0.0", "Other mod."),
             fixture_mod(7000, "Unknown Mod", "1.0.0", "No manifest match."),
         ];
         let manifest = vec![
             manifest_entry("Equipment-EX", "1.3.1", StatusKind::Installed, &[]),
             manifest_entry("Deferred Mod", "1.0.0", StatusKind::Deferred, &[]),
-            manifest_entry("Quarantined Mod", "1.0.0", StatusKind::Quarantined, &[]),
-            manifest_entry("Other Mod", "1.0.0", StatusKind::Other, &[]),
+            manifest_entry("Other Mod", "1.0.0", StatusKind::Deferred, &[]),
         ];
         let app = app_with_catalog(mods, manifest);
         let raw = render_raw(&app, 120, 40);
         let text = raw.join("\n");
         for header in [
             "── ported frameworks · 1 ──",
-            "── my mods · 4 ──",
+            "── my mods · 3 ──",
             "── other mods · 1 ──",
         ] {
             assert!(text.contains(header), "section header missing: {header}\n{text}");
@@ -7087,8 +7062,6 @@ mod tests {
             "◆ framework",
             "● installed",
             "◇ deferred",
-            "✕ quarantined",
-            "○ other",
         ] {
             assert!(text.contains(badge), "state badge missing: {badge}\n{text}");
         }
@@ -7664,7 +7637,7 @@ mod tests {
     }
     #[test]
     fn nexus_versions_overlay_highlights_installed_version() {
-        let mut entry = manifest_entry("Equipment-EX", "1.3.1", StatusKind::Deferred, &[]);
+        let mut entry = manifest_entry("Equipment-EX", "1.3.1", StatusKind::Installed, &[]);
         entry.installed_version = Some("1.2.9".into());
         let mut app = app_with_fixture(
             fixture_mod(6945, "Equipment-EX", "1.3.3", "Outfit manager."),

@@ -1,0 +1,1276 @@
+diff --git a/lib/Support/Spdlog/SpdlogProvider.cpp b/lib/Support/Spdlog/SpdlogProvider.cpp
+index f129764..1ed05a2 100644
+--- a/lib/Support/Spdlog/SpdlogProvider.cpp
++++ b/lib/Support/Spdlog/SpdlogProvider.cpp
+@@ -102,6 +102,7 @@ void Support::SpdlogProvider::LogInfo(const std::string_view& aMessage)
+         if (OpenLog())
+         {
+             m_logFile << "[INFO] " << aMessage << '\n';
++            m_logFile.flush();
+         }
+     }
+ #else
+@@ -149,6 +150,7 @@ void Support::SpdlogProvider::LogDebug(const std::string_view& aMessage)
+         if (OpenLog())
+         {
+             m_logFile << "[DEBUG] " << aMessage << '\n';
++            m_logFile.flush();
+         }
+     }
+ #else
+diff --git a/src/App/Archives/ArchiveService.cpp b/src/App/Archives/ArchiveService.cpp
+index 6915a9c..74ee7a4 100644
+--- a/src/App/Archives/ArchiveService.cpp
++++ b/src/App/Archives/ArchiveService.cpp
+@@ -172,7 +172,7 @@ Red::ArchiveGroup& App::ArchiveService::ResolveArchiveGroup(Red::ResourceDepot*
+ 
+     auto firstNonModGroup = std::find_if(aDepot->groups.begin(), aDepot->groups.end(),
+                                          [](const Red::ArchiveGroup& aGroup) {
+-                                             return aGroup.scope != Red::ArchiveScope::Mod;
++                                             return aGroup.scope != ModArchiveScope;
+                                          });
+     auto firstNonModGroupIndex = firstNonModGroup - aDepot->groups.begin();
+ 
+@@ -180,7 +180,7 @@ Red::ArchiveGroup& App::ArchiveService::ResolveArchiveGroup(Red::ResourceDepot*
+ 
+     auto& group = aDepot->groups[firstNonModGroupIndex];
+     group.basePath = aBasePath;
+-    group.scope = Red::ArchiveScope::Mod;
++    group.scope = ModArchiveScope;
+ 
+     return group;
+ }
+diff --git a/src/App/Archives/ArchiveService.hpp b/src/App/Archives/ArchiveService.hpp
+index 8a4c74a..d949834 100644
+--- a/src/App/Archives/ArchiveService.hpp
++++ b/src/App/Archives/ArchiveService.hpp
+@@ -7,6 +7,9 @@
+ 
+ namespace App
+ {
++// Epic 2.5: the engine marks its mod archive group with scope 6 (the old RED4ext.SDK enum value is 4).
++inline constexpr auto ModArchiveScope = static_cast<Red::ArchiveScope>(6);
++
+ class ArchiveService
+     : public Core::Feature
+     , public Core::HookingAgent
+diff --git a/src/App/Extensions/Attachment/Extension.cpp b/src/App/Extensions/Attachment/Extension.cpp
+index 0956fae..6fb7725 100644
+--- a/src/App/Extensions/Attachment/Extension.cpp
++++ b/src/App/Extensions/Attachment/Extension.cpp
+@@ -3,6 +3,11 @@
+ #include "Red/ItemObject.hpp"
+ #include "Red/TweakDB.hpp"
+ 
++#if defined(__APPLE__)
++#include <atomic>
++#include <cstdio>
++#endif
++
+ namespace
+ {
+ constexpr auto ExtensionName = "EntityAttachment";
+@@ -21,6 +26,78 @@ constexpr auto HideInnerSleevesSuffixValue = "Part";
+ constexpr auto ShowInnerSleevesSuffixValue = "Full";
+ 
+ constexpr auto EmptyAppearanceName = Red::CName("empty_appearance_default");
++
++#if defined(__APPLE__)
++// Epic 2.5 macOS wardrobe freeze (2026-12-19, freeze samples out/freeze-samples/freeze-1938*.txt):
++// ITransactionSystem::FindSlotData (vtable +0x450 = 0x101453a3c) looks up the owner's gameAttachmentSlots
++// component (0x101444250) and read-locks its byte lock at +0x100 (bit 7 = writer, low 7 bits = readers;
++// read 0x1000015b8 waits while bit 7 is set, write 0x1000015e0). The game calls GetSuffixes - hooked by
++// GarmentExtension::OnResolveSuffixes - while the SAME thread holds that write lock (0x1010a0a38 write-locks,
++// then 0x1010a0a9c -> ... -> GetSuffixes), so a blocking FindSlotData from the hook waits on itself forever.
++// SlotsReadGuard resolves the component exactly as FindSlotData does and takes a reader without waiting;
++// FindSlotData is only called while that reader is held, so it can never block on a writer.
++using SlotsLookupFn = Red::Handle<Red::ISerializable> (*)(Red::ITransactionSystem*, Red::Entity*);
++
++SlotsLookupFn ResolveSlotsLookup(Red::ITransactionSystem* aTransactionSystem)
++{
++    static const SlotsLookupFn s_lookup = [aTransactionSystem]() -> SlotsLookupFn
++    {
++        const auto* vtable = *reinterpret_cast<const uintptr_t* const*>(aTransactionSystem);
++        const auto* code = reinterpret_cast<const uint32_t*>(vtable[0x450 / sizeof(uintptr_t)]);
++        // FindSlotData prologue: +0x10 mov x19, x2 ; +0x14 mov x8, sp ; +0x18 bl <component lookup>
++        if (code[4] != 0xAA0203F3 || code[5] != 0x910003E8 || (code[6] & 0xFC000000) != 0x94000000)
++        {
++            std::fprintf(stderr, "[axl] FindSlotData prologue not recognised; inner-sleeves checks are skipped\n");
++            return nullptr;
++        }
++        const auto imm26 = static_cast<int32_t>(code[6] << 6) >> 6;
++        return reinterpret_cast<SlotsLookupFn>(reinterpret_cast<uintptr_t>(&code[6]) +
++                                               static_cast<intptr_t>(imm26) * 4);
++    }();
++    return s_lookup;
++}
++
++struct SlotsReadGuard
++{
++    Red::Handle<Red::ISerializable> component;
++    uint8_t* lock = nullptr;
++
++    // True when FindSlotData can be called without blocking (reader held, or no slots component).
++    bool Acquire(Red::ITransactionSystem* aTransactionSystem, Red::Entity* aOwner)
++    {
++        const auto lookup = ResolveSlotsLookup(aTransactionSystem);
++        if (!lookup || !aOwner)
++            return false;
++
++        component = lookup(aTransactionSystem, aOwner);
++        if (!component)
++            return true; // FindSlotData returns early without locking when there is no component
++
++        static const auto s_slotsType = Red::CRTTISystem::Get()->GetClass("gameAttachmentSlots");
++        if (!s_slotsType || s_slotsType->GetSize() != 0x118 || !component->GetType()->IsA(s_slotsType))
++            return false;
++
++        auto* byte = reinterpret_cast<uint8_t*>(component.instance) + 0x100;
++        auto value = __atomic_load_n(byte, __ATOMIC_ACQUIRE);
++        while (!(value & 0x80) && (value & 0x7F) != 0x7F)
++        {
++            if (__atomic_compare_exchange_n(byte, &value, static_cast<uint8_t>(value + 1), true, __ATOMIC_ACQ_REL,
++                                            __ATOMIC_ACQUIRE))
++            {
++                lock = byte;
++                return true;
++            }
++        }
++        return false; // write-locked (possibly by this very thread): do not wait
++    }
++
++    ~SlotsReadGuard()
++    {
++        if (lock)
++            __atomic_fetch_sub(lock, 1, __ATOMIC_ACQ_REL);
++    }
++};
++#endif
+ }
+ 
+ std::string_view App::AttachmentExtension::GetName()
+@@ -271,7 +348,10 @@ void App::AttachmentExtension::ApplyInnerSleevesSuffix(Red::CString& aSuffixes,
+     if (!suffixIDs || !suffixIDs->Contains(InnerSleevesSuffix))
+         return;
+ 
++    s_visualTagUnknown = false;
+     const std::string_view desired = GetInnerSleevesSuffix(aOwner, aItemID);
++    if (s_visualTagUnknown)
++        return; // slots write-locked: keep the game's own suffix rather than guess
+     const std::string_view other = desired == HideInnerSleevesSuffixValue ? ShowInnerSleevesSuffixValue
+                                                                           : HideInnerSleevesSuffixValue;
+ 
+@@ -396,11 +476,33 @@ bool App::AttachmentExtension::IsVisualTagActive(Red::ITransactionSystem* aTrans
+                                                  Red::TweakDBID aSlotID, Red::CName aVisualTag,
+                                                  Red::TweakDBID aEquippedItemID)
+ {
++#if defined(__APPLE__)
++    Red::AttachmentSlotData* slotData = nullptr;
++    {
++        SlotsReadGuard guard;
++        if (!guard.Acquire(aTransactionSystem, aOwner.instance))
++        {
++            s_visualTagUnknown = true;
++            static std::atomic<uint32_t> s_skips{0};
++            const auto skips = ++s_skips;
++            if (skips == 1 || skips % 100 == 0)
++                std::fprintf(stderr, "[axl] visual-tag check skipped: attachment slots write-locked (%u so far)\n",
++                             skips);
++            return false;
++        }
++        slotData = aTransactionSystem->FindSlotData(aOwner,
++                                                    [aSlotID](const Red::AttachmentSlotData& aSlotData)
++                                                    {
++                                                        return aSlotData.slotID == aSlotID;
++                                                    });
++    }
++#else
+     auto slotData = aTransactionSystem->FindSlotData(aOwner,
+                                                      [aSlotID](const Red::AttachmentSlotData& aSlotData)
+                                                      {
+                                                          return aSlotData.slotID == aSlotID;
+                                                      });
++#endif
+     if (slotData)
+     {
+ #ifndef NDEBUG
+diff --git a/src/App/Extensions/Attachment/Extension.hpp b/src/App/Extensions/Attachment/Extension.hpp
+index d7397b6..2ce5692 100644
+--- a/src/App/Extensions/Attachment/Extension.hpp
++++ b/src/App/Extensions/Attachment/Extension.hpp
+@@ -61,6 +61,9 @@ private:
+                                   Red::TweakDBID aSlotID, Red::CName aVisualTag, Red::TweakDBID aEquippedItemID);
+ 
+     static inline thread_local bool s_skipVisualTagCheck = false;
++    // macOS: set when a visual-tag check could not run because the owner's attachment slots were
++    // write-locked (see SlotsReadGuard in Extension.cpp); suffix callers then keep the game's value.
++    static inline thread_local bool s_visualTagUnknown = false;
+     static inline Core::Map<Red::TweakDBID, Core::Set<Red::TweakDBID>> s_dependentSlots;
+     static inline Core::Map<Red::TweakDBID, Core::Set<Red::TweakDBID>> s_extraSlots;
+     static inline Core::Map<Red::TweakDBID, Red::TweakDBID> s_baseSlots;
+diff --git a/src/App/Extensions/Customization/Extension.cpp b/src/App/Extensions/Customization/Extension.cpp
+index 0f9be7d..02b225b 100644
+--- a/src/App/Extensions/Customization/Extension.cpp
++++ b/src/App/Extensions/Customization/Extension.cpp
+@@ -215,6 +215,17 @@ void App::CustomizationExtension::OnGetAppearances(Red::gameuiICharacterCustomiz
+     }
+ }
+ 
++namespace
++{
++// macOS passes the descriptors as raw begin/end pointers. Reject a null endpoint or an inverted span before
++// iterating: Red::Range::operator bool() (Red/Common.hpp) only compares begin != end, so a null begin with a
++// non-null end looks like a valid range and ApplyAppOverride hashes a descriptor at address 0 (SIGSEGV).
++bool IsValidAppearanceRange(const Red::Range<Red::AppearanceDescriptor>& aRange)
++{
++    return aRange.beginPtr && aRange.endPtr && aRange.beginPtr <= aRange.endPtr;
++}
++}
++
+ #ifdef __APPLE__
+ void App::CustomizationExtension::OnChangeAppearance(App::AppearanceChangerSystem& aSystem,
+                                                      Red::AppearanceChangeRequest* aRequest, uintptr_t, uintptr_t)
+@@ -223,6 +234,9 @@ void App::CustomizationExtension::OnChangeAppearance(App::AppearanceChangerSyste
+                                                      Red::AppearanceChangeRequest* aRequest, uintptr_t a3)
+ #endif
+ {
++    if (!aRequest)
++        return;
++
+     if (/*m_customizationActive &&*/ !m_customAppOverrides.empty())
+     {
+         if (aRequest->oldAppearance)
+@@ -259,21 +273,33 @@ void App::CustomizationExtension::OnChangeAppearances(App::AppearanceChangerSyst
+ #endif
+     if (/*m_customizationActive &&*/ !m_customAppOverrides.empty())
+     {
+-        if (aOldApp)
++        if (IsValidAppearanceRange(aOldApp))
+         {
+             for (auto& app : aOldApp)
+             {
+                 ApplyAppOverride(app);
+             }
+         }
++        else if (aOldApp.beginPtr || aOldApp.endPtr)
++        {
++            LogWarning("[{}] Skipped invalid old appearance range ({:#x}..{:#x}).", ExtensionName,
++                       reinterpret_cast<uintptr_t>(aOldApp.beginPtr),
++                       reinterpret_cast<uintptr_t>(aOldApp.endPtr));
++        }
+ 
+-        if (aNewApp)
++        if (IsValidAppearanceRange(aNewApp))
+         {
+             for (auto& app : aNewApp)
+             {
+                 ApplyAppOverride(app);
+             }
+         }
++        else if (aNewApp.beginPtr || aNewApp.endPtr)
++        {
++            LogWarning("[{}] Skipped invalid new appearance range ({:#x}..{:#x}).", ExtensionName,
++                       reinterpret_cast<uintptr_t>(aNewApp.beginPtr),
++                       reinterpret_cast<uintptr_t>(aNewApp.endPtr));
++        }
+     }
+ }
+ 
+diff --git a/src/App/Extensions/ExtensionLoader.cpp b/src/App/Extensions/ExtensionLoader.cpp
+index 67705f9..d102d32 100644
+--- a/src/App/Extensions/ExtensionLoader.cpp
++++ b/src/App/Extensions/ExtensionLoader.cpp
+@@ -1,6 +1,7 @@
+ #include "ExtensionLoader.hpp"
+ 
+ #include <cstdlib>
++#include "App/Archives/ArchiveService.hpp"
+ #include "App/Utils/Str.hpp"
+ 
+ App::ExtensionLoader::ExtensionLoader(std::filesystem::path aBundleDir, std::wstring aConfigExt)
+@@ -41,7 +42,7 @@ void App::ExtensionLoader::Configure()
+ 
+             for (const auto& group : depot->groups | std::views::reverse)
+             {
+-                if (group.scope == Red::ArchiveScope::Mod)
++                if (group.scope == App::ModArchiveScope)
+                 {
+                     if (group.basePath.Length() > 0)
+                     {
+diff --git a/src/App/Extensions/ExtensionService.cpp b/src/App/Extensions/ExtensionService.cpp
+index 4bc358b..0197e3b 100644
+--- a/src/App/Extensions/ExtensionService.cpp
++++ b/src/App/Extensions/ExtensionService.cpp
+@@ -20,6 +20,41 @@
+ #include "Red/ResourceLoader.hpp"
+ #include "Red/TweakDB.hpp"
+ 
++#if defined(__APPLE__)
++#include <cstdlib>
++#include <cstring>
++#endif
++
++namespace
++{
++// ARCHIVEXL_MAC_NO_EXTENSIONS=Name[,Name*]: comma-separated extension names (see OnBootstrap). A listed
++// extension is not registered this boot; used to bisect which extension a load-time fault belongs to.
++bool MacSkipExtension(const char* aName)
++{
++#if defined(__APPLE__)
++    const char* list = std::getenv("ARCHIVEXL_MAC_NO_EXTENSIONS");
++    if (list == nullptr || list[0] == '\0')
++    {
++        return false;
++    }
++
++    const auto len = std::strlen(aName);
++    for (const char* cursor = list; (cursor = std::strstr(cursor, aName)) != nullptr; ++cursor)
++    {
++        const bool leftOk = cursor == list || cursor[-1] == ',';
++        const bool rightOk = cursor[len] == '\0' || cursor[len] == ',';
++        if (leftOk && rightOk)
++        {
++            return true;
++        }
++    }
++#else
++    (void)aName;
++#endif
++    return false;
++}
++}
++
+ App::ExtensionService::ExtensionService(std::filesystem::path aBundleDir)
+     : m_bundleDir(std::move(aBundleDir))
+ {
+@@ -29,22 +64,61 @@ void App::ExtensionService::OnBootstrap()
+ {
+     m_loader = Core::MakeUnique<ExtensionLoader>(m_bundleDir, L".xl");
+ 
+-    m_loader->Add<ResourceMetaExtension>();
+-    m_loader->Add<ResourceLinkExtension>();
+-    m_loader->Add<ResourcePatchExtension>();
+-    m_loader->Add<MeshExtension>();
+-    m_loader->Add<FactoryIndexExtension>();
+-    m_loader->Add<LocalizationExtension>();
+-    m_loader->Add<JournalExtension>();
+-    m_loader->Add<AnimationExtension>();
+-    m_loader->Add<TransmogExtension>();
+-    m_loader->Add<AttachmentExtension>();
+-    m_loader->Add<CustomizationExtension>();
+-    m_loader->Add<GarmentExtension>();
+-    m_loader->Add<PuppetStateExtension>();
++#if defined(__APPLE__)
++    // Epic 2.5 (2026-12-19): QuestPhase is fail-closed off on this build. PatchPhase pushes a hand-built
++    // questPhaseNodeDefinition plus socket connections into the live quest graph using the vendored pre-2.5
++    // SDK layouts (questGraphDefinition/questNodeDefinition/questSocketDefinition), which are unverified on
++    // 2.5 (the same family of layout drift as worldStreamingSector/inkWidgetLibraryResource). On the first
++    // real save load the 32 configured phases (darkfuture, they_will_remember) merged "cleanly" and the
++    // engine then exited fatally mid-load: no macOS crash report, quest restore never reached
++    // (QuestsSystem_OnGameRestored 0 hits), death ~5 s after the merge lines. The 2.5 layouts must be
++    // validated against the game RTTI (like WorldStreaming's IsSectorLayoutValid) before this runs again.
++    // Opt back in for verification work with ARCHIVEXL_MAC_QUESTPHASE=1.
++    if (std::getenv("ARCHIVEXL_MAC_QUESTPHASE") != nullptr && !MacSkipExtension("QuestPhase"))
++    {
++        m_loader->Add<QuestPhaseExtension>();
++    }
++    else
++    {
++        LogWarning("QuestPhase: phase merging is disabled on this build "
++                   "(unverified Epic 2.5 quest graph layouts; ARCHIVEXL_MAC_QUESTPHASE=1 to test).");
++    }
++#else
+     m_loader->Add<QuestPhaseExtension>();
+-    m_loader->Add<WorldStreamingExtension>();
+-    m_loader->Add<InkSpawnerExtension>();
++#endif
++
++    // macOS bisection gate (mirrors Codeware's CODEWARE_MAC_NOHOOKS): ARCHIVEXL_MAC_NO_EXTENSIONS is a
++    // comma-separated list of the extension names below; the named extensions are not registered this boot.
++    if (!MacSkipExtension("ResourceMeta"))
++        m_loader->Add<ResourceMetaExtension>();
++    if (!MacSkipExtension("ResourceLink"))
++        m_loader->Add<ResourceLinkExtension>();
++    if (!MacSkipExtension("ResourcePatch"))
++        m_loader->Add<ResourcePatchExtension>();
++    if (!MacSkipExtension("Mesh"))
++        m_loader->Add<MeshExtension>();
++    if (!MacSkipExtension("FactoryIndex"))
++        m_loader->Add<FactoryIndexExtension>();
++    if (!MacSkipExtension("Localization"))
++        m_loader->Add<LocalizationExtension>();
++    if (!MacSkipExtension("Journal"))
++        m_loader->Add<JournalExtension>();
++    if (!MacSkipExtension("Animation"))
++        m_loader->Add<AnimationExtension>();
++    if (!MacSkipExtension("Transmog"))
++        m_loader->Add<TransmogExtension>();
++    if (!MacSkipExtension("Attachment"))
++        m_loader->Add<AttachmentExtension>();
++    if (!MacSkipExtension("Customization"))
++        m_loader->Add<CustomizationExtension>();
++    if (!MacSkipExtension("Garment"))
++        m_loader->Add<GarmentExtension>();
++    if (!MacSkipExtension("PuppetState"))
++        m_loader->Add<PuppetStateExtension>();
++    if (!MacSkipExtension("WorldStreaming"))
++        m_loader->Add<WorldStreamingExtension>();
++    if (!MacSkipExtension("InkSpawner"))
++        m_loader->Add<InkSpawnerExtension>();
+ 
+     HookOnceAfter<Raw::GameApplication::InitResourceDepot>([&]() {
+         m_loader->Configure();
+diff --git a/src/App/Extensions/WorldStreaming/Extension.cpp b/src/App/Extensions/WorldStreaming/Extension.cpp
+index 55f9491..cf132cd 100644
+--- a/src/App/Extensions/WorldStreaming/Extension.cpp
++++ b/src/App/Extensions/WorldStreaming/Extension.cpp
+@@ -3,6 +3,11 @@
+ #include "Red/Common.hpp"
+ #include "Red/CommunitySystem.hpp"
+ 
++#if defined(__APPLE__)
++#include <cstdlib>
++#include <cstring>
++#endif
++
+ namespace
+ {
+ constexpr auto ExtensionName = "WorldStreaming";
+@@ -36,12 +41,184 @@ bool IsDestructibleNodeLayoutValid()
+                                                        cookedInstanceTransforms);
+     return s_valid;
+ }
++
++// Epic 2.5 sector layout: worldStreamingSector is 0xE8, compiled is the 0x68-byte worldCompiledSector at +0x40,
++// node setups are worldCompiledNodeInstanceSetupInfo (0x90) and node definitions live in the node buffer at +0x30.
++bool IsSectorLayoutValid()
++{
++    static const bool s_valid = []() {
++        auto* rtti = Red::CRTTISystem::Get();
++        if (!rtti)
++            return false;
++
++        auto* sector = rtti->GetClass(Red::CName("worldStreamingSector"));
++        auto* compiled = rtti->GetClass(Red::CName("worldCompiledSector"));
++        auto* setupBuffer = rtti->GetClass(Red::CName("worldCompiledNodeInstanceSetupInfoBuffer"));
++        auto* setup = rtti->GetClass(Red::CName("worldCompiledNodeInstanceSetupInfo"));
++        if (!sector || !compiled || !setupBuffer || !setup)
++            return false;
++
++        return sector->GetSize() == 0xE8 && compiled->GetSize() == 0x68 &&
++               setupBuffer->GetSize() == 0x30 && setup->GetSize() == 0x90 &&
++               Red::HasPropertyAt<Red::worldStreamingSector>(Red::CName("localInplaceResource"), 0xA8) &&
++               Red::HasPropertyAt<Red::worldStreamingSector>(Red::CName("externInplaceResource"), 0xC8) &&
++               Red::HasPropertyAt<Red::worldStreamingSector>(Red::CName("level"), 0xE0) &&
++               Red::HasPropertyAt<Red::worldStreamingSector>(Red::CName("category"), 0xE1);
++    }();
++    return s_valid;
++}
++
++// The pre-2.5 collision-node offsets are stale on Epic 2.5; fail closed rather than reading actor/shape arrays at
++// the wrong locations until the 2.5 collision layout is implemented.
++bool IsCollisionNodeLayoutValid()
++{
++    static const bool s_valid = []() {
++        auto* type = Red::GetClass<Red::worldCollisionNode>();
++        return type && type->GetSize() == sizeof(Red::worldCollisionNode) &&
++               RED_FIELD_MATCHES_RTTI(Red::worldCollisionNode, compiledData);
++    }();
++    return s_valid;
++}
++
++void DisableNodeSetup(Red::CompiledNodeInstanceSetupInfo* aNodeSetup)
++{
++    aNodeSetup->transform.position.Z = -2000;
++    aNodeSetup->scale.X = 0;
++    aNodeSetup->scale.Y = 0;
++    aNodeSetup->scale.Z = 0;
++    aNodeSetup->globalNodeID = 0;
++    aNodeSetup->node = s_dummyNode.instance;
++}
++
++// Hide a node without replacing its definition. The engine picks the node-instance class from the
++// sector data, not from the node object, so a cooked node's instance keeps reading its cooked layout
++// (worldCookedMeshNode::cookedData +0x40, cookedElementSize +0x50) from whatever setup->node holds.
++// Swapping in s_dummyNode (a plain worldStaticMeshNode) made it read meshAppearance ("default") as a
++// pointer: the 2026-12-19 save-load crash at Cyberpunk2077+0x49d03bc, Weeee node #1390
++// (worldCookedStaticMeshNode, innerNodeIndex 495) in exterior_-12_10_0_1. Upstream likewise never
++// swaps mesh nodes; it zeroes the scale.
++void HideNodeSetup(Red::CompiledNodeInstanceSetupInfo* aNodeSetup)
++{
++    aNodeSetup->transform.position.Z = -2000;
++    aNodeSetup->scale.X = 0;
++    aNodeSetup->scale.Y = 0;
++    aNodeSetup->scale.Z = 0;
++}
++
++// worldCookedNode covers worldCookedMeshNode/worldCookedStaticMeshNode, the cooked proxy meshes and
++// worldInstancedMeshNode: their node instances read node-type-specific data from setup->node.
++bool IsCookedNode(Red::worldNode* aNode)
++{
++    static const auto s_cookedNodeType = Red::CRTTISystem::Get()->GetClass("worldCookedNode");
++    return s_cookedNodeType && aNode && aNode->GetType()->IsA(s_cookedNodeType);
++}
++
++// Epic 2.5 native layouts used below, verified 2026-12-19 against the game binary and the current
++// RED4ext.SDK headers (worldInstancedMeshNode.hpp, worldCookedMeshNode.hpp, NativeTypes.hpp
++// rend::RenderProxyTransform). The vendored SDK's world::InstancedMeshNode is pre-2.5 and is not used.
++//   setup +0x80                      innerNodeIndex (0x104a66eb0 copies it into the node instance)
++//   worldInstancedMeshNode (0x98)    +0x38 cookedWorldTransformsBuffer {data +0x00, byte size +0x08}
++//                                    +0x60 runtime transform DynArray (count +0x6C)
++//                                    +0x80 transformRanges DynArray<{u16 start, u16 num}> (count +0x8C)
++//   rend::RenderProxyTransform       0x30 bytes, Vector3 scale at +0x20
++//   worldCookedMeshNode (0x58)       +0x40 cookedData DynArray<u8> (byte count +0x4C), +0x50 cookedElementSize;
++//                                    each inner record starts with its RaRef<CMesh> path hash
++uint32_t GetInnerNodeIndex(const Red::CompiledNodeInstanceSetupInfo* aNodeSetup)
++{
++    return *reinterpret_cast<const uint32_t*>(reinterpret_cast<const uint8_t*>(aNodeSetup) + 0x80);
++}
++
++bool IsNativeLayout(Red::worldNode* aNode, const char* aClassName, uint32_t aSize)
++{
++    auto* type = Red::CRTTISystem::Get()->GetClass(aClassName);
++    return type && aNode && type->GetSize() == aSize && aNode->GetType()->IsA(type);
++}
++
++// Instances are drawn from their own RenderProxyTransforms (getter 0x1049c8884), not from the node setup,
++// so zero the scale of every transform in the inner node's range (as upstream does). Returns the number of
++// transforms hidden, or -1 when the layout cannot be confirmed (nothing is written).
++int32_t HideInstancedMeshInnerNode(Red::worldNode* aNode, uint32_t aInnerIndex)
++{
++    if (!IsNativeLayout(aNode, "worldInstancedMeshNode", 0x98))
++        return -1;
++
++    auto* type = Red::CRTTISystem::Get()->GetClass("worldInstancedMeshNode");
++    auto* prop = type->GetProperty("cookedWorldTransformsBuffer");
++    if (!prop || prop->valueOffset != 0x38)
++        return -1;
++
++    auto* base = reinterpret_cast<uint8_t*>(aNode);
++
++    // A non-empty runtime array replaces the cooked buffer for every inner node and is not indexable per
++    // inner node: refuse rather than hide the whole node.
++    if (*reinterpret_cast<uint32_t*>(base + 0x6C) != 0)
++        return -1;
++
++    auto* ranges = *reinterpret_cast<uint8_t**>(base + 0x80);
++    const auto rangeCount = *reinterpret_cast<uint32_t*>(base + 0x8C);
++    if (!ranges || aInnerIndex >= rangeCount)
++        return -1;
++
++    const auto start = *reinterpret_cast<uint16_t*>(ranges + aInnerIndex * 4);
++    const auto count = *reinterpret_cast<uint16_t*>(ranges + aInnerIndex * 4 + 2);
++
++    auto* transforms = *reinterpret_cast<uint8_t**>(base + 0x38);
++    const auto byteSize = *reinterpret_cast<uint32_t*>(base + 0x40);
++    if (!transforms || (static_cast<size_t>(start) + count) * 0x30 > byteSize)
++        return -1;
++
++    for (uint32_t i = 0; i < count; ++i)
++    {
++        auto* scale = reinterpret_cast<float*>(transforms + (start + i) * 0x30 + 0x20);
++        scale[0] = 0;
++        scale[1] = 0;
++        scale[2] = 0;
++    }
++
++    return count;
++}
++
++// The cooked mesh instance (slot 45, 0x1049d0364) reads the inner record's mesh path and skips attaching a
++// mesh when it is 0 (cbz after 0x101a259e0), so clearing the path hides exactly this inner node.
++bool HideCookedMeshInnerNode(Red::worldNode* aNode, uint32_t aInnerIndex)
++{
++    if (!IsNativeLayout(aNode, "worldCookedMeshNode", 0x58))
++        return false;
++
++    auto* base = reinterpret_cast<uint8_t*>(aNode);
++    auto* records = *reinterpret_cast<uint8_t**>(base + 0x40);
++    const auto byteCount = *reinterpret_cast<uint32_t*>(base + 0x4C);
++    const auto stride = *reinterpret_cast<uint32_t*>(base + 0x50);
++    if (!records || stride < sizeof(uint64_t) || (static_cast<size_t>(aInnerIndex) + 1) * stride > byteCount)
++        return false;
++
++    std::memset(records + static_cast<size_t>(aInnerIndex) * stride, 0, sizeof(uint64_t));
++    return true;
++}
+ }
+ 
+ bool App::WorldStreamingExtension::Load()
+ {
++#if defined(__APPLE__)
++    // AIWorkspotManager::RegisterSpots: OnRegisterSpots replaces the game function and reads/writes the
++    // manager's spot array through pre-2.5 offsets (AIWorkspotManager::Spots,
++    // SortedArray<AISpotPersistentData>) that are not validated for Epic 2.5. It stays off on this build
++    // (no installed mod declares .xl workspots, so the feature is inert); opt in with
++    // ARCHIVEXL_MAC_SPOTS_HOOK=1 after validating those layouts. It was once blamed for the 2026-12-19
++    // save-load crash; that crash is the sector-deletion dummy-node swap (see HideNodeSetup) and also
++    // happened with this hook off. ARCHIVEXL_MAC_NO_SECTOR_HOOK=1 skips the sector PostLoad hook.
++    if (std::getenv("ARCHIVEXL_MAC_SPOTS_HOOK") != nullptr)
++    {
++        Hook<Raw::AIWorkspotManager::RegisterSpots>(&OnRegisterSpots).OrThrow();
++    }
++    if (std::getenv("ARCHIVEXL_MAC_NO_SECTOR_HOOK") == nullptr)
++    {
++        HookAfter<Raw::StreamingSector::PostLoad>(&OnSectorPostLoad).OrThrow();
++    }
++#else
+     HookAfter<Raw::StreamingSector::PostLoad>(&OnSectorPostLoad).OrThrow();
+     Hook<Raw::AIWorkspotManager::RegisterSpots>(&OnRegisterSpots).OrThrow();
++#endif
+ 
+     s_dummyNode = Red::MakeHandle<Red::worldStaticMeshNode>();
+     s_dummyNode->isVisibleInGame = false;
+@@ -119,6 +296,42 @@ void App::WorldStreamingExtension::PostConfigure()
+ {
+     // ResourcePatchExtension::ClearTarget(MainWorldResource);
+ 
++#if defined(__APPLE__)
++    // Epic 2.5: streaming-block merging is ON. The merge writes worldStreamingWorld.blockRefs (@0x60,
++    // rRef 0x18) and the 2.5 RTTI matches the SDK (worldStreamingWorld 0x200, worldStreamingBlock 0x58,
++    // descriptor 0x60). It was gated off on 2026-12-19 as a save-load crash suspect; that crash was
++    // later proven to be the sector-deletion dummy-node swap (see HideNodeSetup) — the 16:55 run
++    // crashed identically with every block skipped. Set ARCHIVEXL_MAC_NO_STREAMING_BLOCKS=1 to skip
++    // block merging for bisection.
++    if (std::getenv("ARCHIVEXL_MAC_NO_STREAMING_BLOCKS") == nullptr)
++    {
++        for (auto& unit : m_configs)
++        {
++            for (auto& blockPathStr : unit.blocks)
++            {
++                ResourcePatchExtension::RegisterPatch(MainWorldResource, blockPathStr.data());
++            }
++
++            unit.blocks.clear();
++        }
++    }
++    else
++    {
++        auto skipped = 0;
++        for (auto& unit : m_configs)
++        {
++            skipped += static_cast<int>(unit.blocks.size());
++            unit.blocks.clear();
++        }
++
++        if (skipped > 0)
++        {
++            LogWarning("[{}] Skipped {} streaming block(s): block merging is disabled "
++                       "(ARCHIVEXL_MAC_NO_STREAMING_BLOCKS is set).",
++                       ExtensionName, skipped);
++        }
++    }
++#else
+     for (auto& unit : m_configs)
+     {
+         for (auto& blockPathStr : unit.blocks)
+@@ -128,6 +341,7 @@ void App::WorldStreamingExtension::PostConfigure()
+ 
+         unit.blocks.clear();
+     }
++#endif
+ }
+ 
+ void App::WorldStreamingExtension::OnSectorPostLoad(Red::world::StreamingSector* aSector, uint64_t)
+@@ -170,8 +384,15 @@ void App::WorldStreamingExtension::OnSectorPostLoad(Red::world::StreamingSector*
+ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSector,
+                                                const App::WorldSectorMod& aSectorMod)
+ {
++    if (!IsSectorLayoutValid())
++    {
++        LogError("[{}] {}: worldStreamingSector layout mismatch (Epic 2.5 layout required), sector is not patched.",
++                 ExtensionName, aSectorMod.mod);
++        return false;
++    }
++
+     auto& buffer = Raw::StreamingSector::NodeBuffer::Ref(aSector);
+-    auto nodeCount = buffer.nodeSetups.GetInstanceCount();
++    const auto nodeCount = buffer.GetNodeCount();
+ 
+     if (nodeCount != aSectorMod.expectedNodes)
+     {
+@@ -180,46 +401,88 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+         return false;
+     }
+ 
++    auto resolveNode = [&](int64_t aIndex, Red::CompiledNodeInstanceSetupInfo*& aSetup,
++                           Red::worldNode*& aDefinition) -> bool
++    {
++        aSetup = buffer.GetNodeSetup(aIndex);
++        if (!aSetup)
++        {
++            LogError(R"([{}] {}: Node #{} is outside the target sector's {} node setup(s).)",
++                     ExtensionName, aSectorMod.mod, aIndex, nodeCount);
++            return false;
++        }
++
++        aDefinition = buffer.GetNodeDefinition(*aSetup);
++        if (!aDefinition)
++        {
++            LogError(R"([{}] {}: Node #{} has an invalid node index for buffer version {}.)",
++                     ExtensionName, aSectorMod.mod, aIndex, buffer.buffer.version);
++            return false;
++        }
++
++        return true;
++    };
++
+     bool nodeValidationPassed = true;
+ 
+     for (const auto& nodeMutation : aSectorMod.nodeMutations)
+     {
+-        auto* nodeSetup = buffer.nodeSetups.GetInstance(nodeMutation.nodeIndex);
+-        auto* nodeDefinition = buffer.nodes[nodeSetup->nodeIndex].instance;
++        Red::CompiledNodeInstanceSetupInfo* nodeSetup = nullptr;
++        Red::worldNode* nodeDefinition = nullptr;
++        if (!resolveNode(nodeMutation.nodeIndex, nodeSetup, nodeDefinition))
++        {
++            nodeValidationPassed = false;
++            continue;
++        }
+ 
+-        if (nodeMutation.nodeType != nodeDefinition->GetNativeType()->name)
++        auto* nodeType = nodeDefinition->GetNativeType();
++        if (!nodeType)
++        {
++            LogError(R"([{}] {}: The target node #{} has no RTTI type.)",
++                     ExtensionName, aSectorMod.mod, nodeMutation.nodeIndex);
++            nodeValidationPassed = false;
++            continue;
++        }
++
++        if (nodeMutation.nodeType != nodeType->name)
+         {
+             LogError(R"([{}] {}: The target node #{} has type {}, but the mod expects {}.)",
+                      ExtensionName, aSectorMod.mod,
+                      nodeMutation.nodeIndex,
+-                     nodeDefinition->GetNativeType()->name.ToString(),
++                     nodeType->name.ToString(),
+                      nodeMutation.nodeType.ToString());
+             nodeValidationPassed = false;
+             continue;
+         }
+ 
++        if (nodeMutation.nodeType == InstancedMeshNodeType &&
++            (nodeMutation.modifyResource || nodeMutation.modifyAppearance || nodeMutation.modifyRecordID ||
++             nodeMutation.modifyProxyNodes || !nodeMutation.elementMutations.empty()))
++        {
++            LogError("[{}] {}: worldInstancedMeshNode mutations are not supported on Epic 2.5, node #{} is not patched.",
++                     ExtensionName, aSectorMod.mod, nodeMutation.nodeIndex);
++            nodeValidationPassed = false;
++            continue;
++        }
++
+         if (!nodeMutation.elementMutations.empty())
+         {
+             if (nodeMutation.nodeType == CollisionNodeType)
+             {
+-                auto& actors = Raw::CollisionNode::Actors::Ref(nodeDefinition);
+-                if (actors.GetSize() != nodeMutation.expectedElements)
++                if (!IsCollisionNodeLayoutValid())
+                 {
+-                    LogError(R"([{}] {}: The target node #{} has {} actor(s), but the mod expects {}.)",
+-                             ExtensionName, aSectorMod.mod, nodeMutation.nodeIndex,
+-                             actors.GetSize(), nodeMutation.expectedElements);
++                    LogError("[{}] {}: worldCollisionNode layout mismatch on Epic 2.5, node #{} is not patched.",
++                             ExtensionName, aSectorMod.mod, nodeMutation.nodeIndex);
+                     nodeValidationPassed = false;
+                     continue;
+                 }
+-            }
+-            else if (nodeMutation.nodeType == InstancedMeshNodeType)
+-            {
+-                auto* meshNode = Red::Cast<Red::worldInstancedMeshNode>(nodeDefinition);
+-                if (meshNode->worldTransformsBuffer.numElements != nodeMutation.expectedElements)
++
++                auto& actors = Raw::CollisionNode::Actors::Ref(nodeDefinition);
++                if (actors.GetSize() != nodeMutation.expectedElements)
+                 {
+-                    LogError(R"([{}] {}: The target node #{} has {} instance(s), but the mod expects {}.)",
++                    LogError(R"([{}] {}: The target node #{} has {} actor(s), but the mod expects {}.)",
+                              ExtensionName, aSectorMod.mod, nodeMutation.nodeIndex,
+-                             meshNode->worldTransformsBuffer.numElements, nodeMutation.expectedElements);
++                             actors.GetSize(), nodeMutation.expectedElements);
+                     nodeValidationPassed = false;
+                     continue;
+                 }
+@@ -248,14 +511,28 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+ 
+     for (const auto& nodeDeletion : aSectorMod.nodeDeletions)
+     {
+-        auto* nodeSetup = buffer.nodeSetups.GetInstance(nodeDeletion.nodeIndex);
+-        auto* nodeDefinition = buffer.nodes[nodeSetup->nodeIndex].instance;
++        Red::CompiledNodeInstanceSetupInfo* nodeSetup = nullptr;
++        Red::worldNode* nodeDefinition = nullptr;
++        if (!resolveNode(nodeDeletion.nodeIndex, nodeSetup, nodeDefinition))
++        {
++            nodeValidationPassed = false;
++            continue;
++        }
++
++        auto* nodeType = nodeDefinition->GetNativeType();
++        if (!nodeType)
++        {
++            LogError(R"([{}] {}: The target node #{} has no RTTI type.)",
++                     ExtensionName, aSectorMod.mod, nodeDeletion.nodeIndex);
++            nodeValidationPassed = false;
++            continue;
++        }
+ 
+-        if (nodeDeletion.nodeType != nodeDefinition->GetNativeType()->name)
++        if (nodeDeletion.nodeType != nodeType->name)
+         {
+             LogError(R"([{}] {}: The target node #{} has type {}, but the mod expects {}.)",
+                      ExtensionName, aSectorMod.mod, nodeDeletion.nodeIndex,
+-                     nodeDefinition->GetNativeType()->name.ToString(),
++                     nodeType->name.ToString(),
+                      nodeDeletion.nodeType.ToString());
+             nodeValidationPassed = false;
+             continue;
+@@ -265,6 +542,14 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+         {
+             if (nodeDeletion.nodeType == CollisionNodeType)
+             {
++                if (!IsCollisionNodeLayoutValid())
++                {
++                    LogError("[{}] {}: worldCollisionNode layout mismatch on Epic 2.5, node #{} is not patched.",
++                             ExtensionName, aSectorMod.mod, nodeDeletion.nodeIndex);
++                    nodeValidationPassed = false;
++                    continue;
++                }
++
+                 auto& actors = Raw::CollisionNode::Actors::Ref(nodeDefinition);
+                 if (actors.GetSize() != nodeDeletion.expectedElements)
+                 {
+@@ -308,15 +593,10 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+             }
+             else if (nodeDeletion.nodeType == InstancedMeshNodeType)
+             {
+-                auto* meshNode = Red::Cast<Red::worldInstancedMeshNode>(nodeDefinition);
+-                if (meshNode->worldTransformsBuffer.numElements != nodeDeletion.expectedElements)
+-                {
+-                    LogError(R"([{}] {}: The target node #{} has {} instance(s), but the mod expects {}.)",
+-                             ExtensionName, aSectorMod.mod, nodeDeletion.nodeIndex,
+-                             meshNode->worldTransformsBuffer.numElements, nodeDeletion.expectedElements);
+-                    nodeValidationPassed = false;
+-                    continue;
+-                }
++                LogError("[{}] {}: worldInstancedMeshNode element deletions are not supported on Epic 2.5, node #{} is not patched.",
++                         ExtensionName, aSectorMod.mod, nodeDeletion.nodeIndex);
++                nodeValidationPassed = false;
++                continue;
+             }
+             else if (nodeDeletion.nodeType == InstancedDestructibleNodeType)
+             {
+@@ -347,8 +627,10 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+ 
+     for (const auto& nodeMutation : aSectorMod.nodeMutations)
+     {
+-        auto* nodeSetup = buffer.nodeSetups.GetInstance(nodeMutation.nodeIndex);
+-        auto* nodeDefinition = buffer.nodes[nodeSetup->nodeIndex].instance;
++        Red::CompiledNodeInstanceSetupInfo* nodeSetup = nullptr;
++        Red::worldNode* nodeDefinition = nullptr;
++        if (!resolveNode(nodeMutation.nodeIndex, nodeSetup, nodeDefinition))
++            return false;
+ 
+         if (nodeMutation.modifyPosition)
+         {
+@@ -371,10 +653,6 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+             {
+                 meshDefinition->mesh.path = nodeMutation.resourcePath;
+             }
+-            else if (auto* instancedMeshDefinition = Red::Cast<Red::worldInstancedMeshNode>(nodeDefinition))
+-            {
+-                instancedMeshDefinition->mesh.path = nodeMutation.resourcePath;
+-            }
+             else if (auto* entityDefinition = Red::Cast<Red::worldEntityNode>(nodeDefinition))
+             {
+                 entityDefinition->entityTemplate.path = nodeMutation.resourcePath;
+@@ -415,10 +693,6 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+             {
+                 meshDefinition->meshAppearance = nodeMutation.appearanceName;
+             }
+-            else if (auto* instancedMeshDefinition = Red::Cast<Red::worldInstancedMeshNode>(nodeDefinition))
+-            {
+-                instancedMeshDefinition->meshAppearance = nodeMutation.appearanceName;
+-            }
+             else if (auto* entityDefinition = Red::Cast<Red::worldEntityNode>(nodeDefinition))
+             {
+                 entityDefinition->appearanceName = nodeMutation.appearanceName;
+@@ -465,6 +739,13 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+         {
+             if (nodeMutation.nodeType == CollisionNodeType)
+             {
++                if (!IsCollisionNodeLayoutValid())
++                {
++                    LogError("[{}] {}: worldCollisionNode layout mismatch on Epic 2.5, node #{} is not patched.",
++                             ExtensionName, aSectorMod.mod, nodeMutation.nodeIndex);
++                    return false;
++                }
++
+                 auto& actors = Raw::CollisionNode::Actors::Ref(nodeDefinition);
+                 for (const auto& elementMutation : nodeMutation.elementMutations)
+                 {
+@@ -485,33 +766,20 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+ 
+             if (nodeMutation.nodeType == InstancedMeshNodeType)
+             {
+-                auto* meshNode = Red::Cast<Red::worldInstancedMeshNode>(nodeDefinition);
+-                auto* instances = std::bit_cast<Red::RenderProxyTransformData*>(&meshNode->worldTransformsBuffer.sharedDataBuffer->buffer.buffer.data);
+-                auto startIndex = meshNode->worldTransformsBuffer.startIndex;
+-                for (const auto& elementMutation : nodeMutation.elementMutations)
+-                {
+-                    auto* instance = instances->Get(startIndex + elementMutation.elementIndex);
+-
+-                    if (elementMutation.modifyPosition)
+-                    {
+-                        instance->transform.Position = elementMutation.position;
+-                    }
+-
+-                    if (elementMutation.modifyOrientation)
+-                    {
+-                        instance->transform.Orientation = elementMutation.orientation;
+-                    }
+-
+-                    if (elementMutation.modifyScale)
+-                    {
+-                        instance->scale = elementMutation.scale;
+-                    }
+-                }
+-                continue;
++                LogError("[{}] {}: worldInstancedMeshNode element mutations are not supported on Epic 2.5, node #{} is not patched.",
++                         ExtensionName, aSectorMod.mod, nodeMutation.nodeIndex);
++                return false;
+             }
+ 
+             if (nodeMutation.nodeType == InstancedDestructibleNodeType)
+             {
++                if (!IsDestructibleNodeLayoutValid())
++                {
++                    LogError("[{}] {}: worldInstancedDestructibleMeshNode layout mismatch, node #{} is not patched.",
++                             ExtensionName, aSectorMod.mod, nodeMutation.nodeIndex);
++                    return false;
++                }
++
+                 auto* meshNode = Red::Cast<Red::worldInstancedDestructibleMeshNode>(nodeDefinition);
+                 auto* instances = std::bit_cast<Red::TransformBuffer*>(&meshNode->cookedInstanceTransforms.sharedDataBuffer->buffer.buffer.data);
+                 auto startIndex = meshNode->cookedInstanceTransforms.startIndex;
+@@ -540,13 +808,22 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+ 
+     for (const auto& nodeDeletion : aSectorMod.nodeDeletions)
+     {
+-        auto* nodeSetup = buffer.nodeSetups.GetInstance(nodeDeletion.nodeIndex);
+-        auto* nodeDefinition = buffer.nodes[nodeSetup->nodeIndex].instance;
++        Red::CompiledNodeInstanceSetupInfo* nodeSetup = nullptr;
++        Red::worldNode* nodeDefinition = nullptr;
++        if (!resolveNode(nodeDeletion.nodeIndex, nodeSetup, nodeDefinition))
++            return false;
+ 
+         if (!nodeDeletion.elementDeletions.empty())
+         {
+             if (nodeDeletion.nodeType == CollisionNodeType)
+             {
++                if (!IsCollisionNodeLayoutValid())
++                {
++                    LogError("[{}] {}: worldCollisionNode layout mismatch on Epic 2.5, node #{} is not patched.",
++                             ExtensionName, aSectorMod.mod, nodeDeletion.nodeIndex);
++                    return false;
++                }
++
+                 auto& actors = Raw::CollisionNode::Actors::Ref(nodeDefinition);
+                 auto& shapes = Raw::CollisionNode::Shapes::Ref(nodeDefinition);
+                 auto& presets = Raw::CollisionNode::Presets::Ref(nodeDefinition);
+@@ -593,21 +870,20 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+ 
+             if (nodeDeletion.nodeType == InstancedMeshNodeType)
+             {
+-                auto* meshNode = Red::Cast<Red::worldInstancedMeshNode>(nodeDefinition);
+-                auto* instances = std::bit_cast<Red::RenderProxyTransformData*>(&meshNode->worldTransformsBuffer.sharedDataBuffer->buffer.buffer.data);
+-                auto startIndex = meshNode->worldTransformsBuffer.startIndex;
+-                for (const auto& elementDeletion : nodeDeletion.elementDeletions)
+-                {
+-                    auto* instance = instances->Get(startIndex + elementDeletion.elementIndex);
+-                    instance->scale.X = 0;
+-                    instance->scale.Y = 0;
+-                    instance->scale.Z = 0;
+-                }
+-                continue;
++                LogError("[{}] {}: worldInstancedMeshNode element deletions are not supported on Epic 2.5, node #{} is not patched.",
++                         ExtensionName, aSectorMod.mod, nodeDeletion.nodeIndex);
++                return false;
+             }
+ 
+             if (nodeDeletion.nodeType == InstancedDestructibleNodeType)
+             {
++                if (!IsDestructibleNodeLayoutValid())
++                {
++                    LogError("[{}] {}: worldInstancedDestructibleMeshNode layout mismatch, node #{} is not patched.",
++                             ExtensionName, aSectorMod.mod, nodeDeletion.nodeIndex);
++                    return false;
++                }
++
+                 auto* meshNode = Red::Cast<Red::worldInstancedDestructibleMeshNode>(nodeDefinition);
+                 auto* instances = std::bit_cast<Red::TransformBuffer*>(&meshNode->cookedInstanceTransforms.sharedDataBuffer->buffer.buffer.data);
+                 auto startIndex = meshNode->cookedInstanceTransforms.startIndex;
+@@ -630,17 +906,17 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+ 
+         if (nodeDeletion.nodeType == InstancedMeshNodeType)
+         {
+-            auto* meshNode = Red::Cast<Red::worldInstancedMeshNode>(nodeDefinition);
+-            auto* instances = std::bit_cast<Red::RenderProxyTransformData*>(&meshNode->worldTransformsBuffer.sharedDataBuffer->buffer.buffer.data);
+-            auto startIndex = meshNode->worldTransformsBuffer.startIndex;
+-            auto numElements = meshNode->worldTransformsBuffer.numElements;
+-            for (auto i = 0; i < numElements; ++i)
++            // The setup transform is not what instances are drawn with: zero the inner node's own transforms.
++            const auto innerIndex = GetInnerNodeIndex(nodeSetup);
++            const auto hidden = HideInstancedMeshInnerNode(nodeDefinition, innerIndex);
++            if (hidden < 0)
+             {
+-                auto* instance = instances->Get(startIndex + i);
+-                instance->scale.X = 0;
+-                instance->scale.Y = 0;
+-                instance->scale.Z = 0;
++                LogError("[{}] {}: worldInstancedMeshNode #{} (inner node {}) layout not confirmed on Epic 2.5, node is not hidden.",
++                         ExtensionName, aSectorMod.mod, nodeDeletion.nodeIndex, innerIndex);
++                return false;
+             }
++            LogInfo("[{}] {}: hid {} instance(s) of worldInstancedMeshNode #{} (inner node {}).",
++                    ExtensionName, aSectorMod.mod, hidden, nodeDeletion.nodeIndex, innerIndex);
+             continue;
+         }
+ 
+@@ -653,15 +929,30 @@ bool App::WorldStreamingExtension::PatchSector(Red::world::StreamingSector* aSec
+             continue;
+         }
+ 
+-        nodeSetup->transform.position.Z = -2000;
+-        nodeSetup->scale.X = 0;
+-        nodeSetup->scale.Y = 0;
+-        nodeSetup->scale.Z = 0;
++        // Cooked nodes (worldCookedStaticMeshNode etc. on Epic 2.5) must keep their definition (never the dummy).
++        if (IsCookedNode(nodeDefinition))
++        {
++            HideNodeSetup(nodeSetup);
+ 
+-        nodeSetup->globalNodeID = 0;
+-        // nodeSetup->proxyNodeID = 0;
++            if (Red::CRTTISystem::Get()->GetClass("worldCookedMeshNode") &&
++                nodeDefinition->GetType()->IsA(Red::CRTTISystem::Get()->GetClass("worldCookedMeshNode")))
++            {
++                const auto innerIndex = GetInnerNodeIndex(nodeSetup);
++                if (!HideCookedMeshInnerNode(nodeDefinition, innerIndex))
++                {
++                    LogError("[{}] {}: {} #{} (inner node {}) layout not confirmed on Epic 2.5, mesh is not cleared.",
++                             ExtensionName, aSectorMod.mod, nodeDeletion.nodeType.ToString(), nodeDeletion.nodeIndex,
++                             innerIndex);
++                    return false;
++                }
++                LogInfo("[{}] {}: cleared the mesh of {} #{} (inner node {}).",
++                        ExtensionName, aSectorMod.mod, nodeDeletion.nodeType.ToString(), nodeDeletion.nodeIndex,
++                        innerIndex);
++            }
++            continue;
++        }
+ 
+-        nodeSetup->node = s_dummyNode.instance;
++        DisableNodeSetup(nodeSetup);
+     }
+ 
+     return true;
+diff --git a/src/Red/StreamingSector.hpp b/src/Red/StreamingSector.hpp
+index 1c09def..9f9c014 100644
+--- a/src/Red/StreamingSector.hpp
++++ b/src/Red/StreamingSector.hpp
+@@ -4,6 +4,9 @@
+ 
+ namespace Red
+ {
++// Epic 2.5 layout (C2BDBD51). The vendored RED4ext.SDK headers predate the compiled-sector split and the
++// 2.5 node layout; keep the 2.5 native-layout definitions here and validate them against the game RTTI
++// in WorldStreamingExtension::PatchSector before touching any sector memory.
+ struct __declspec(align(0x10)) CompiledNodeInstanceSetupInfo
+ {
+     Transform transform;               // 00
+@@ -15,53 +18,88 @@ struct __declspec(align(0x10)) CompiledNodeInstanceSetupInfo
+     uint64_t globalNodeID;             // 58
+     uint64_t proxyNodeID;              // 60
+     ResourcePath unk68;                // 68
+-    float secondaryRefPointDistance;   // 70
+-    float streamingDistance;           // 74
+-    uint16_t nodeIndex;                // 78
+-    uint16_t unk7A;                    // 7A
+-    uint16_t unk7C;                    // 7C
+-    uint16_t unk7E;                    // 7E
+-    uint64_t unk80;                    // 80
+-    uint64_t unk88;                    // 88
++
++    // 70: versioned tail. Buffer version >= 68 stores nodeIndex in bits 0..18 at +70;
++    // version 62..67 stores it in bits 0..19 at +78.
++    uint64_t tail[4];                  // 70
++
++    [[nodiscard]] uint32_t GetNodeIndex(uint32_t aBufferVersion) const noexcept
++    {
++        if (aBufferVersion >= 68)
++            return static_cast<uint32_t>(tail[0] & 0x7FFFF);
++
++        if (aBufferVersion >= 62)
++            return static_cast<uint32_t>(tail[1] & 0xFFFFF);
++
++        return 0xFFFFFFFFu;
++    }
+ };
+ RED4EXT_ASSERT_SIZE(CompiledNodeInstanceSetupInfo, 0x90);
+ RED4EXT_ASSERT_OFFSET(CompiledNodeInstanceSetupInfo, node, 0x50);
+ RED4EXT_ASSERT_OFFSET(CompiledNodeInstanceSetupInfo, globalNodeID, 0x58);
+-RED4EXT_ASSERT_OFFSET(CompiledNodeInstanceSetupInfo, nodeIndex, 0x78);
++RED4EXT_ASSERT_OFFSET(CompiledNodeInstanceSetupInfo, tail, 0x70);
+ 
+-struct CompiledNodeInstanceSetupInfoBuffer : DataBuffer
++struct CompiledNodeInstanceSetupInfoBuffer
+ {
+-    [[nodiscard]] inline CompiledNodeInstanceSetupInfo* begin() const
++    DataBuffer nodeSetups;   // 00
++    uint32_t version;        // 28
++    uint8_t unk2C[0x30 - 0x2C]; // 2C
++
++    [[nodiscard]] uint32_t GetInstanceCount() const noexcept
+     {
+-        return reinterpret_cast<CompiledNodeInstanceSetupInfo*>(buffer.data);
++        if (!nodeSetups.buffer.data || nodeSetups.buffer.size < sizeof(CompiledNodeInstanceSetupInfo))
++            return 0;
++
++        return nodeSetups.buffer.size / sizeof(CompiledNodeInstanceSetupInfo);
+     }
+ 
+-    [[nodiscard]] inline CompiledNodeInstanceSetupInfo* end() const
++    [[nodiscard]] CompiledNodeInstanceSetupInfo* GetInstance(int64_t aIndex) const noexcept
+     {
+-        return reinterpret_cast<CompiledNodeInstanceSetupInfo*>(reinterpret_cast<uintptr_t>(buffer.data) +
+-                                                                buffer.size);
++        if (aIndex < 0 || static_cast<uint64_t>(aIndex) >= GetInstanceCount())
++            return nullptr;
++
++        return reinterpret_cast<CompiledNodeInstanceSetupInfo*>(nodeSetups.buffer.data) + aIndex;
+     }
++};
++RED4EXT_ASSERT_SIZE(CompiledNodeInstanceSetupInfoBuffer, 0x30);
+ 
+-    [[nodiscard]] CompiledNodeInstanceSetupInfo* GetInstance(int64_t aIndex) const
++struct CompiledSector
++{
++    CompiledNodeInstanceSetupInfoBuffer buffer; // 00
++    DynArray<Handle<worldNode>> nodes;          // 30
++    DynArray<NodeRef> nodeRefs;                 // 40
++    DynArray<uint32_t> variantIndices;          // 50
++    uint32_t persistentNodeIndex;               // 60
++    uint8_t unk64[0x68 - 0x64];                 // 64
++
++    [[nodiscard]] uint32_t GetNodeCount() const noexcept
+     {
+-        return begin() + aIndex;
++        return buffer.GetInstanceCount();
+     }
+ 
+-    uint32_t GetInstanceCount()
++    [[nodiscard]] CompiledNodeInstanceSetupInfo* GetNodeSetup(int64_t aIndex) const noexcept
+     {
+-        return buffer.size / sizeof(CompiledNodeInstanceSetupInfo);
++        return buffer.GetInstance(aIndex);
+     }
+-};
+-RED4EXT_ASSERT_SIZE(CompiledNodeInstanceSetupInfoBuffer, 0x28);
+ 
+-struct StreamingSectorNodeBuffer
+-{
+-    CompiledNodeInstanceSetupInfoBuffer nodeSetups; // 00
+-    DynArray<Handle<worldNode>> nodes;              // 28
+-    DynArray<NodeRef> nodeRefs;                     // 38
++    [[nodiscard]] worldNode* GetNodeDefinition(const CompiledNodeInstanceSetupInfo& aSetup) const noexcept
++    {
++        if (buffer.version < 62 || !nodes.Data())
++            return nullptr;
++
++        const auto index = aSetup.GetNodeIndex(buffer.version);
++        if (index == 0xFFFFFFFFu || index >= nodes.Size())
++            return nullptr;
++
++        return nodes[index].instance;
++    }
+ };
+-RED4EXT_ASSERT_OFFSET(StreamingSectorNodeBuffer, nodes, 0x28);
+-RED4EXT_ASSERT_OFFSET(StreamingSectorNodeBuffer, nodeRefs, 0x38);
++RED4EXT_ASSERT_SIZE(CompiledSector, 0x68);
++RED4EXT_ASSERT_OFFSET(CompiledSector, buffer, 0x00);
++RED4EXT_ASSERT_OFFSET(CompiledSector, nodes, 0x30);
++RED4EXT_ASSERT_OFFSET(CompiledSector, nodeRefs, 0x40);
++RED4EXT_ASSERT_OFFSET(CompiledSector, variantIndices, 0x50);
++RED4EXT_ASSERT_OFFSET(CompiledSector, persistentNodeIndex, 0x60);
+ 
+ struct CollisionActor
+ {
+@@ -109,64 +147,11 @@ struct TransformBuffer : DataBuffer
+ };
+ RED4EXT_ASSERT_SIZE(TransformBuffer, 0x28);
+ 
+-struct WorldTransformBuffer : DataBuffer
+-{
+-    [[nodiscard]] inline worldNodeTransform* begin() const
+-    {
+-        return reinterpret_cast<worldNodeTransform*>(buffer.data);
+-    }
+-
+-    [[nodiscard]] inline worldNodeTransform* end() const
+-    {
+-        return reinterpret_cast<worldNodeTransform*>(reinterpret_cast<uintptr_t>(buffer.data) + buffer.size);
+-    }
+-
+-    [[nodiscard]] worldNodeTransform* Get(int64_t aIndex) const
+-    {
+-        return begin() + aIndex;
+-    }
+-
+-    uint32_t GetCount()
+-    {
+-        return buffer.size / sizeof(worldNodeTransform);
+-    }
+-};
+-RED4EXT_ASSERT_SIZE(WorldTransformBuffer, 0x28);
+-
+-struct RenderProxyTransform
+-{
+-    WorldTransform transform;
+-    Vector3 scale;
+-};
+-
+-struct RenderProxyTransformData : DataBuffer
+-{
+-    [[nodiscard]] inline RenderProxyTransform* begin() const
+-    {
+-        return reinterpret_cast<RenderProxyTransform*>(buffer.data);
+-    }
+-
+-    [[nodiscard]] inline RenderProxyTransform* end() const
+-    {
+-        return reinterpret_cast<RenderProxyTransform*>(reinterpret_cast<uintptr_t>(buffer.data) + buffer.size);
+-    }
+-
+-    [[nodiscard]] RenderProxyTransform* Get(int64_t aIndex) const
+-    {
+-        return begin() + aIndex;
+-    }
+-
+-    uint32_t GetCount()
+-    {
+-        return buffer.size / sizeof(RenderProxyTransform);
+-    }
+-};
+-RED4EXT_ASSERT_SIZE(RenderProxyTransformData, 0x28);
+ }
+ 
+ namespace Raw::StreamingSector
+ {
+-using NodeBuffer = Core::OffsetPtr<0x40, Red::StreamingSectorNodeBuffer>;
++using NodeBuffer = Core::OffsetPtr<0x40, Red::CompiledSector>;
+ 
+ constexpr auto PostLoad = Core::RawFunc<
+     /* addr = */ Red::AddressLib::StreamingSector_PostLoad,

@@ -3,7 +3,8 @@
 
 Both tools change exactly one entry's `status:` line in mods.yaml: admit sets
 `staged` after a passing apply (an already `installed` entry stays `installed`),
-remove sets `deferred` once the files are gone. The rewrite replaces only that
+remove sets `deferred` once the files are gone. Allowed statuses are `installed`,
+`staged` and `deferred`; any legacy/unknown value reads as `deferred`.
 single line, verifies the manifest's id list and the new status before swapping,
 and lands through a temp file + `os.replace` so an interrupted write cannot
 truncate the manifest.
@@ -16,6 +17,14 @@ from pathlib import Path
 
 ENTRY_ID_RE = re.compile(r"^(\s*)-\s+id:\s*(.+?)\s*$")
 STATUS_LINE_RE = re.compile(r"^(\s+)status:\s*(.+?)\s*$")
+
+ALLOWED_STATUSES = ("installed", "staged", "deferred")
+
+
+def normalize_status(value: str) -> str:
+    """Canonical manifest status; unknown/legacy values read as deferred."""
+    low = _unquote(str(value)).strip().lower()
+    return low if low in ALLOWED_STATUSES else "deferred"
 
 
 class Refusal(Exception):
@@ -64,12 +73,16 @@ def entry_status(text: str, mod_id: str) -> str:
     for raw in lines[start:end]:
         m = STATUS_LINE_RE.match(raw.rstrip())
         if m:
-            return _unquote(m.group(2)).lower()
+            return normalize_status(m.group(2))
     raise Refusal("manifest entry %r has no status: line" % mod_id)
 
 
 def rewrite_status(text: str, mod_id: str, new_status: str) -> str:
     """Return the manifest text with only that entry's `status:` line replaced."""
+    canonical = str(new_status).strip().lower()
+    if canonical not in ALLOWED_STATUSES:
+        raise Refusal("status %r is not allowed (allowed: %s)"
+                      % (new_status, ", ".join(ALLOWED_STATUSES)))
     lines = text.splitlines(keepends=True)
     bare = [ln.rstrip("\n") for ln in lines]
     start, end = entry_span(bare, mod_id)
@@ -77,7 +90,7 @@ def rewrite_status(text: str, mod_id: str, new_status: str) -> str:
     for i in range(start, end):
         m = STATUS_LINE_RE.match(bare[i])
         if m:
-            lines[i] = "%sstatus: %s\n" % (m.group(1), new_status)
+            lines[i] = "%sstatus: %s\n" % (m.group(1), canonical)
             replaced += 1
             break
     if replaced != 1:
@@ -86,8 +99,8 @@ def rewrite_status(text: str, mod_id: str, new_status: str) -> str:
     # Verify before the atomic replace: same ids, same order, new status.
     if [i for _, i in entry_starts(bare)] != [i for _, i in entry_starts(new_text.splitlines())]:
         raise Refusal("rewriting %r would change the manifest's id list" % mod_id)
-    if entry_status(new_text, mod_id) != new_status.lower():
-        raise Refusal("rewritten manifest did not yield status %r for %r" % (new_status, mod_id))
+    if entry_status(new_text, mod_id) != canonical:
+        raise Refusal("rewritten manifest did not yield status %r for %r" % (canonical, mod_id))
     return new_text
 
 

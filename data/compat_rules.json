@@ -99,24 +99,24 @@
    }
   },
   {
-   "id": "quarantine.absent-from-mod-archives",
-   "class": "quarantine",
+   "id": "deferred.absent-from-mod-archives",
+   "class": "deferred_absent",
    "status": "open",
    "applies_when": {
     "kind": "invariant",
-    "invariant": "files listed in quarantine_files are absent from archive/Mac/mod"
+    "invariant": "files listed in deferred_files are absent from archive/Mac/mod"
    },
    "action": {
     "kind": "check-only"
    },
-   "quarantine_files": [
+   "deferred_files": [
     "RealisticMap4K.archive"
    ],
    "scan_globs": [
     "archive/Mac/mod/RealisticMap4K.archive"
    ],
    "evidence": [],
-   "why": "Realistic Map 4K causes map flicker/stutter on this Mac renderer and is deliberately not installed; the 16K variant is not a fix. The rule keeps the quarantine visible without deleting anything.",
+   "why": "Realistic Map 4K causes map flicker/stutter on this Mac renderer and is deliberately not installed; the 16K variant is not a fix. The rule keeps the deferred archive visible without deleting anything.",
    "expect": {
     "max_present": 0
    }
