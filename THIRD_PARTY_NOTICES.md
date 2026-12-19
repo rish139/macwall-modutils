@@ -1,0 +1,99 @@
+# Third-party notices
+
+This repository contains original tooling, generated address data, and documentation.
+It contains **no game files** and no third-party mod files. The following upstream projects
+are referenced, cloned at build time, or their generated address data is included under
+`data/base/`; upstream licenses are noted where relevant.
+
+## Upstream projects used
+
+| Project | Author(s) | Use here |
+|---|---|---|
+| [RED4ext](https://github.com/WopsS/RED4ext) / [RED4ext.SDK](https://github.com/WopsS/RED4ext.SDK) | WopsS (Octavian Dima), contributors | Loader/SDK lineage; hash/name semantics |
+| [RED4ext-macos](https://github.com/jackmaxwil/RED4ext-macos) / [RED4ext.SDK-macos](https://github.com/jackmaxwil/RED4ext.SDK-macos) | jackmaxwil | macOS port lineage; Steam 2.5 address DB in `data/base/jackmaxwil_steam_2.5.0.json`; port/RE docs |
+| [fentz26 2.5 SDK/forks](https://github.com/fentz26/RED4ext.SDK-macos/tree/game-2.5) | fentz26 | Steam 2.5 address profile in `data/base/fentz26_steam_2.5.0.json`; live RTTI layout; RE evidence |
+| [CyberEngineTweaks](https://github.com/maximegmd/CyberEngineTweaks) | yamashi, Maxime, CET team | CET upstream (GPL-3.0); the CET modifications here are provided as source patches and build notes under `porting/cet/`, not as binaries |
+| [codeman101 CET macOS port](https://github.com/codeman101/CyberEngineTweaks) | codeman101 | 2.5 macOS CET port (CET build lineage here) |
+| [codeman101/RED4ext-macos](https://github.com/codeman101/RED4ext-macos) | codeman101 | 2.5 macOS loader lineage |
+| [TweakXL](https://github.com/psiberx/cp2077-tweak-xl) | psiberx | TweakXL upstream |
+| [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl) | psiberx | ArchiveXL upstream |
+| [Codeware](https://github.com/psiberx/cp2077-codeware) | psiberx | Codeware upstream; macOS changes tracked as `porting/codeware/codeware-epic25-mac.diff` |
+| [cp2077-tweak-xl-macos](https://github.com/jackmaxwil/cp2077-tweak-xl-macos) / [fentz26](https://github.com/fentz26/cp2077-tweak-xl-macos) | jackmaxwil, fentz26 | macOS TweakXL builds/address library |
+| [cp2077-archive-xl-macos](https://github.com/jackmaxwil/cp2077-archive-xl-macos) / [fentz26](https://github.com/fentz26/cp2077-archive-xl-macos) | jackmaxwil, fentz26 | macOS ArchiveXL builds/address library |
+| [codeman101 RED4ext-macos v0.3.0](https://github.com/codeman101/RED4ext-macos/releases/tag/v0.3.0) | codeman101 | Standard 2.5 bundle; Steam 2.5 DB in `data/base/codeman101_v0.3.0_steam_2.5.0.json`; standard Codeware 1.21.x |
+| [mod_settings](https://github.com/jackhumbert/mod_settings) | jackhumbert | Mod Settings upstream; macOS arm64 0.2.30 rebuilt from tracked sources in `porting/modsettings/` |
+| [cyberpunk2077-input-loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) | jackhumbert | Input Loader upstream; credit for its `r6/input` merge mechanism, reimplemented without a plugin on macOS in `tools/input_loader_mac.py` |
+
+### Pinned upstream revisions
+
+The revisions the ports in this repository were built from (see each porting/*/README.md for rebuild steps):
+
+- jackmaxwil/RED4ext.SDK-macos `a9df0f1`; fentz26/RED4ext.SDK-macos `game-2.5` `64c1cd0`
+- codeman101/RED4ext-macos `c6bc501` (v0.3.0); codeman101/CyberEngineTweaks `macos-upstream` `b4a0e23`
+- codeman101/cp2077-codeware `mac-v1-1.21` `e58683fb`; codeman101/RED4ext.SDK-macos `mac-next-sdk1212` `cc4ceeac`
+- fentz26/cp2077-tweak-xl-macos `4ba4565`; fentz26/cp2077-archive-xl-macos `033f7ec`
+- jackhumbert/mod_settings v0.2.30
+- WisperingtoYou/cp2077-macos-modkit `1e3f003` (reference kit, Steam 2.3.1 — mechanisms read for reference only, no code borrowed)
+
+The game-bundled redscript compiler (`scc`) and the official `archive`/`.xl` formats belong to the
+game; no redscript compiler code or game assets are included here. `data/base/` holds the three
+Steam-2.5 address databases named above (jackmaxwil, fentz26, codeman101 v0.3.0); the Epic 2.5.0
+database in `data/epic25_db.json` is derived in this repository.
+
+Game-derived address and offset data under `data/` (`epic25_db.json`, `anchors.json`,
+`db_corrections.json`, `compat_rules.json`, `re_evidence.json`, `codeware_*`) was produced by this
+project's own reverse engineering and is distributed under the repository's MIT license.
+
+## Third-party mods
+
+No mod archives or mod files are redistributed in this repository. Every mod is downloaded by the
+user from Nexus Mods (or the author's own release page). `mods.yaml` is a recipe and transform
+index — zip name, destination mapping, framework requirements, compatibility rules and in-game
+gates — not a redistribution of the mods. Nexus mod IDs below come from the manifest's `nexus:`
+field or from the Nexus download name recorded in its `zip:` field.
+
+| Mod | Manifest id | Nexus mod ID | Credit |
+|---|---|---|---|
+| All Vanilla Clothes Atelier Store | `all_vanilla_clothes_atelier` | 5544 | |
+| Always First Equip | `always_first_equip` | 2557 | |
+| Cyberware-EX | `cyberware_ex` | 9429 | |
+| Dark Future | `dark_future` | 16300 | |
+| Equipment-EX | `equipment_ex` | 6945 | |
+| Extra Iconics | `extra_iconics` | 15889 | |
+| Immersive First Person | `immersive_first_person` | 2675 | |
+| Immersive Third Person - Best Of Both Worlds V2 | `immersive_third_person` | 32203 | |
+| Immersive Timeskip | `immersive_timeskip` | 5115 | |
+| In-World Navigation | `in_world_navigation` | 4583 | |
+| Inventory Adjustments Hub | `inventory_adjustments_hub` | 19632 | |
+| Level 80 CAP | `level_80_cap` | 15659 | |
+| Native Interactions Framework | `native_interactions` | 21422 | |
+| NCA Lite - Standard Density | `nca_lite` | 10395 | |
+| Preem Scopes | `preem_scopes` | 10021 | |
+| Realistic Map 4K | `realistic_map_4k` | 17811 | |
+| ResetAttributesAlwaysAvailable | `reset_attributes_always_available` | 9240 | |
+| They Will Remember | `they_will_remember` | 19747 | |
+| Trigger Mode Control | `trigger_mode_control` | 13077 | |
+| Virtual Atelier | `virtual_atelier` | 2987 | |
+| Skip Intro Logos | `skip_intro_logos` | 10289 | |
+| Night City Alive - Combined Cyberware | `combined_cyberware_tweaks` | 9605 | |
+| Night City Alive - Unlocked Attachments | `unlocked_attachments` | — | TweakXL YAML by yakuzadeso |
+
+## Related projects surveyed (no code included)
+
+These public macOS Cyberpunk modding projects were read for reference and comparison; no code from
+them is included in this repository. A compact comparison table is in the project README.
+
+| Project | Author | What it is | What was referenced |
+|---|---|---|---|
+| [cp2077-macos-modkit](https://github.com/WisperingtoYou/cp2077-macos-modkit) | WisperingtoYou | Steam 2.3.1 macOS modding kit: RED4ext 1.29.1, CET 1.37.1, Codeware 1.20.5, TweakXL 1.11.4, ArchiveXL 1.27.4, Input Loader 0.2.3, Mod Settings 0.2.21, redscript 0.5.31, gpuguard, IesRaceFix, exEntitySpawner shim, Swift launcher; reports ~600 mods tested | Mechanisms and patches read; origin of the virtual-`GetInputs()` fix used by Codeware here; documents the macOS `IType::FromString` signature |
+| [nightcity-console-mac](https://github.com/ysrdevs/nightcity-console-mac) | ysrdevs | Native CET-style console / cheat menu / rebuilder for macOS (2.0.3 targets the 2.5.0 host): Metal overlay, item browser, teleport/cheats, bundled macOS RED4ext, ArchiveXL, TweakXL, scoped Codeware, Input Loader, Mod Settings and redscript compiler, selected Lua mods, optional Equipment-EX/Cyberware-EX | Technical notes on 2.5; its installed 2.5 framework/loader environment was used for validation |
+| [cp2077-macos-input-fix](https://github.com/tobiasbarthold/cp2077-macos-input-fix) | tobiasbarthold | `tweakdb.bin` slide-camera patch tool; diagnostics of macOS Game Mode synchronous CGEventTap input stalls; MonitorControl Game-Mode agent | CGEventTap / Game Mode stall survey |
+| [NightCity-Mod-Manager](https://github.com/chenxi101217/NightCity-Mod-Manager) | chenxi101217 | Swift mod manager for Apple Silicon (3.0.0-rc.3): preview/plan install, dependency check, rollback history, packages conversion for native Steam Mac; native setup installs redscript 0.5.32 + RED4ext codeman101 0.3.0; also a CrossOver profile for the Windows edition | Surveyed for comparison; no code used |
+| [cp2077-macos-archive-loader](https://github.com/JoshuSnuff/cp2077-macos-archive-loader) | JoshuSnuff | v0.1.3 archive loader for macOS that patches official `.archive` files at launch and restores them after; offline TweakDB edits; no ArchiveXL; targets GOG 2.5.0; stack: RED4ext 1.29.1 (memaxo port), Frida Gadget, redscript 0.5.31, Input Loader 1.0 | 2.5.0 peer-build survey; its `App::Destruct` teardown note |
+| [cyberpunk-mac-modding](https://github.com/HeyImBG/cyberpunk-mac-modding) | HeyImBG | Field guide (docs + 5 small example `.script` mods) for native Mac 2.5.0: states native Mac 2.5.0 runs `.script` (official redscript) + JSON tweaks rather than Windows DLL frameworks; alternative Windows path via Heroic + GPTK | Pause-menu keybinding fallback |
+| [cp2077-mac-port](https://github.com/andr0s/cp2077-mac-port) | andr0s | Native macOS builds of RED4ext, CET, TweakXL, ArchiveXL, Codeware, AudioXL and redscript from reviewed sources by one script; tested on Steam 2.5.0 (BT-7274 quest example); Mod Settings not ported; C++ source ports + guide | Surveyed for comparison; no code used |
+
+## Trademark and affiliation
+
+Cyberpunk 2077 is a trademark of CD PROJEKT S.A. This project is unofficial, is not
+affiliated with or endorsed by CD PROJEKT RED, and ships no game content.

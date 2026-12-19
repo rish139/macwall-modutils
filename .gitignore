@@ -1,0 +1,28 @@
+# Large/public upstream checkouts (clone them; see docs/WINDOWS_TO_MACOS_PORTING.md)
+upstream/
+epic/
+out/
+logs/
+cache/
+zips/
+.pi/
+
+# Rust / native build output
+tui/target/
+build/
+
+# Local scratch
+__pycache__/
+*.pyc
+.DS_Store
+
+# Do not commit game files / caches / secrets
+*.dylib
+*.redscripts
+*.archive
+*.xl
+*.ips
+*.log
+
+# Local secrets
+.nexus.env
