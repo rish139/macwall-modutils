@@ -1,0 +1,179 @@
+{
+ "source": "Epic 2.5.0 derivation (out/derive26) + Mod Settings plugin hooks",
+ "rows": [
+  {
+   "hash": "3450936590",
+   "name": "AudioSystem::Play",
+   "epic_offset": "1:0x1c58508",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "3531087134",
+   "name": "AudioSystem::Stop",
+   "epic_offset": "1:0x1c586d0",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "352853482",
+   "name": "AudioSystem::Switch",
+   "epic_offset": "1:0x1c5bb74",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "1585257392",
+   "name": "Entity::QueueEvent",
+   "epic_offset": "1:0x3a9ffc0",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "2148541576",
+   "name": "TimeDilatable::SetIndividualTimeDilation",
+   "epic_offset": "1:0x4087aa0",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "3659539819",
+   "name": "TimeDilatable::UnsetIndividualTimeDilation",
+   "epic_offset": "1:0x4087d8c",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "2715557778",
+   "name": "TimeSystem::SetTimeDilation",
+   "epic_offset": "1:0x17dce88",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "4033159285",
+   "name": "TimeSystem::UnsetTimeDilation",
+   "epic_offset": "1:0x17dd158",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "2418220865",
+   "name": "gameuiGameSystemUI::QueueEvent",
+   "epic_offset": "1:0x213c3dc",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "1542136228",
+   "name": "inkIGameController::QueueEvent",
+   "epic_offset": "1:0x4b57484",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "3363774471",
+   "name": "inkLogicController::QueueEvent",
+   "epic_offset": "1:0x4b5fb78",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "3921223769",
+   "name": "inkMenuScenario::SwitchToScenario",
+   "epic_offset": "1:0x4cc57e8",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "1453924746",
+   "name": "inkMenuScenario::QueueEvent",
+   "epic_offset": "1:0x4cc5a88",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "3235815425",
+   "name": "inkMenuScenario::QueueBroadcastEvent",
+   "epic_offset": "1:0x4cc5b3c",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "1497764821",
+   "name": "SoundEngine::PostEvent",
+   "epic_offset": "1:0x2d94130",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "4018084407",
+   "name": "SoundEngine::PostEvent_OneShot",
+   "epic_offset": "1:0x2d94298",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "2846497959",
+   "name": "SoundEngine::ExternalEvent",
+   "epic_offset": "1:0x2d9444c",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "2956071116",
+   "name": "SoundEngine::SetSwitch",
+   "epic_offset": "1:0x2d9466c",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "3944157720",
+   "name": "SoundEngine::SetParameter",
+   "epic_offset": "1:0x2d9456c",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "47585979",
+   "name": "SoundEngine::SetGlobalParameter",
+   "epic_offset": "1:0x2d945dc",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "1053761182",
+   "name": "AudioInternalEvent::ApplyAction",
+   "epic_offset": "1:0x3b851fc",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "1442127532",
+   "name": "gameCameraComponent::Activate",
+   "epic_offset": "1:0x3ff7efc",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "2589138805",
+   "name": "gameCameraComponent::Deactivate",
+   "epic_offset": "1:0x3ff809c",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "991761313",
+   "name": "MetadataManager::event_wwise_id",
+   "epic_offset": "1:0x36f5124",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "1789010079",
+   "name": "wwise_lookup",
+   "epic_offset": "1:0x36f52d0",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "3235815426",
+   "name": "SoundEngine_Instance",
+   "epic_offset": "3:0x1d7ceb0",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "3298233196",
+   "name": "ink::SkipKey",
+   "epic_offset": "1:0x4b90e2c",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "1773342692",
+   "name": "Manager::ApplyOverrides",
+   "epic_offset": "1:0x29b3f1c",
+   "source": "out/derive26/hashes.json"
+  },
+  {
+   "hash": "3729004759",
+   "name": "ink::SettingsSelectorControllerKeyBinding::CaptureClosure",
+   "epic_offset": "1:0x4b91e50",
+   "source": "disassembly 2026-12-19 (closure invokes at 1:0x4b91e50, 564 B; see hashes.json)"
+  }
+ ]
+}

@@ -1,0 +1,964 @@
+diff --color -ruN -x .git -x build -x *.dylib a/macos/CMakeLists.txt b/macos/CMakeLists.txt
+--- a/macos/CMakeLists.txt	2026-11-18 11:22:02
++++ b/macos/CMakeLists.txt	2026-11-18 14:57:05
+@@ -146,7 +146,7 @@
+ set(SDK_OVERLAY "${CMAKE_CURRENT_BINARY_DIR}/sdk-overlay")
+ file(READ "${SDK_RELOC}" SDK_RELOC_TEXT)
+ file(READ "${SDK_ROWS_INC}" SDK_ROWS_TEXT)
+-set(SDK_ROWS_MARKER "        { 4201325776, 0x109BAA8 },  // CGlobalFunction_ctor\n")
++set(SDK_ROWS_MARKER "        { 4201325776, 0x19D2260 },  // CGlobalFunction_ctor\n")
+ string(FIND "${SDK_RELOC_TEXT}" "${SDK_ROWS_MARKER}" SDK_ROWS_POS)
+ if(SDK_ROWS_POS EQUAL -1)
+     message(FATAL_ERROR "R16a: the anchor row (CGlobalFunction_ctor) is not in ${SDK_RELOC}. Update the anchor in CMakeLists.txt.")
+diff --color -ruN -x .git -x build -x *.dylib a/macos/MacAddressResolver.cpp b/macos/MacAddressResolver.cpp
+--- a/macos/MacAddressResolver.cpp	2026-11-18 12:41:40
++++ b/macos/MacAddressResolver.cpp	2026-12-18 12:09:01
+@@ -16,119 +16,119 @@
+ const std::unordered_map<uint32_t, uintptr_t>& MacRows()
+ {
+     static const std::unordered_map<uint32_t, uintptr_t> rows = {
+-        {0xC0DE0001, 0x1209038}, // ResourceSerializer_MacLoadJob. Entry runs after deserialization.
+-        {0xC0DE0002, 0x12092e0}, // ResourceSerializer_MacPostLoadJob. Entry runs after post-load.
+-        {4248638169, 0x529EC50},  // Entity_Attach. void(Entity*, void* ctx). Not 0xC99378 (inside the prologue).
+-        {3491172781, 0x1B17694}, // NodeRef_Create. Mac ABI uint64_t(const char*, uint32_t, bool).
+-        {1559305924, 0x16A5BA8}, // GetScriptGameInstance. The GetGameInstance script native (void(ctx, frame, out, type)).
+-        {0xC0DE0003, 0x16AA1F0}, // MacScriptGameInstanceCtor. void(ScriptGameInstance* out, GameInstance*). Mac-only id.
+-        {0xC0DE0012, 0x1219C30}, // ResourceSerializer_MacJobDecode (R81). bool(name, source {data, size}, destination, capacity). Function start (the callers' 4-byte thunk 0x1219C2C jumps here); called by the deserialize job 0x1207ED4 and six buffer loaders.
+-        {0xC0DE0013, 0x1B1F1C8}, // WorldInstancedMeshNodeInstance_MacAttach (R82). bool(worldInstancedMeshNodeInstance*, attach context*). Slot 0x168 of the instance vtable 0x78E53F0 (constructor 0x1B21384), called by the generic node instance attach 0x1BBF9F4; reads node mesh entry [instance +0x88] +0x20 unchecked.
++        {0xC0DE0001, 0x1b3c9c8}, // ResourceSerializer_MacLoadJob. Entry runs after deserialization.
++        {0xC0DE0002, 0x1b3cc70}, // ResourceSerializer_MacPostLoadJob. Entry runs after post-load.
++        {4248638169, 0x52A30A0},  // Entity_Attach. void(Entity*, void* ctx). Not 0xC99378 (inside the prologue).
++        {3491172781, 0x49C21EC}, // NodeRef_Create. Mac ABI uint64_t(const char*, uint32_t, bool).
++        {1559305924, 0x4036F9C}, // GetScriptGameInstance. The GetGameInstance script native (void(ctx, frame, out, type)).
++        {0xC0DE0003, 0x403B5E4}, // MacScriptGameInstanceCtor. void(ScriptGameInstance* out, GameInstance*). Mac-only id.
++        {0xC0DE0012, 0x1B4D210}, // ResourceSerializer_MacJobDecode (R81). bool(name, source {data, size}, destination, capacity). Function start (the callers' 4-byte thunk 0x1219C2C jumps here); called by the deserialize job 0x1207ED4 and six buffer loaders.
++        {0xC0DE0013, 0x49CB0AC}, // WorldInstancedMeshNodeInstance_MacAttach (R82). bool(worldInstancedMeshNodeInstance*, attach context*). Slot 0x168 of the instance vtable 0x78E53F0 (constructor 0x1B21384), called by the generic node instance attach 0x1BBF9F4; reads node mesh entry [instance +0x88] +0x20 unchecked.
+         // R18 B0. Engine timing hooks and the framework's GameInstance job. Entry and body matched against the Windows twin.
+-        {3273923080, 0x4D7EFB8}, // CBaseEngine_InitEngine. bool(CBaseEngine&, CGameOptions&). Windows 0x7CB080: same init-stage strings and options+0xB1.
+-        {3729789488, 0x4D7FBA8}, // CBaseEngine_LoadGatheredResources. bool(CBaseEngine&). Windows 0x303460: virtual slot 0xD0 (Mac 0xD8), helper call, bool.
+-        {4007601841, 0x1578050}, // CGameFramework_InitializeGameInstance. Job body void(closure, group); the first word of the closure is the CGameFramework, and the job frees the closure. Windows 0x16145C.
+-        {3993832650, 0x111CC00}, // ScriptBundle_dtor. void(ScriptBundle*). Windows 0x7B7C18: same member destruction order (+0x138 ... +0x90; Mac 2.5.0: +0xD8 ... down, the bundle gained 8 bytes in front).
++        {3273923080, 0x3FB3694}, // CBaseEngine_InitEngine. bool(CBaseEngine&, CGameOptions&). Windows 0x7CB080: same init-stage strings and options+0xB1.
++        {3729789488, 0x3FB4284}, // CBaseEngine_LoadGatheredResources. bool(CBaseEngine&). Windows 0x303460: virtual slot 0xD0 (Mac 0xD8), helper call, bool.
++        {4007601841, 0x2e9ad60}, // CGameFramework_InitializeGameInstance. Job body void(closure, group); the first word of the closure is the CGameFramework, and the job frees the closure. Windows 0x16145C.
++        {3993832650, 0x1A51374}, // ScriptBundle_dtor / CScriptedDataEnvironment::~. void(this in x0). Windows 0x7B7C18; the real Mac 2.5 body frees +0x08/0x38/0x68/0x98/0xD8/0xE8/0xF8/0x108/0x140/0x1A0 and returns this (0x3389D28 was a different virtual dtor).
+         // R18 B0/B1. Entity lifecycle, input, player, vehicle, component and sound rows. Each was matched against the Windows twin
+         // by a read-only agent (strings, field offsets, callees, a caller on both sides) and rated by tools/addr-match/check-rows.py.
+-        {3490519617, 0x19AA7D8},  // Entity_Initialize. void(Entity*, JobQueue&, EntityInitializeRequest*). RequestComponents and four job schedulers are inlined. Windows 0x8B0190.
+-        {2296260874, 0x19A8040},  // Entity_RequestComponents. Identity matches Windows 0x8B116C, but Mac has no caller (inlined into Initialize and Reassemble): never hooked.
+-        {489494088, 0x19B74B0},   // EntityBuilder_ExtractComponentsJob. void(EntityBuilderJobParams*, void*). Windows 0x1CD4A8.
+-        {437791594, 0x19B3E70},   // EntityBuilder_ScheduleExtractComponentsJob. Mac void(EntityBuilder*, job::Builder&): the Windows signature differs. Declared only. Windows 0x8AC678.
+-        {2182550867, 0x19AA048},  // Entity_Assemble. void(Entity*, Request*). Not 0xC97E24, which is the base class no-op. Windows 0x8AB708.
+-        {1560690857, 0x19A7A30},  // Entity_Reassemble. void(Entity*, a2, CName, u64, DynArray&, Handle&), all six in registers. Windows 0xC27FD8.
+-        {3596356635, 0x19AB2D4},  // Entity_Uninitialize. void(Entity*). Not 0xC992C0 (base no-op). Dispose inlines it. Windows 0x402F74.
+-        {2515274237, 0x19AB7F8},  // Entity_Dispose. void(Entity*). Windows 0x8B5540.
+-        {2263681375, 0x19AB4DC},  // Entity_Detach. void(Entity*). Not 0xC996BC (base no-op). Windows 0x1B3A1C.
+-        {525805301, 0x20A096C},  // Entity_ResolveRecordID. Mac uint64_t TweakDBID(Entity* unused, PopulationSpawnParameter*): no out pointer. Windows 0x7280AC.
+-        {673454961, 0x426C760},  // InkSystem_ProcessInputEvents. void(InkSystem*, a2, RawInputBuffer&). Windows 0x39B8E8.
+-        {2050111212, 0xFFFCB8}, // PlayerSystem_OnPlayerSpawned. x0..x3 map to the Windows rcx..r9. Windows 0xA1452C.
+-        {1883248814, 0x2B3DAC0}, // VehicleController_ToggleAuxLights. void(controller, bool enable, uint lightType). Not the thunk 0x12E6F40. Windows 0x274564.
+-        {3370191745, 0x19B95F4},  // IComponent_Toggle. void(IComponent*, bool). Ten instructions, tail call through a virtual slot. Windows 0x45A944.
+-        {2635337807, 0x8ECE4D0}, // InkSystem_Instance. Data: the global that holds the InkSystem pointer. Windows .data 0x3495C70.
+-        {3961524856, 0x51D4F30},  // SoundBankManager_ReadSoundBanksJson. bool(manager). The body, not the wrapper 0xDC8CF8. Windows 0x7D4844.
+-        {1576079097, 0x4DDF5C0},  // JobHandle_Wait. bool(JobHandle*), plain blocking wait. Windows 0x2AC294.
++        {3490519617, 0x3A9DAD8},  // Entity_Initialize. void(Entity*, JobQueue&, EntityInitializeRequest*). RequestComponents and four job schedulers are inlined. Windows 0x8B0190.
++        {2296260874, 0x3A98178},  // Entity_RequestComponents. Identity matches Windows 0x8B116C, but Mac has no caller (inlined into Initialize and Reassemble): never hooked.
++        {489494088, 0x3AAA71C},   // EntityBuilder_ExtractComponentsJob. void(EntityBuilderJobParams*, void*). Windows 0x1CD4A8.
++        {437791594, 0x3AA70DC},   // EntityBuilder_ScheduleExtractComponentsJob. Mac void(EntityBuilder*, job::Builder&): the Windows signature differs. Declared only. Windows 0x8AC678.
++        {2182550867, 0x3A9D348},  // Entity_Assemble. void(Entity*, Request*). Not 0xC97E24, which is the base class no-op. Windows 0x8AB708.
++        {1560690857, 0x3A9AD30},  // Entity_Reassemble. void(Entity*, a2, CName, u64, DynArray&, Handle&), all six in registers. Windows 0xC27FD8.
++        {3596356635, 0x3A9E5D4},  // Entity_Uninitialize. void(Entity*). Not 0xC992C0 (base no-op). Dispose inlines it. Windows 0x402F74.
++        {2515274237, 0x3A9EAF8},  // Entity_Dispose. void(Entity*). Windows 0x8B5540.
++        {2263681375, 0x3A9E7DC},  // Entity_Detach. void(Entity*). Not 0xC996BC (base no-op). Windows 0x1B3A1C.
++        {525805301, 0x3137788},  // Entity_ResolveRecordID. Mac uint64_t TweakDBID(Entity* unused, PopulationSpawnParameter*): no out pointer. Windows 0x7280AC.
++        {673454961, 0x4C13CB8},  // InkSystem_ProcessInputEvents. void(InkSystem*, a2, RawInputBuffer&). Windows 0x39B8E8.
++        {2050111212, 0x4AE33D8}, // PlayerSystem_OnPlayerSpawned. x0..x3 map to the Windows rcx..r9. Windows 0xA1452C.
++        {1883248814, 0x43FB048}, // VehicleController_ToggleAuxLights. void(controller, bool enable, uint lightType). Not the thunk 0x12E6F40. Windows 0x274564.
++        {3370191745, 0x3AAC860},  // IComponent_Toggle. void(IComponent*, bool). Ten instructions, tail call through a virtual slot. Windows 0x45A944.
++        {2635337807, 0x96A4990}, // InkSystem_Instance. Data: the global that holds the InkSystem pointer. Windows .data 0x3495C70.
++        {3961524856, 0x2D7D7E4},  // SoundBankManager_ReadSoundBanksJson. bool(manager). The body, not the wrapper 0xDC8CF8. Windows 0x7D4844.
++        {1576079097, 0x4AEE9B0},  // JobHandle_Wait. bool(JobHandle*), plain blocking wait. Windows 0x2AC294.
+         // R19 B2. Object serialization. All three return through x8 on Mac (the Windows signatures take the out object first).
+-        {1944983789, 0x1086858}, // ObjectSerializer_Prepare. void(ObjectSerializer*, Params*). Hooked at the entry for the magic size limit. Windows 0xD0B690.
+-        {2646156567, 0x48852D8}, // ObjectSerializer_WriteToBuffer. DataBuffer(const Handle*, uint32 flags, uint32 sizeLimit), result through x8. Windows 0x2A672B8.
+-        {125247621,  0x488518C}, // ObjectSerializer_ReadFromStrean. Handle<ISerializable>(BaseStream*, CClass*), result through x8. Windows 0x4946F4.
+-        {2601784524, 0x1067f5c}, // ISerializable_Clone. Handle<ISerializable>(const Handle*), result through x8. Windows 0x74ED60.
++        {1944983789, 0x19bcfdc}, // ObjectSerializer_Prepare. void(ObjectSerializer*, Params*). Hooked at the entry for the magic size limit. Windows 0xD0B690.
++        {2646156567, 0x29D9EBC}, // ObjectSerializer_WriteToBuffer. DataBuffer(const Handle*, uint32 flags, uint32 sizeLimit), result through x8. Windows 0x2A672B8.
++        {125247621,  0x29D9D70}, // ObjectSerializer_ReadFromStrean. Handle<ISerializable>(BaseStream*, CClass*), result through x8. Windows 0x4946F4.
++        {2601784524, 0x199fa04}, // ISerializable_Clone. Handle<ISerializable>(const Handle*), result through x8. Windows 0x74ED60.
+         // R19 B3. Resource paths, the resource bank and localization.
+-        {3998356057, 0x106C8C4}, // ResourcePath_Create. uint64_t(const char* text, uint32 size): the hash comes back in x0. The same entry the NCC ArchiveXL hooked with the Windows shape and crashed. Windows 0x1DF644.
+-        {2288918343, 0x10E4454}, // ResourceBank_ForgetResource. Handle<CResource>(bank value, path), result through x8. Windows 0x261A4C.
+-        {3550098299, 0x1C2B6DC}, // Localization_LoadOnScreens. Handle<PersistenceOnScreenEntries>(path), result through x8. Not the sibling 0x2F67BE0 (subtitle map). Windows 0x261018.
++        {3998356057, 0x1A287F0}, // ResourcePath_Create. uint64_t(const char* text, uint32 size): the hash comes back in x0. The same entry the NCC ArchiveXL hooked with the Windows shape and crashed. Windows 0x1DF644.
++        {2288918343, 0x37D328}, // ResourceBank_ForgetResource. Handle<CResource>(bank value, path), result through x8. Windows 0x261A4C.
++        {3550098299, 0x294321C}, // Localization_LoadOnScreens. Handle<PersistenceOnScreenEntries>(path), result through x8. Not the sibling 0x2F67BE0 (subtitle map). Windows 0x261018.
+         // R15. Script validator and opcode table. Static analysis in R14, hooks in R15.
+-        {898639042, 0x11A7E28},  // ScriptValidator_Validate. bool(validator, ScriptBundle*, report).
+-        {560604283, 0x11A8F30},  // ScriptValidator_ValidateProperty. bool(unused, ScriptProperty*, CProperty*).
+-        {4224523662, 0x11A9108}, // ScriptValidator_CompareType. bool(CBaseRTTIType* native, ScriptType* script). Plain call.
+-        {961751128, 0x9A5C940},  // ScriptOpCodes_Handlers. Data: 8-byte handler table, zero in the file, filled at run time.
+-        {2070546748, 0x1203FA8}, // ScriptOpCodes_Register. Fills the table (one call to 0x21FD4B8 per opcode). Not hooked.
++        {898639042, 0x1ADC80C},  // ScriptValidator_Validate. bool(validator, ScriptBundle*, report).
++        {560604283, 0x1ADD914},  // ScriptValidator_ValidateProperty. bool(unused, ScriptProperty*, CProperty*).
++        {4224523662, 0x1ADDAEC}, // ScriptValidator_CompareType. bool(CBaseRTTIType* native, ScriptType* script). Plain call.
++        {961751128, 0x9A66A10},  // ScriptOpCodes_Handlers. Data: 8-byte handler table, zero in the file, filled at run time.
++        {2070546748, 0x1B37D2C}, // ScriptOpCodes_Register. Fills the table (one call to 0x21FD4B8 per opcode). Not hooked.
+         // R20 B4. Ink UI. Each row was matched against the Windows twin by a read-only agent (strings, callers on both sides, field
+         // offsets) and rated by tools/addr-match/check-rows.py. Mac signatures are in src/Red/InkLibrary.hpp and InkCore.hpp.
+-        {1158555307, 0x435402C}, // InkWidgetLibrary_SpawnFromLocal. Handle<WidgetLibraryItemInstance>(lib&, CName), the Handle through x8. Windows 0x57F9C0.
++        {1158555307, 0x4CFC208}, // InkWidgetLibrary_SpawnFromLocal. Handle<WidgetLibraryItemInstance>(lib&, CName), the Handle through x8. Windows 0x57F9C0.
+                                  // 2.5 entry the game calls (0x42CE2C4, 0x42D30BC): tests InkSpawner_ControllerInjectionEnabled, else the inline lookup.
+                                  // 0x435413C is the same body without the test, reached only from the flag-set path (0x4155D18, 0x4155DF8).
+-        {506278179, 0x435424C},  // InkWidgetLibrary_SpawnFromExternal. Handle(lib&, ResourcePath, CName), the Handle through x8. Windows 0x9FB618.
+-        {118698863, 0x4353a7c},  // InkWidgetLibrary_AsyncSpawnFromLocal. bool(lib&, InkSpawningInfo&, CName, bool flag). Windows 0x57F26C.
+-        {2342073570, 0x4353a7c}, // InkWidgetLibrary_AsyncSpawnFromLocal: the 2.5 hash of the same function (psiberx/cp2077-codeware#63, Windows 0x208F2E0). Mac signature already carries the bool.
+-        {1396063719, 0x4353D74}, // InkWidgetLibrary_AsyncSpawnFromExternal. bool(lib&, InkSpawningInfo&, ResourcePath, CName, bool flag). Windows 0x9FB2A8.
+-        {225197914, 0x4353D74},  // InkWidgetLibrary_AsyncSpawnFromExternal: the 2.5 hash of the same function (psiberx/cp2077-codeware#63, Windows 0x208F250).
+-        {2698985195, 0x4368F34}, // InkSpawner_FinishAsyncSpawn. void(InkSpawningContext*, Handle<WidgetLibraryItemInstance>&): the call operator of the std::function behind InkSpawningInfo. Windows 0xFA63F0.
+-        {4097515464, 0x4368F34}, // InkSpawner_FinishAsyncSpawn: the 2.5 hash of the same function (psiberx/cp2077-codeware#63, Windows 0x209FBE0).
+-        {2890273101, 0x9D03E78}, // InkSpawner_ControllerInjectionEnabled. Data: one byte in __DATA,__common (zerofill). The four spawn functions above
++        {506278179, 0x4CFC428},  // InkWidgetLibrary_SpawnFromExternal. Handle(lib&, ResourcePath, CName), the Handle through x8. Windows 0x9FB618.
++        {118698863, 0x4CFBC58},  // InkWidgetLibrary_AsyncSpawnFromLocal. bool(lib&, InkSpawningInfo&, CName, bool flag). NOT the callerless twin 0x4cfbd84 (no flag check): docs/re/asyncspawnfromlocal-clone.md. Windows 0x57F26C.
++        {2342073570, 0x4CFBC58}, // InkWidgetLibrary_AsyncSpawnFromLocal: the 2.5 hash of the same function (psiberx/cp2077-codeware#63, Windows 0x208F2E0). Mac signature already carries the bool.
++        {1396063719, 0x4CFBF50}, // InkWidgetLibrary_AsyncSpawnFromExternal. bool(lib&, InkSpawningInfo&, ResourcePath, CName, bool flag). Windows 0x9FB2A8.
++        {225197914, 0x4CFBF50},  // InkWidgetLibrary_AsyncSpawnFromExternal: the 2.5 hash of the same function (psiberx/cp2077-codeware#63, Windows 0x208F250).
++        {2698985195, 0x4AEE2C0}, // InkSpawner_FinishAsyncSpawn. void(InkSpawningContext*, Handle<WidgetLibraryItemInstance>&): the call operator of the std::function behind InkSpawningInfo. Windows 0xFA63F0.
++        {4097515464, 0x4D10F70}, // InkSpawner_FinishAsyncSpawn: the 2.5 hash of the same function (psiberx/cp2077-codeware#63, Windows 0x209FBE0).
++        {2890273101, 0x9AF3888}, // InkSpawner_ControllerInjectionEnabled. Data: one byte in __DATA,__common (zerofill). The four spawn functions above
+                                  // and FinishAsyncSpawn load it first (ldrb, cmp #1) and take the "Item:Controller" path when it is 1. Its only
+                                  // two stores (0x4156600 sets 1, 0x4156610 sets 0) are never called or referenced, so in 2.5.0 it stays 0.
+-        {2671382832, 0x41ABBF4}, // InkLogicController_OnInitialize. void(controller): the base implementation shared by 82 vtables (slot 0x110). Windows 0x581514.
+-        {1159862457, 0x41ABD94}, // InkLogicController_OnUninitialize. void(controller): base implementation (slot 0x118). Windows 0x4A2B40.
+-        {3589084925, 0x41ABEA4}, // InkLogicController_OnArrangeChildrenComplete. void(controller): base implementation (slot 0x120). Windows 0x32B78C.
+-        {1667176558, 0x439C7E8}, // InkWidget_GetLayer. Handle<inkLayerProxy>(inkWidget*): the Handle through x8, no out argument. Windows 0x2EE72C.
+-        {2516523266, 0x43A0288}, // InkWidget_SetLayer. void(inkWidget*, const Handle<inkLayerProxy>*). Windows 0x4FCD4C.
+-        {492509908, 0x43A7644},  // InkWidget_ScriptReparent. Native script function body void(this, CStackFrame*, ret, retType), hooked HookAfter. Windows 0xF0F724.
+-        {3558023194, 0x43931A0}, // InkWidget_ScriptAddChild (inkCompoundWidget.AddChild). Native script function body, hooked HookAfter. Windows 0x2218FE4.
+-        {3357288308, 0x43ACF40}, // InkWidget_TriggerEvent. bool(manager = widget+0x50, CName, Handle<Event> passed indirectly); the caller owns the copy. Windows 0x89A86C.
+-        {4792499, 0x42D4728},    // InkLayer_RegisterListener. void(inkLayer*, const Handle<IScriptable>*). Not the sibling 0x48DC420. Windows 0x881848.
+-        {2050958960, 0x42D3A38}, // InkLayer_AttachWidgetTree. void(inkLayer*, const Handle<inkWidget>*, const Handle<inkLayerProxy>*): walker and visitor inlined. Not the clone 0x48D6834. Windows 0x581248.
+-        {4284882427, 0x427028c}, // InkSystem_ProcessCharacterEvent. bool(InkSystem*, EInputKey, EInputAction). Windows 0xC225C0.
++        {2671382832, 0x4B5BAC8}, // InkLogicController_OnInitialize. void(controller): the base implementation shared by 82 vtables (slot 0x110). Windows 0x581514.
++        {1159862457, 0x4B5BC68}, // InkLogicController_OnUninitialize. void(controller): base implementation (slot 0x118). Windows 0x4A2B40.
++        {3589084925, 0x4B5BD78}, // InkLogicController_OnArrangeChildrenComplete. void(controller): base implementation (slot 0x120). Windows 0x32B78C.
++        {1667176558, 0x4D446D0}, // InkWidget_GetLayer. Handle<inkLayerProxy>(inkWidget*): the Handle through x8, no out argument. Windows 0x2EE72C.
++        {2516523266, 0x4D48170}, // InkWidget_SetLayer. void(inkWidget*, const Handle<inkLayerProxy>*). Windows 0x4FCD4C.
++        {492509908, 0x4D4F52C},  // InkWidget_ScriptReparent. Native script function body void(this, CStackFrame*, ret, retType), hooked HookAfter. Windows 0xF0F724.
++        {3558023194, 0x4D3B194}, // InkWidget_ScriptAddChild (inkCompoundWidget.AddChild). Native script function body, hooked HookAfter. Windows 0x2218FE4.
++        {3357288308, 0x4B0532C}, // InkWidget_TriggerEvent. bool(manager = widget+0x50, CName, Handle<Event> passed indirectly); the caller owns the copy. Windows 0x89A86C.
++        {4792499, 0x4C68084},    // InkLayer_RegisterListener. void(inkLayer*, const Handle<IScriptable>*). Not the sibling 0x48DC420. Windows 0x881848.
++        {2050958960, 0x4C6E798}, // InkLayer_AttachWidgetTree. void(inkLayer*, const Handle<inkWidget>*, const Handle<inkLayerProxy>*): walker and visitor inlined. NOT the byte-identical clone 0x4C69904, which sets controller owners from x0+0x70 (inkLayer.animationProcessor) instead of x0+0x90 (layerProxy): out/infra/attachwidgettree-clone.report.md. Not the clone 0x48D6834. Windows 0x581248.
++        {4284882427, 0x4c177e4}, // InkSystem_ProcessCharacterEvent. bool(InkSystem*, EInputKey, EInputAction). Windows 0xC225C0.
+         // R21 B5. World, quest and the update registrar. Each row was matched against the Windows twin by a read-only agent and rated by
+         // tools/addr-match/check-rows.py.
+         // MAC-NOT-YET: CNamePool_AddCString (4292220681) is not applicable on Mac. Its Windows table address is an unrelated vtable slot and the SDK overload Add(const CString&) resolves to CNamePool_AddCstr (0x3452DDC) with c_str(), which gives the same hash; no row and no hook.
+         // MAC-NOT-YET: QuestsSystem_CreateContext (3144298192) has no standalone Mac function (clang inlined the wrapper into the 18 callers); Raw::QuestsSystem::CreateContext calls the QuestContext constructor (Mac-only id 0xC0DE0011) with the quest system fields.
+-        {2840271332, 0x1A2BB60},  // RuntimeEntityRegistry_RegisterEntity. bool(registry, Entity*): true when newly inserted. Windows 0x8B57F4.
+-        {3878623943, 0x1A2BF84},  // RuntimeEntityRegistry_UnregisterEntity. bool(registry, Entity*). Windows 0x8B5310.
+-        {1576214475, 0x1A3D6FC},  // RuntimeSystemEntity_AttachEntity. void(system, const AttachRequest*): a two instruction thunk (ldr x0,[x0,#0x48]; b 0xCF6EBC), called not hooked. Windows 0x8B6928.
+-        {1737563910, 0x1A3D704},  // RuntimeSystemEntity_DetachEntity. void(system, const Handle<Entity>*): a two instruction thunk. Windows 0xB839B8.
+-        {2597397686, 0x1A3D704},  // RuntimeSystemEntity_DetachEntity: the 2.5 hash of the same function (psiberx/cp2077-codeware#63, Windows 0x74A8B8). The Mac callee has no reason argument.
+-        {1239092911, 0x40075E8}, // TagSystem_AssignTag. void(red::TagSystem* = GameTagSystem + 0x48, EntityID, CName). Windows 0x42559C.
+-        {1875775378, 0x4007B40}, // TagSystem_UnassignTag. void(red::TagSystem*, EntityID, CName). Windows 0xFF1AD8.
+-        {1559565515, 0x472C880}, // CommunitySystem_Update. void(CommunitySystem*, bool). Windows 0x3F226C.
+-        {1471948702, 0x1A71ABC},  // RuntimeSystemWeather_GetEnvironmentDefinition. Handle<worldEnvironmentDefinition>(system): the Handle through x8. Windows 0x1DB070.
+-        {1821516328, 0x1A70298},  // RuntimeSystemWeather_SetWeatherByIndex. (system, uint32 index, CName source, uint32 a5, uint32 priority, float blend in s0). Windows 0xA0592C.
+-        {2987664085, 0x1A70298},  // RuntimeSystemWeather_SetWeatherByIndex: the 2.5 hash of the same function (psiberx/cp2077-codeware#63, Windows 0x2127C70). Mac gained a bool in w5.
+-        {2334794340, 0x1A730FC},  // RuntimeSystemWeather_SetWeatherByName. bool(system, CName weather, CName source, uint32 a5, uint32 priority, float blend in s0). Windows 0x13CC1AC.
+-        {2679119876, 0x1A71548},  // RuntimeSystemWeather_GetWeatherState. Handle<worldWeatherState>(system): the Handle through x8. Windows 0xA06808.
+-        {803085170, 0x3140998},  // PointOfInterestMappin_SetPhase. bool(mappin, phase): vtable slot 0x1D0 of PointOfInterestMappin on Mac (0x1C8 on Windows). Windows 0x27A6F20.
+-        {3227858325, 0x280DF0C}, // QuestPhaseInstance_ExecuteNode. uint8(phase, node*, QuestContext&, const Socket&, DynArray<Socket>&). Windows 0x58E5A8.
+-        {3423879019, 0x280C128}, // QuestPhaseInstance_Initialize. (phase, QuestContext&, const Handle<resource>&, Handle<graph>&, const NodePath&, w5 = node id): the args that were on the Windows stack are in registers. Reached by a tail branch from the phase factory. Windows 0x257724.
+-        {779107884, 0x2805874},  // QuestPhaseInstance_ExecuteGraph. uint8(phase, QuestContext&, const WeakHandle<node>&, const Socket&, bool, DynArray<Socket>&). Windows 0x9481D8.
+-        {0xC0DE0011, 0x280379C}, // QuestContext_ctor (Mac-only id). QuestsSystem_CreateContext is inlined in the 18 Mac callers; this is the constructor it forwards to: ctx = ctor(ctx, a3, a4, a5, a6, *(qs+0xE8), qs+0xA8, qs+0xB8, qs+0x78, qs+0x1D0, *(qs+0x2C8), *(qs+0x40)). Windows 0x258F70.
++        {2840271332, 0x3B2D230},  // RuntimeEntityRegistry_RegisterEntity. bool(registry, Entity*): true when newly inserted. Windows 0x8B57F4.
++        {3878623943, 0x23DBE58},  // RuntimeEntityRegistry_UnregisterEntity. bool(registry, Entity*). Windows 0x8B5310.
++        {1576214475, 0x3B2C980},  // RuntimeSystemEntity_AttachEntity. void(system, const AttachRequest*): a two instruction thunk (ldr x0,[x0,#0x48]; b 0xCF6EBC), called not hooked. Windows 0x8B6928.
++        {1737563910, 0x2372E58},  // RuntimeSystemEntity_DetachEntity. void(system, const Handle<Entity>*): a two instruction thunk. Windows 0xB839B8.
++        {2597397686, 0x2372E58},  // RuntimeSystemEntity_DetachEntity: the 2.5 hash of the same function (psiberx/cp2077-codeware#63, Windows 0x74A8B8). The Mac callee has no reason argument.
++        {1239092911, 0x44C5120}, // TagSystem_AssignTag. void(red::TagSystem* = GameTagSystem + 0x48, EntityID, CName). Windows 0x42559C.
++        {1875775378, 0x44C5678}, // TagSystem_UnassignTag. void(red::TagSystem*, EntityID, CName). Windows 0xFF1AD8.
++        {1559565515, 0x2E9B078}, // CommunitySystem_Update. void(CommunitySystem*, bool). Windows 0x3F226C.
++        {1471948702, 0x3B60370},  // RuntimeSystemWeather_GetEnvironmentDefinition. Handle<worldEnvironmentDefinition>(system): the Handle through x8. Windows 0x1DB070.
++        {1821516328, 0x3B5DB20},  // RuntimeSystemWeather_SetWeatherByIndex. (system, uint32 index, CName source, uint32 a5, uint32 priority, float blend in s0). Windows 0xA0592C.
++        {2987664085, 0x3B5DB20},  // RuntimeSystemWeather_SetWeatherByIndex: the 2.5 hash of the same function (psiberx/cp2077-codeware#63, Windows 0x2127C70). Mac gained a bool in w5.
++        {2334794340, 0x23A687C},  // RuntimeSystemWeather_SetWeatherByName. bool(system, CName weather, CName source, uint32 a5, uint32 priority, float blend in s0). Windows 0x13CC1AC.
++        {2679119876, 0x3B5EDD0},  // RuntimeSystemWeather_GetWeatherState. Handle<worldWeatherState>(system): the Handle through x8. Windows 0xA06808.
++        {803085170, 0x1cb9620},  // PointOfInterestMappin_SetPhase. bool(mappin, phase): vtable slot 0x1D0 of PointOfInterestMappin on Mac (0x1C8 on Windows). Windows 0x27A6F20.
++        {3227858325, 0x4636CA8}, // QuestPhaseInstance_ExecuteNode. uint8(phase, node*, QuestContext&, const Socket&, DynArray<Socket>&). Windows 0x58E5A8.
++        {3423879019, 0x4635090}, // QuestPhaseInstance_Initialize. (phase, QuestContext&, const Handle<resource>&, Handle<graph>&, const NodePath&, w5 = node id): the args that were on the Windows stack are in registers. Reached by a tail branch from the phase factory. Windows 0x257724.
++        {779107884, 0x4634738},  // QuestPhaseInstance_ExecuteGraph. uint8(phase, QuestContext&, const WeakHandle<node>&, const Socket&, bool, DynArray<Socket>&). Windows 0x9481D8.
++        {0xC0DE0011, 0x462C5C8}, // QuestContext_ctor (Mac-only id). QuestsSystem_CreateContext is inlined in the 18 Mac callers; this is the constructor it forwards to: ctx = ctor(ctx, a3, a4, a5, a6, *(qs+0xE8), qs+0xA8, qs+0xB8, qs+0x78, qs+0x1D0, *(qs+0x2C8), *(qs+0x40)). Windows 0x258F70.
+         // R21 B5 entity rows (read-only agents, check-rows).
+-        {633871992, 0x197F17C},   // MorphTargetManager_ApplyMorphTarget. void(manager, CName target, CName region, float s0, bool w3): w3 is a live flag on Mac (the Windows function ignores its fifth argument; all nine game callers pass 0). Windows 0x1607FC.
+-        {1828854026, 0x19545C8},  // IPlacedComponent_SetTransform. void(component, const WorldTransform*): a frameless leaf that tail-branches to 0xC91DD0. Windows 0x574FC8.
+-        {2912168594, 0x199E498},  // VisualController_LoadDependencies. JobHandle(VisualController*, w1 = a3): the JobHandle through x8. Windows 0x36B8E8.
+-        {3007126651, 0x519C4B0},  // CMesh_FindAppearance. Handle<MeshAppearance>*(CMesh*, CName): the pointer comes back in x0, not x8. Windows 0x3CA158.
+-        {773462733, 0x519E118},   // CMesh_GetAppearance. Windows 0x3CA128. (0xE19A1C is the shim that calls FindAppearance with the default name.)
+-        {3442350580, 0x16F3714}, // PersistentObject_InitializeState. void(object, params): hooked HookBefore at the entry, called for the entity's own PersistentObject and once per component. Windows 0x84BA8C.
++        {633871992, 0x3A72D5C},   // MorphTargetManager_ApplyMorphTarget. void(manager, CName target, CName region, float s0, bool w3): w3 is a live flag on Mac (the Windows function ignores its fifth argument; all nine game callers pass 0). Windows 0x1607FC.
++        {1828854026, 0x3A48B2C},  // IPlacedComponent_SetTransform. void(component, const WorldTransform*): a frameless leaf that tail-branches to 0xC91DD0. Windows 0x574FC8.
++        {2912168594, 0x3A9190C},  // VisualController_LoadDependencies. JobHandle(VisualController*, w1 = a3): the JobHandle through x8. Windows 0x36B8E8.
++        {3007126651, 0x1D5883C},  // CMesh_FindAppearance. Handle<MeshAppearance>*(CMesh*, CName): the pointer comes back in x0, not x8. Windows 0x3CA158.
++        {773462733, 0x1D5A4A4},   // CMesh_GetAppearance. Windows 0x3CA128. (0xE19A1C is the shim that calls FindAppearance with the default name.)
++        {3442350580, 0x4084524}, // PersistentObject_InitializeState. void(object, params): hooked HookBefore at the entry, called for the entity's own PersistentObject and once per component. Windows 0x84BA8C.
+         // R21 B5/B6 player, render and physics rows.
+-        {1159928678, 0x2AA79A8}, // VehicleGarageComponent_LoadSummonSetup. void(garage). The Windows table address (0x126DF78) is an RTTI type getter; the real function is Windows 0x126BF78 (it reads the 27 Vehicle.summon_setup flats).
+-        {3027836941, 0x2BBA088}, // VehicleSystem_ToggleGarageVehicle. bool(system, const GarageVehicleID*, bool): virtual (Windows slot 0x298, Mac 0x2A0), called directly. Windows 0x14FCFC8.
+-        {2996308699, 0x4FE0FB8}, // RenderData_Release. void(object): the generic intrusive release (refcount at +8, slot 8 on zero), a 9 instruction leaf: called, never hooked. Windows 0x1E6EB0.
+-        {2394822845, 0x4583398}, // PhysicsTraceResult_GetHitObject. Handle<ISerializable>(w0 = resultID, w1 = index): the strong Handle through x8. Not the weak variant 0x409274C. Windows 0x23F29C.
+-        {3068279668, 0x19F2F3C},  // EntitySpawner_SpawnEntity. SharedPtr<EntitySpawnerToken>(spawner, const EntitySpawnerRequest&): the SharedPtr through x8, no result argument. Called, not hooked. Windows 0x8B24B0.
+-        {552341017, 0x19F6CA8},   // EntitySpawnerToken_dtor. void(token): releases the entity Handle (+0x10) and the SharedPtr (+0), frees nothing; 0xCE0DD0 is a one instruction thunk to it, not to be hooked. Windows 0xCD921C.
+-        {2091718968, 0x19F6E34},  // EntitySpawnerToken_GetWaitHandle. JobHandle*(token). Not called by Codeware. Windows 0x8B2F6C.
+-        {1419388740, 0x51A3C24},  // MeshAppearance_LoadMaterialSetupAsync. Handle<MeshAppearance>(appearance, w1 = a3): the Handle through x8, no out argument. Windows 0x21A670.
+-        {1679234269, 0x51A31D0},  // MeshAppearance_ReleaseReference. void(appearance): the same lock, release and map clear as MeshAppearanceEx::ResetMaterialCache. Windows 0x21AA4C.
+-        {1790971865, 0x4FE4CA0}, // RenderProxy_SetVisibility. void(proxy, bool): a 13 instruction leaf that tail-branches to UpdateVisibility, called not hooked. Windows 0x27FEBC.
++        {1159928678, 0x4366B10}, // VehicleGarageComponent_LoadSummonSetup. void(garage). The Windows table address (0x126DF78) is an RTTI type getter; the real function is Windows 0x126BF78 (it reads the 27 Vehicle.summon_setup flats).
++        {3027836941, 0x34F03F8}, // VehicleSystem_ToggleGarageVehicle. bool(system, const GarageVehicleID*, bool): virtual (Windows slot 0x298, Mac 0x2A0), called directly. Windows 0x14FCFC8.
++        {2996308699, 0x4E93E24}, // RenderData_Release. void(object): the generic intrusive release (refcount at +8, slot 8 on zero), a 9 instruction leaf: called, never hooked. Windows 0x1E6EB0.
++        {2394822845, 0x1BEAFD8}, // PhysicsTraceResult_GetHitObject. Handle<ISerializable>(w0 = resultID, w1 = index): the strong Handle through x8. Not the weak variant 0x409274C. Windows 0x23F29C.
++        {3068279668, 0x3AE43B4},  // EntitySpawner_SpawnEntity. SharedPtr<EntitySpawnerToken>(spawner, const EntitySpawnerRequest&): the SharedPtr through x8, no result argument. Called, not hooked. Windows 0x8B24B0.
++        {552341017, 0x3AE8C08},   // EntitySpawnerToken_dtor. void(token): releases the entity Handle (+0x10) and the SharedPtr (+0), frees nothing; 0xCE0DD0 is a one instruction thunk to it, not to be hooked. Windows 0xCD921C.
++        {2091718968, 0x3AE8D94},  // EntitySpawnerToken_GetWaitHandle. JobHandle*(token). Not called by Codeware. Windows 0x8B2F6C.
++        {1419388740, 0x1D60D50},  // MeshAppearance_LoadMaterialSetupAsync. Handle<MeshAppearance>(appearance, w1 = a3): the Handle through x8, no out argument. Windows 0x21A670.
++        {1679234269, 0x1D602CC},  // MeshAppearance_ReleaseReference. void(appearance): the same lock, release and map clear as MeshAppearanceEx::ResetMaterialCache. Windows 0x21AA4C.
++        {1790971865, 0x4E97DAC}, // RenderProxy_SetVisibility. void(proxy, bool): a 13 instruction leaf that tail-branches to UpdateVisibility, called not hooked. Windows 0x27FEBC.
+         // R16a. SDK hashes the vendored SDK table lacks. Shared with the SDK header overlay (see CMakeLists.txt).
+ #include "MacSdkRows.inc"
+     };
+diff --color -ruN -x .git -x build -x *.dylib a/macos/MacEngine.cpp b/macos/MacEngine.cpp
+--- a/macos/MacEngine.cpp	2026-11-18 11:22:02
++++ b/macos/MacEngine.cpp	2026-11-18 15:29:51
+@@ -449,7 +449,7 @@
+     }
+ 
+     // The dispatcher is created before InitEngine; do not call into the job runtime if it is not there.
+-    const auto cell = reinterpret_cast<void* const*>(Red::MacGameBase() + 0x9D0E550);
++    const auto cell = reinterpret_cast<void* const*>(Red::MacGameBase() + 0x9AF3790);
+     if (*cell == nullptr)
+     {
+         MAC_DIAG( "[selftest] R18 jobs: the job dispatcher does not exist yet, test not started\n");
+diff --color -ruN -x .git -x build -x *.dylib a/macos/MacR16a.cpp b/macos/MacR16a.cpp
+--- a/macos/MacR16a.cpp	2026-11-18 11:22:02
++++ b/macos/MacR16a.cpp	2026-11-18 15:29:51
+@@ -30,9 +30,9 @@
+ 
+ // Must equal the rows in MacSdkRows.inc.
+ constexpr Row kRows[] = {
+-    {2399343890u, 0x10C4C14, "CClass_GetProperty"},
+-    {2257327441u, 0x10C37D8, "CClass_InitializeProperties"},
+-    {2547979664u, 0x10C3934, "CClass_AssignDefaultValuesToProperties"},
++    {2399343890u, 0x19FAF84, "CClass_GetProperty"},
++    {2257327441u, 0x19F9B48, "CClass_InitializeProperties"},
++    {2547979664u, 0x19F9CA4, "CClass_AssignDefaultValuesToProperties"},
+ };
+ 
+ struct Tally
+diff --color -ruN -x .git -x build -x *.dylib a/macos/MacR16b.cpp b/macos/MacR16b.cpp
+--- a/macos/MacR16b.cpp	2026-11-18 11:22:02
++++ b/macos/MacR16b.cpp	2026-11-18 14:35:58
+@@ -41,7 +41,7 @@
+ 
+ namespace
+ {
+-constexpr uintptr_t kWalkerRva = 0x1AE852C;    // GameInstance: collects the save locks (GatherSaveLocks)
++constexpr uintptr_t kWalkerRva = 0x241bc98;    // GameInstance: collects the save locks (GatherSaveLocks)
+ constexpr uintptr_t kIsSavingLockedSlot = 0x178; // Mac offset (Windows 0x170, shifted by the second destructor slot)
+ constexpr uintptr_t kSlotFirst = 0x00;
+ constexpr uintptr_t kSlotLast = 0x1D0;           // inclusive, covers IScriptable up to a few slots past OnUninitialize
+diff --color -ruN -x .git -x build -x *.dylib a/macos/MacR19.cpp b/macos/MacR19.cpp
+--- a/macos/MacR19.cpp	2026-11-18 11:22:02
++++ b/macos/MacR19.cpp	2026-11-18 15:29:51
+@@ -207,7 +207,7 @@
+     }
+ 
+     // The loader singleton is where the data row says it is.
+-    const auto cell = reinterpret_cast<void* const*>(Red::MacGameBase() + 0x99DC690);
++    const auto cell = reinterpret_cast<void* const*>(Red::MacGameBase() + 0x99E6760);
+     auto* loader = Red::ResourceLoader::Get();
+     MAC_DIAG( "[selftest] R19 ResourceLoader: cell=%p Get()=%p\n", *cell, static_cast<void*>(loader));
+     Mac::R19Check(loader != nullptr && static_cast<void*>(loader) == *cell, "ResourceLoader::Get() is the pointer in the data cell");
+diff --color -ruN -x .git -x build -x *.dylib a/macos/MacScriptValidator.cpp b/macos/MacScriptValidator.cpp
+--- a/macos/MacScriptValidator.cpp	2026-11-18 11:22:02
++++ b/macos/MacScriptValidator.cpp	2026-11-18 14:35:58
+@@ -75,7 +75,7 @@
+ constexpr auto kAudioEventElement = Red::CName("audioAudioEventMetadataArrayElement");
+ constexpr auto kEntLODDefinition = Red::CName("entLODDefinition");
+ 
+-constexpr uintptr_t kOpcodeTableRva = 0x9A5C940;
++constexpr uintptr_t kOpcodeTableRva = 0x9a66a10;
+ constexpr uint8_t kOpNew = Raw::ScriptOpCodes::New;   // 48
+ constexpr uint8_t kOpCast = Raw::ScriptOpCodes::Cast; // 90
+ 
+diff --color -ruN -x .git -x build -x *.dylib a/macos/MacSdkRows.inc b/macos/MacSdkRows.inc
+--- a/macos/MacSdkRows.inc	2026-11-18 12:41:40
++++ b/macos/MacSdkRows.inc	2026-11-18 14:35:58
+@@ -6,53 +6,53 @@
+ //      Those calls never go through MacAddressResolver.
+ // Format: { hash, RVA },  // name. RVA is relative to the Cyberpunk2077 image base. Entry and body checked against
+ // the Windows function (tools/addr-match, win-ref), see the R16a plan run.
+-        { 2399343890, 0x10C4C14 },  // CClass_GetProperty. CProperty*(CClass*, CName). Windows rtti::ClassType::FindProperty 0x148388. NCC value 0x219929C is mid-function, wrong.
+-        { 2257327441, 0x10C37D8 },  // CClass_InitializeProperties. void(CClass*, ScriptInstance). Windows InitializeScriptedProperties 0x147CB8.
+-        { 2547979664, 0x10C3934 },  // CClass_AssignDefaultValuesToProperties. void(CClass*, ScriptInstance). Windows InitializeScriptDefaultValues 0x147384.
++        { 2399343890, 0x19FAF84 },  // CClass_GetProperty. CProperty*(CClass*, CName). Windows rtti::ClassType::FindProperty 0x148388. NCC value 0x219929C is mid-function, wrong.
++        { 2257327441, 0x19F9B48 },  // CClass_InitializeProperties. void(CClass*, ScriptInstance). Windows InitializeScriptedProperties 0x147CB8.
++        { 2547979664, 0x19F9CA4 },  // CClass_AssignDefaultValuesToProperties. void(CClass*, ScriptInstance). Windows InitializeScriptDefaultValues 0x147384.
+         // R18 B0. The job runtime (one cluster 0x9D4020 .. 0x9D8E80 on Mac). Matched by a read-only agent, rated by check-rows.py.
+-        { 2627471740, 0x4DDF868 },   // JobHandle_Join. void(JobHandle*, const JobHandle&). Windows 0x142838.
+-        { 2655521326, 0x4DDF828 },   // JobHandle_dtor (ReleaseInternalHandle). Mac returns this. The caller-less twins are 0x9D498C and 0x9D49C4. Windows 0x1419A4.
+-        { 1862212562, 0x4DE2D7C },   // JobInternalHandle_Acquire. Mac JobInternalHandle*(ignored, const char* name, uintptr_t unk): one more argument than the SDK. Windows 0x142B20.
+-        { 242552139,  0x4DDF1C4 },   // JobQueue_ctor_FromGroup (job::Builder::Builder). JobQueue*(JobQueue*, const JobGroup&). Windows 0x142634.
+-        { 2193429752, 0x4DDEF64 },   // JobQueue_ctor_FromParams. JobQueue*(JobQueue*, uint8_t, uint8_t, uint64_t). Windows 0x218B54.
+-        { 69014212,   0x4DDF3C4 },   // JobQueue_Capture. Mac JobHandle(JobQueue*): the handle comes back through x8, no out pointer. Windows 0x218C38.
+-        { 1525942140, 0x4DDF488 },   // JobQueue_dtor. Body. The game calls it through the thunk 0x9D46EC. Windows 0x142F88.
+-        { 3651996672, 0x4DDF354 },   // JobQueue_SyncWait. void(JobQueue*). Windows 0x141B10.
+-        { 2621709954, 0x4DE3088 },   // JobDispatcher_DispatchJob. uint32_t(dispatcher, const JobInstance&, uint8_t, JobInternalHandle*, JobInternalHandle*). Not its tail target 0x9D8720. Windows 0x14299C.
+-        { 1508445968, 0x9D0E550 },  // JobDispatcher. Data: the cell that holds the dispatcher pointer. Windows .data 0x3438980.
+-        { 0xC0DE0010, 0x4DF0D14 },   // MacJobSetLocalThreadParam. void(uint8_t). Mac-only id: the SDK writes TLS::Get()->jobParam, and TLS::Get() is null on Mac. 2468 callers, all around job bodies.
++        { 2627471740, 0x4AEEC58 },   // JobHandle_Join. void(JobHandle*, const JobHandle&). Windows 0x142838.
++        { 2655521326, 0x4AEEC18 },   // JobHandle_dtor (ReleaseInternalHandle). Mac returns this. The caller-less twins are 0x9D498C and 0x9D49C4. Windows 0x1419A4.
++        { 1862212562, 0x4AF216C },   // JobInternalHandle_Acquire. Mac JobInternalHandle*(ignored, const char* name, uintptr_t unk): one more argument than the SDK. Windows 0x142B20.
++        { 242552139,  0x4AEE5B4 },   // JobQueue_ctor_FromGroup (job::Builder::Builder). JobQueue*(JobQueue*, const JobGroup&). Windows 0x142634.
++        { 2193429752, 0x4AEE354 },   // JobQueue_ctor_FromParams. JobQueue*(JobQueue*, uint8_t, uint8_t, uint64_t). Windows 0x218B54.
++        { 69014212,   0x4AEE7B4 },   // JobQueue_Capture. Mac JobHandle(JobQueue*): the handle comes back through x8, no out pointer. Windows 0x218C38.
++        { 1525942140, 0x4AEE878 },   // JobQueue_dtor. Body. The game calls it through the thunk 0x9D46EC. Windows 0x142F88.
++        { 3651996672, 0x4AEE744 },   // JobQueue_SyncWait. void(JobQueue*). Windows 0x141B10.
++        { 2621709954, 0x4AF2478 },   // JobDispatcher_DispatchJob. uint32_t(dispatcher, const JobInstance&, uint8_t, JobInternalHandle*, JobInternalHandle*). Not its tail target 0x9D8720. Windows 0x14299C.
++        { 1508445968, 0x9AF3790 },  // JobDispatcher. Data: the cell that holds the dispatcher pointer. Windows .data 0x3438980.
++        { 0xC0DE0010, 0x4B00104 },   // MacJobSetLocalThreadParam. void(uint8_t). Mac-only id: the SDK writes TLS::Get()->jobParam, and TLS::Get() is null on Mac. 2468 callers, all around job bodies.
+         // R19 B2. Reflection, enums and serialization. Matched by read-only agents, rated by check-rows.py.
+-        { 55710513,   0x11E4964 },  // IScriptable_DestructValueHolder. void(IScriptable*). Replaces the TweakXL stand-in. Windows 0x14934C.
+-        { 1482886888, 0x10C3BC8 },  // TTypedClass_IsEqual. bool(CClass*, lhs, rhs, uint32). Behind 8241 one-instruction vtable thunks (0x93FCAC): hook the body. Windows 0x33A208.
+-        { 1652956141, 0x10c352c },  // CClass_GetProperties. void(CClass*, DynArray<CProperty*>&): returns nothing. Windows 0x2519E4.
+-        { 1087575974, 0x10CF100 },  // CEnum_Unserialize. bool(CEnum*, BaseStream*, instance, int64). Windows 0x1487A4.
+-        { 68817558,   0x10CF304 },  // CEnum_ToString. bool(CEnum*, instance, CString&). Windows 0x599BFC.
+-        { 566894273,  0x10CF45C },  // CEnum_FromString. bool(CEnum*, instance, const char* text and a size): the string comes as a StringView in x2/x3. Windows 0x59B204 (the address table says 0x75DF94, which is wrong).
+-        { 2794985748, 0x10C18F4 },  // CBitfield_Unserialize. Windows 0x33B6C0.
+-        { 1411585028, 0x10c1f6c },  // CBitfield_ToString. Windows 0x2076F18.
+-        { 2694518184, 0x10C2074 },  // CBitfield_FromString. Same StringView shape as the enum one. Windows 0x2076E00.
+-        { 3778157291, 0x109B16C },  // CBaseFunction_ExecuteNative. bool(CBaseFunction*, CStack*): builds its own frame. Windows 0x20668A0.
+-        { 2318998714, 0x1075718 },  // ObjectPackageExtractor_Initialize. void(this, params). Windows 0x46A1E8.
+-        { 114701897,  0x10b09a4 },  // ISerializable_sub_30. bool(this): true when there is no owning CResource. Shared by about 6700 vtables, never hook. Windows 0x2052B84.
+-        { 2293436409, 0x10B0860 },  // ISerializable_sub_40. bool(this, BaseStream*). Windows 0x148940.
+-        { 2715367827, 0x10B0C08 },  // ISerializable_sub_78. Mac: Handle(this, a1, a2 byte, a3, a4) with the Handle through x8 (the SDK signature models a hidden first argument). Windows 0x711A14.
+-        { 3978435378, 0x10b0b6c },  // ISerializable_sub_A0. The base default (GetType()->GetDefaultObject). The address table's Windows 0xB9A864 is a CResource override; the twin is 0x1247898.
+-        { 2149588021, 0x10b0b44 },  // ISerializable_sub_C0. The base default: the owning CResource's +0x30, returned in x0. The address table's Windows 0x81DA2C is unrelated; the twin is 0x4B0D9C.
+-        { 3689484881, 0x10b0b44 },  // ISerializable_sub_C0: the 2.5 hash of the same function (upstream 0f5eba42a renamed it)
+-        { 4175699423, 0x11e4da0 },  // IScriptable_sub_D8. void(this, unused, visitor). Windows 0x205FE10.
++        { 55710513,   0x1B182E0 },  // IScriptable_DestructValueHolder. void(IScriptable*). Replaces the TweakXL stand-in. Windows 0x14934C.
++        { 1482886888, 0xF611E8 },  // TTypedClass_IsEqual. bool(CClass*, lhs, rhs, uint32). Behind 8241 one-instruction vtable thunks (0x93FCAC): hook the body. Windows 0x33A208.
++        { 1652956141, 0x19f989c },  // CClass_GetProperties. void(CClass*, DynArray<CProperty*>&): returns nothing. Windows 0x2519E4.
++        { 1087575974, 0x1A04E60 },  // CEnum_Unserialize. bool(CEnum*, BaseStream*, instance, int64). Windows 0x1487A4.
++        { 68817558,   0x1A05064 },  // CEnum_ToString. bool(CEnum*, instance, CString&). Windows 0x599BFC.
++        { 566894273,  0x1A051BC },  // CEnum_FromString. bool(CEnum*, instance, const char* text and a size): the string comes as a StringView in x2/x3. Windows 0x59B204 (the address table says 0x75DF94, which is wrong).
++        { 2794985748, 0x19F7C64 },  // CBitfield_Unserialize. Windows 0x33B6C0.
++        { 1411585028, 0x19f82dc },  // CBitfield_ToString. Windows 0x2076F18.
++        { 2694518184, 0x19F83E4 },  // CBitfield_FromString. Same StringView shape as the enum one. Windows 0x2076E00.
++        { 3778157291, 0x19D196C },  // CBaseFunction_ExecuteNative. bool(CBaseFunction*, CStack*): builds its own frame. Windows 0x20668A0.
++        { 2318998714, 0x19ac71c },  // ObjectPackageExtractor_Initialize. void(this, params). Windows 0x46A1E8.
++        { 114701897,  0x19e6f0c },  // ISerializable_sub_30. bool(this): true when there is no owning CResource. Shared by about 6700 vtables, never hook. Windows 0x2052B84.
++        { 2293436409, 0x19E6DC8 },  // ISerializable_sub_40. bool(this, BaseStream*). Windows 0x148940.
++        { 2715367827, 0x19E7170 },  // ISerializable_sub_78. Mac: Handle(this, a1, a2 byte, a3, a4) with the Handle through x8 (the SDK signature models a hidden first argument). Windows 0x711A14.
++        { 3978435378, 0x19e70d4 },  // ISerializable_sub_A0. The base default (GetType()->GetDefaultObject). The address table's Windows 0xB9A864 is a CResource override; the twin is 0x1247898.
++        { 2149588021, 0x19e70ac },  // ISerializable_sub_C0. The base default: the owning CResource's +0x30, returned in x0. The address table's Windows 0x81DA2C is unrelated; the twin is 0x4B0D9C.
++        { 3689484881, 0x19e70ac },  // ISerializable_sub_C0: the 2.5 hash of the same function (upstream 0f5eba42a renamed it)
++        { 4175699423, 0x1b1871c },  // IScriptable_sub_D8. void(this, unused, visitor). Windows 0x205FE10.
+         // R19 B3. Resource loader and token. The SharedPtr, Handle and JobHandle results come back through x8 on Mac; the SDK
+         // wrappers (ResourceLoader.hpp) are reshaped under __APPLE__.
+-        { 2017202228, 0x99DC690 },  // ResourceLoader. Data: the cell holding the ResourceLoader pointer. Windows .data 0x3426E58.
+-        { 1250309504, 0x10E7060 },  // ResourceLoader_IssueLoadingRequestByPath. SharedPtr<Token>(loader, path), result through x8. Windows 0x2253C8.
+-        { 2365013187, 0x10E710C },  // ResourceLoader_IssueLoadingRequest. SharedPtr<Token>(loader, const ResourceRequest&), result through x8. Windows 0x1DE50C.
+-        { 3362732471, 0x10E7F6C },  // ResourceLoader_FindTokenFast. SharedPtr<Token>(loader, path), result through x8, no lock inside. Windows 0x1DD5D8.
+-        { 2349406410, 0x10EF26C },  // ResourceToken_Fetch. Handle<T>&(token): returns token+0x28. Windows 0x261F24.
+-        { 3947570603, 0x10EF37C },  // ResourceToken_OnLoaded. JobHandle(token, LoadedCallback*), result through x8. Windows 0x9B44DC.
+-        { 4142009574, 0x4153D5C },  // ResourceToken_CancelUnk38. void(Unk38*) (IO::IOContext::RequestCancel). Windows 0xBC7E34.
++        { 2017202228, 0x99E6760 },  // ResourceLoader. Data: the cell holding the ResourceLoader pointer. Windows .data 0x3426E58.
++        { 1250309504, 0x1A1C468 },  // ResourceLoader_IssueLoadingRequestByPath. SharedPtr<Token>(loader, path), result through x8. Windows 0x2253C8.
++        { 2365013187, 0x1A1C514 },  // ResourceLoader_IssueLoadingRequest. SharedPtr<Token>(loader, const ResourceRequest&), result through x8. Windows 0x1DE50C.
++        { 3362732471, 0x1A1D374 },  // ResourceLoader_FindTokenFast. SharedPtr<Token>(loader, path), result through x8, no lock inside. Windows 0x1DD5D8.
++        { 2349406410, 0x10EF25C },  // ResourceToken_Fetch. Handle<T>&(token): returns token+0x28. Windows 0x261F24.
++        { 3947570603, 0x1A240F8 },  // ResourceToken_OnLoaded. JobHandle(token, LoadedCallback*), result through x8. Windows 0x9B44DC.
++        { 4142009574, 0x24F0928 },  // ResourceToken_CancelUnk38. void(Unk38*) (IO::IOContext::RequestCancel). Windows 0xBC7E34.
+         // MAC-NOT-YET: ResourceToken_DestructUnk38 (Windows 0x28B814) has no Mac function; the game inlines that release in ~ResourceToken (0x21C4A54 to 0x21C4ACC). The SDK ~ResourceToken skips it on Apple, so a token the SDK destroys leaks its Unk38 request object. Not applicable as a row.
+         // R21 B5. The update registrar is called through the SDK's own UniversalRelocFunc (SystemUpdate-inl.hpp), so these two rows live here.
+-        { 4254156293, 0x4D74AB0 },  // UpdateRegistrar_RegisterGroupUpdate. void(registrar, group, CClass*, name, callback&&, w5 = 0xA): the last argument is live on Mac (all 128 game call sites pass 0xA). Windows 0x624D54.
+-        { 4259268103, 0x4D74AB0 },  // UpdateRegistrar_RegisterGroupUpdate: the 2.5 hash of the same function (upstream 0f5eba42a renamed it)
+-        { 422530722,  0x4D74C20 },  // UpdateRegistrar_RegisterBucketUpdate. void(registrar, mask, stage, CClass*, name, callback&&, w6 = 0xD): live on Mac (all 64 game call sites pass 0xD). Windows 0x62575C.
+-        { 427642532, 0x4D74C20 },  // UpdateRegistrar_RegisterBucketUpdate: the 2.5 hash of the same function (upstream 0f5eba42a renamed it)
+-        { 4125893577, 0x1215524 },  // DeferredDataBuffer_LoadAsync. LoadResult(DeferredDataBuffer*, int64 a3): a 16 byte result through x8 whose JobHandle is at result+8 (the game never writes result+0); Windows: JobHandle* out in rdx. R22 body twin of Windows 0xB0762C: lock byte at this+0x55 (xchg / swpalb), counter at this+0x50, a JobQueue, the load job; callers include the ArchiveXL resource patch (compiledData.LoadAsync).
++        { 4254156293, 0x3FA8C44 },  // UpdateRegistrar_RegisterGroupUpdate. void(registrar, group, CClass*, name, callback&&, w5 = 0xA): the last argument is live on Mac (all 128 game call sites pass 0xA). Windows 0x624D54.
++        { 4259268103, 0x3FA8C44 },  // UpdateRegistrar_RegisterGroupUpdate: the 2.5 hash of the same function (upstream 0f5eba42a renamed it)
++        { 422530722,  0x40226DC },  // UpdateRegistrar_RegisterBucketUpdate. void(registrar, mask, stage, CClass*, name, callback&&, w6 = 0xD): live on Mac (all 64 game call sites pass 0xD). Windows 0x62575C.
++        { 427642532, 0x40226DC },  // UpdateRegistrar_RegisterBucketUpdate: the 2.5 hash of the same function (upstream 0f5eba42a renamed it)
++        { 4125893577, 0x1b48ca4 },  // DeferredDataBuffer_LoadAsync. LoadResult(DeferredDataBuffer*, int64 a3): a 16 byte result through x8 whose JobHandle is at result+8 (the game never writes result+0); Windows: JobHandle* out in rdx. R22 body twin of Windows 0xB0762C: lock byte at this+0x55 (xchg / swpalb), counter at this+0x50, a JobQueue, the load job; callers include the ArchiveXL resource patch (compiledData.LoadAsync).
+diff --color -ruN -x .git -x build -x *.dylib a/macos/MacSupport.cpp b/macos/MacSupport.cpp
+--- a/macos/MacSupport.cpp	2026-11-18 11:22:02
++++ b/macos/MacSupport.cpp	2026-11-18 15:06:00
+@@ -60,12 +60,12 @@
+ };
+ 
+ PoolOps g_pools[] = {
+-    {"8PoolRTTI", kTagRtti, {0x10A1FA4, 0x10A20C0, 0x10A21EC, 0x10A2324, 0x10A2408}, nullptr, nullptr, nullptr, nullptr, nullptr},
+-    {"16PoolRTTIFunction", kTagFunction, {0x10A268C, 0x10a27a8, 0x10A28D4, 0x10A2A0C, 0x10A2AF0}, nullptr, nullptr, nullptr, nullptr, nullptr},
+-    {"16PoolRTTIProperty", kTagProperty, {0x10A2D74, 0x10A2E90, 0x10A2FBC, 0x10A30F4, 0x10A31D8}, nullptr, nullptr, nullptr, nullptr, nullptr},
+-    // R14. Exports checked with nm: Allocate 0x344DCAC, AllocateAligned 0x344DDD0, Reallocate 0x344DF10,
+-    // ReallocateAligned 0x344E05C, Free 0x344E144.
+-    {"10PoolScript", kTagScript, {0x4E33A00, 0x4E33B1C, 0x4E33C48, 0x4E33D80, 0x4E33E64}, nullptr, nullptr, nullptr, nullptr, nullptr},
++    {"8PoolRTTI", kTagRtti, {0x19D850C, 0x19D8628, 0x19D8754, 0x19D888C, 0x19D8970}, nullptr, nullptr, nullptr, nullptr, nullptr},
++    {"16PoolRTTIFunction", kTagFunction, {0x19D8BF4, 0x19D8D10, 0x19D8E3C, 0x19D8F74, 0x19D9058}, nullptr, nullptr, nullptr, nullptr, nullptr},
++    {"16PoolRTTIProperty", kTagProperty, {0x19D92DC, 0x19D93F8, 0x19D9524, 0x19D965C, 0x19D9740}, nullptr, nullptr, nullptr, nullptr, nullptr},
++    // R15. Epic 2.5 exports verified with nm. These were Steam RVAs (0x4E33A00...), so every dlsym check
++    // mismatched and alloc through the vault returned null.
++    {"10PoolScript", kTagScript, {0x2DA17AC, 0x2DA18C8, 0x2DA19F4, 0x2DA1B2C, 0x2DA1C10}, nullptr, nullptr, nullptr, nullptr, nullptr},
+ };
+ 
+ const char* kPoolSuffixes[5] = {
+@@ -844,14 +844,14 @@
+ 
+ namespace
+ {
+-// The derived GameInstance constructor (C1 wrapper). It calls the base constructor 0x3313F4C, then
+-// sets vtable 0x6FB1FA0. The base constructor writes pair at +0x100; the game's
+-// GetGameInstance native (0x1F42944) reads that pair through CStackFrame+0x28. The base
++// The derived GameInstance constructor (C1 wrapper). It calls the base constructor 0x4992df0, then
++// sets vtable 0x7bb6a30. The base constructor writes pair at +0x100; the game's
++// GetGameInstance native reads that pair through CStackFrame+0x28. The base
+ // constructor writes {0x415643ff7b, this}.
+-constexpr uintptr_t kGameInstanceCtorRva = 0x1691AEC;
+-// Return address of the call in the CGameFramework constructor (0x3F0D2AC), which stores the
++constexpr uintptr_t kGameInstanceCtorRva = 0x4022ee4;
++// Return address of the call in the CGameFramework constructor (0x2e9a8f8), which stores the
+ // instance at framework+0x10. The other three callers belong to other app types.
+-constexpr uintptr_t kFrameworkCtorSiteRva = 0x1577C2C;
++constexpr uintptr_t kFrameworkCtorSiteRva = 0x2e9a97c;
+ constexpr uint64_t kGameInstanceMagic = 0x415643ff7bULL; // mov #0xff7b; movk #0x5643, lsl 16; movk #0x41, lsl 32
+ 
+ using GameInstanceCtor_t = void* (*)(void*);
+diff --color -ruN -x .git -x build -x *.dylib a/macos/MacV1.cpp b/macos/MacV1.cpp
+--- a/macos/MacV1.cpp	2026-11-18 11:22:02
++++ b/macos/MacV1.cpp	2026-11-18 14:35:58
+@@ -28,7 +28,7 @@
+ 
+ namespace
+ {
+-constexpr uintptr_t kScriptLoaderWrapperRva = 0x4D7A9F8;
++constexpr uintptr_t kScriptLoaderWrapperRva = 0x3faeb8c;
+ 
+ // The first eight instructions of the wrapper in 2.5.0: stp x24,x23,[sp,#-0x40]!; stp x22,x21; stp x20,x19; stp x29,x30; add x29,sp,#0x30;
+ // mov x21,x2; mov x20,x1; mov x19,x0.
+diff --color -ruN -x .git -x build -x *.dylib a/macos/hook-offsets.txt b/macos/hook-offsets.txt
+--- a/macos/hook-offsets.txt	2026-11-18 11:22:02
++++ b/macos/hook-offsets.txt	2026-11-18 15:39:51
+@@ -1,42 +1,42 @@
+ # Image-relative offsets Codeware hooks (RED4EXT_GUM_HOOK_OFFSETS allowlist entries). One per line; # starts a comment.
+ # RED4ext-macos installs a detour only for an offset on the allowlist; any other Attach reports success and does nothing.
+ # Kept in step with the hooks of the build by tools/build-all.sh, which merges the lists of the three plugins into builds/release/GUM_OFFSETS.txt.
+-0x19a7a30  # Entity_Reassemble
+-0x19aa048  # Entity_Assemble
+-0x19aa7d8  # Entity_Initialize
+-0x19ab2d4  # Entity_Uninitialize
+-0x529ec50  # Entity_Attach
+-0x19ab4dc  # Entity_Detach
+-0x19ab7f8  # Entity_Dispose
+-0x19b74b0  # EntityBuilder_ExtractComponentsJob
+-0x19b95f4  # IComponent_Toggle
+-0x51d4f30  # SoundBankManager_ReadSoundBanksJson
+-0x2b3dac0  # VehicleController_ToggleAuxLights
+-0x1691aec  # GameInstance constructor
+-0x16a5ba8  # GetScriptGameInstance
+-0x16f3714  # PersistentObject_InitializeState
+-0x1086858  # ObjectSerializer_Prepare
+-0x10c36a0  # CClass_CreateInstance
+-0x111cc00  # ScriptBundle_dtor
+-0x11a7e28  # ScriptValidator_Validate
+-0x11a8f30  # ScriptValidator_ValidateProperty
+-0x1209038  # ResourceSerializer_MacLoadJob
+-0x12092e0  # ResourceSerializer_MacPostLoadJob
+-0x1219c30  # ResourceSerializer_MacJobDecode (R81: zero the scratch buffer tail after the decoded package)
+-0x1b1f1c8  # WorldInstancedMeshNodeInstance_MacAttach (R82: do not attach an instance whose mesh index is outside its node's list)
+-0x1c2b6dc  # Localization_LoadOnScreens
+-0x4d7efb8  # CBaseEngine_InitEngine
+-0x4d7fba8  # CBaseEngine_LoadGatheredResources
+-0x1578050  # CGameFramework_InitializeGameInstance
+-0xfffcb8  # PlayerSystem_OnPlayerSpawned
+-0x3140998  # PointOfInterestMappin_SetPhase
+-0x41abbf4  # InkLogicController_OnInitialize
+-0x426c760  # InkSystem_ProcessInputEvents
+-0x427028c  # InkSystem_ProcessCharacterEvent
+-0x4353a7c  # InkWidgetLibrary_AsyncSpawnFromLocal
+-0x4353d74  # InkWidgetLibrary_AsyncSpawnFromExternal
+-0x435402c  # InkWidgetLibrary_SpawnFromLocal
+-0x435424c  # InkWidgetLibrary_SpawnFromExternal
+-0x4368f34  # InkSpawner_FinishAsyncSpawn
+-0x43931a0  # InkWidget_ScriptAddChild
+-0x43a7644  # InkWidget_ScriptReparent
++0x3a9ad30  # Entity_Reassemble
++0x3a9d348  # Entity_Assemble
++0x3a9dad8  # Entity_Initialize
++0x3a9e5d4  # Entity_Uninitialize
++0x52a30a0  # Entity_Attach
++0x3a9e7dc  # Entity_Detach
++0x3a9eaf8  # Entity_Dispose
++0x3aaa71c  # EntityBuilder_ExtractComponentsJob
++0x3aac860  # IComponent_Toggle
++0x2d7d7e4  # SoundBankManager_ReadSoundBanksJson
++0x43fb048  # VehicleController_ToggleAuxLights
++0x4022ee4  # GameInstance constructor
++0x4036f9c  # GetScriptGameInstance
++0x4084524  # PersistentObject_InitializeState
++0x19bcfdc  # ObjectSerializer_Prepare
++0x19f9a10  # CClass_CreateInstance
++0x3389d28  # ScriptBundle_dtor
++0x1adc80c  # ScriptValidator_Validate
++0x1add914  # ScriptValidator_ValidateProperty
++0x1b3c9c8  # ResourceSerializer_MacLoadJob
++0x1b3cc70  # ResourceSerializer_MacPostLoadJob
++0x1b4d210  # ResourceSerializer_MacJobDecode (R81: zero the scratch buffer tail after the decoded package)
++0x49cb0ac  # WorldInstancedMeshNodeInstance_MacAttach (R82: do not attach an instance whose mesh index is outside its node's list)
++0x294321c  # Localization_LoadOnScreens
++0x3fb3694  # CBaseEngine_InitEngine
++0x3fb4284  # CBaseEngine_LoadGatheredResources
++0x2e9ad60  # CGameFramework_InitializeGameInstance
++0x4ae33d8  # PlayerSystem_OnPlayerSpawned
++0x1cb9620  # PointOfInterestMappin_SetPhase
++0x4b5bac8  # InkLogicController_OnInitialize
++0x4c13cb8  # InkSystem_ProcessInputEvents
++0x4c177e4  # InkSystem_ProcessCharacterEvent
++0x4cfbd84  # InkWidgetLibrary_AsyncSpawnFromLocal
++0x4cfbf50  # InkWidgetLibrary_AsyncSpawnFromExternal
++0x4cfc208  # InkWidgetLibrary_SpawnFromLocal
++0x4cfc428  # InkWidgetLibrary_SpawnFromExternal
++0x4d10f70  # InkSpawner_FinishAsyncSpawn
++0x4d3b194  # InkWidget_ScriptAddChild
++0x4d4f52c  # InkWidget_ScriptReparent
+diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/CallbackSystem.hpp b/src/App/Callback/CallbackSystem.hpp
+--- a/src/App/Callback/CallbackSystem.hpp	2026-11-18 11:22:03
++++ b/src/App/Callback/CallbackSystem.hpp	2026-12-18 00:02:19
+@@ -2,6 +2,7 @@
+ 
+ #if defined(__APPLE__)
+ #include <atomic>
++#include "App/Callback/MacDispatchDiag.hpp"
+ #endif
+ 
+ #include "App/Callback/CallbackSystemController.hpp"
+@@ -68,6 +69,15 @@
+         {
+             std::shared_lock _(m_callbacksLock);
+             const auto& callbacksIt = m_callbacksByEvent.find(aEventName);
++
++#if defined(__APPLE__)
++            // Always-on, once per distinct event name per boot: does m_callbacksByEvent contain the name at all, and
++            // how many handlers are registered for it. Reads only.
++            MacDispatchDiag::NoteLookup(aEventName, static_cast<uint32_t>(m_callbacksByEvent.size()),
++                                        callbacksIt == m_callbacksByEvent.end()
++                                            ? 0u
++                                            : static_cast<uint32_t>(callbacksIt.value().size()));
++#endif
+ 
+             if (callbacksIt == m_callbacksByEvent.end())
+                 return false;
+diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/CallbackSystemHandler.hpp b/src/App/Callback/CallbackSystemHandler.hpp
+--- a/src/App/Callback/CallbackSystemHandler.hpp	2026-11-18 11:22:03
++++ b/src/App/Callback/CallbackSystemHandler.hpp	2026-12-18 00:02:28
+@@ -3,6 +3,7 @@
+ #include "App/Callback/CallbackSystemEvent.hpp"
+ #include "App/Callback/CallbackSystemTarget.hpp"
+ #if defined(__APPLE__)
++#include "App/Callback/MacDispatchDiag.hpp"
+ #include "App/Callback/MacHookStats.hpp"
+ #endif
+ 
+@@ -48,6 +49,13 @@
+     {
+         std::unique_lock sync(callbackLock);
+ 
++#if defined(__APPLE__)
++        // Always-on, first 16 handler invocations per boot, before the early returns below so a non-delivering handler
++        // is visible. Reads only.
++        MacDispatchDiag::NoteHandler(eventType, functionName, registered, valid, targeted,
++                                     static_cast<uint32_t>(targets.size()));
++#endif
++
+         if (!registered || !valid)
+             return;
+ 
+@@ -199,6 +207,8 @@
+         MacHookStats::NoteHandlerStart(functionName);
+         const bool ok = ExecuteCallbackImpl(aEvent);
+         MacHookStats::NoteHandlerRun(functionName, ok);
++        // Always-on, first 16 script calls per boot: which function was called and whether the call returned true.
++        MacDispatchDiag::NoteCallbackCall(functionName, contextType != Red::CName{}, ok);
+         return ok;
+     }
+ 
+diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/Controllers/RawInputHook.hpp b/src/App/Callback/Controllers/RawInputHook.hpp
+--- a/src/App/Callback/Controllers/RawInputHook.hpp	2026-11-18 11:22:03
++++ b/src/App/Callback/Controllers/RawInputHook.hpp	2026-12-17 22:49:43
+@@ -5,6 +5,9 @@
+ #include "App/Callback/MacHooks.hpp"
+ #include "App/Callback/Events/AxisInputEvent.hpp"
+ #include "App/Callback/Events/KeyInputEvent.hpp"
++#if defined(__APPLE__)
++#include "App/Callback/MacHookStats.hpp"
++#endif
+ #include "App/UI/WidgetInputService.hpp"
+ #include "Core/Facades/Container.hpp"
+ #include "Red/InkSystem.hpp"
+@@ -84,12 +87,72 @@
+         }
+     }
+ 
++#if defined(__APPLE__)
++    // Always-on, rate-limited diagnostics. NOT gated on CODEWARE_MAC_DIAG: one boot must say whether this hook fires at
++    // all, what the buffer actually holds, and whether layerManagers is empty. Same std::fprintf(stderr, "[cw] ...")
++    // channel as the trap table and the exception lines (macos/MacTrap.cpp, macos/Main.cpp).
++    constexpr static uint32_t InputEntryLogLimit = 16;
++
++    inline static std::atomic<uint64_t> s_inputHits{0};         // every call of the hook
++    inline static std::atomic<uint32_t> s_inputFirstLogged{0};  // the "first non-empty buffer" line, once
++    inline static std::atomic<uint32_t> s_inputEntriesLogged{0}; // the first InputEntryLogLimit entries, once each
++    inline static std::atomic<int64_t> s_inputNextTickMs{0};    // ms since plugin load at the next "tick" line, 0 = not armed
++
++    inline static void NoteRawInput(Red::InkSystem* aSystem, const Red::DynArray<Red::RawInputData>& aInputs)
++    {
++        const auto hits = s_inputHits.fetch_add(1, std::memory_order_relaxed) + 1;
++
++        if (!aInputs.IsEmpty() && s_inputFirstLogged.fetch_add(1, std::memory_order_relaxed) == 0)
++        {
++            std::fprintf(stderr, "[cw] input first non-empty: layerManagers=%u inputs=%u keyActive=%d axisActive=%d\n",
++                         aSystem->layerManagers.Size(), aInputs.Size(),
++                         s_isKeyInputActive ? 1 : 0, s_isAxisInputActive ? 1 : 0);
++        }
++
++        if (s_inputEntriesLogged.load(std::memory_order_relaxed) < InputEntryLogLimit)
++        {
++            for (const auto& input : aInputs)
++            {
++                if (input.action != Red::EInputAction::IACT_None && input.key != Red::EInputKey::IK_None &&
++                    s_inputEntriesLogged.fetch_add(1, std::memory_order_relaxed) < InputEntryLogLimit)
++                {
++                    std::fprintf(stderr, "[cw] input entry key=%d action=%d value=%.3f\n",
++                                 static_cast<int>(input.key), static_cast<int>(input.action), input.value);
++                }
++            }
++        }
++
++        const auto nowMs = MacHookStats::SinceLoadMs();
++        auto nextMs = s_inputNextTickMs.load(std::memory_order_relaxed);
++        if (nextMs == 0)
++        {
++            s_inputNextTickMs.store(nowMs + 30000, std::memory_order_relaxed);
++        }
++        else if (nowMs >= nextMs)
++        {
++            s_inputNextTickMs.store(nowMs + 30000, std::memory_order_relaxed);
++            std::fprintf(stderr, "[cw] input tick hits=%llu t=%lldms\n",
++                         static_cast<unsigned long long>(hits), static_cast<long long>(nowMs));
++        }
++    }
++#endif
++
+     inline static void OnRawInput(Red::InkSystem* aSystem, uint64_t a2, Red::RawInputBuffer& aBuffer)
+     {
+         MAC_HOOK_ENTER("InkSystem_ProcessInputEvents");
+-        if (!aSystem->layerManagers.IsEmpty() && !aBuffer.inputs.IsEmpty())
++#if defined(__APPLE__)
++        // The game itself walks this buffer through the virtual GetInputs() (vtable slot +0x10, called at the top of
++        // inkSystem::ProcessInputEvents: Epic 2.5 0x4c13e6c `ldr x8,[x8,#0x10]; blr x8`), so read the array the same
++        // way instead of assuming its offset in the buffer object. Same change as the WisperingtoYou macOS kit's
++        // Codeware port (patches/Codeware.diff, RawInputHook.hpp hunk).
++        const auto& inputs = aBuffer.GetInputs();
++        NoteRawInput(aSystem, inputs);
++#else
++        const auto& inputs = aBuffer.inputs;
++#endif
++        if (!aSystem->layerManagers.IsEmpty() && !inputs.IsEmpty())
+         {
+-            for (const auto& input : aBuffer.inputs)
++            for (const auto& input : inputs)
+             {
+                 if (input.action != Red::EInputAction::IACT_None && input.key != Red::EInputKey::IK_None)
+                 {
+diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/MacDispatchDiag.hpp b/src/App/Callback/MacDispatchDiag.hpp
+--- a/src/App/Callback/MacDispatchDiag.hpp	1970-01-01 01:00:00
++++ b/src/App/Callback/MacDispatchDiag.hpp	2026-12-18 00:02:10
+@@ -0,0 +1,128 @@
++#pragma once
++
++#if defined(__APPLE__)
++
++// Always-on, rate-limited instrumentation of the script callback dispatch chain. NOT gated on CODEWARE_MAC_DIAG: one boot
++// has to say which link of  DispatchNativeEvent -> m_callbacksByEvent lookup -> CallbackSystemHandler::operator() ->
++// InputTarget::Matches -> ExecuteCallback  is the one that drops a script "Input/Key" listener.
++// Same std::fprintf(stderr, "[cw] ...") channel as the trap table and the exception lines (macos/MacTrap.cpp,
++// macos/Main.cpp) and as the "[cw] input ..." lines in Controllers/RawInputHook.hpp.
++// Every function here only reads state and prints; none of them changes what the dispatch does.
++
++#include <atomic>
++#include <cstdint>
++#include <cstdio>
++#include <mutex>
++#include <unordered_set>
++
++#include "Red/Alias.hpp"
++
++namespace App::MacDispatchDiag
++{
++// 1. DispatchNativeEvent: one line for the FIRST lookup of each distinct event name per boot. Bounded by the number of
++// event names the CallbackSystem ever dispatches (the LookupLogLimit is only a safety valve).
++constexpr uint32_t LookupLogLimit = 64;
++
++inline std::atomic<uint32_t> lookupLogged{0};
++
++inline std::mutex& LookupMutex()
++{
++    // Function-local statics: DispatchNativeEvent can run from a job thread during boot, before the dynamic
++    // initialisers of this header's translation unit have run.
++    static std::mutex mutex;
++    return mutex;
++}
++
++inline std::unordered_set<uint64_t>& LookupSeen()
++{
++    static std::unordered_set<uint64_t> seen;
++    return seen;
++}
++
++inline void NoteLookup(Red::CName aEventName, uint32_t aMapSize, uint32_t aHandlers)
++{
++    if (lookupLogged.load(std::memory_order_relaxed) >= LookupLogLimit)
++        return;
++
++    bool first = false;
++    {
++        std::lock_guard guard(LookupMutex());
++        first = LookupSeen().insert(aEventName.hash).second;
++    }
++
++    if (!first)
++        return;
++
++    lookupLogged.fetch_add(1, std::memory_order_relaxed);
++
++    const char* name = aEventName.ToString();
++    std::fprintf(stderr, "[cw] dispatch lookup event=%s hash=%llu mapEvents=%u hit=%d handlers=%u\n", name ? name : "?",
++                 static_cast<unsigned long long>(aEventName.hash), aMapSize, aHandlers ? 1 : 0, aHandlers);
++}
++
++// 2. CallbackSystemHandler::operator(): the first HandlerLogLimit invocations of ANY handler per boot. Logged before
++// the !registered / !valid early returns, so a handler that bails out is visible as such.
++constexpr uint32_t HandlerLogLimit = 16;
++
++inline std::atomic<uint32_t> handlerLogged{0};
++
++inline void NoteHandler(Red::CName aEventType, Red::CName aFunctionName, bool aRegistered, bool aValid, bool aTargeted,
++                        uint32_t aTargets)
++{
++    if (handlerLogged.load(std::memory_order_relaxed) >= HandlerLogLimit)
++        return;
++
++    const auto slot = handlerLogged.fetch_add(1, std::memory_order_relaxed);
++    if (slot >= HandlerLogLimit)
++        return;
++
++    const char* name = aFunctionName.ToString();
++    std::fprintf(stderr,
++                 "[cw] dispatch handler #%u fn=%s fnHash=%llu eventType=%llu valid=%d registered=%d targeted=%d "
++                 "targets=%u\n",
++                 slot + 1, name ? name : "?", static_cast<unsigned long long>(aFunctionName.hash),
++                 static_cast<unsigned long long>(aEventType.hash), aValid ? 1 : 0, aRegistered ? 1 : 0,
++                 aTargeted ? 1 : 0, aTargets);
++}
++
++// 3. InputTarget::Matches: the first MatchLogLimit calls per boot, with both sides of the comparison.
++constexpr uint32_t MatchLogLimit = 16;
++
++inline std::atomic<uint32_t> matchLogged{0};
++
++inline void NoteMatch(int aEventKey, int aEventAction, int aTargetKey, int aTargetAction, float aThreshold)
++{
++    if (matchLogged.load(std::memory_order_relaxed) >= MatchLogLimit)
++        return;
++
++    const auto slot = matchLogged.fetch_add(1, std::memory_order_relaxed);
++    if (slot >= MatchLogLimit)
++        return;
++
++    std::fprintf(stderr,
++                 "[cw] dispatch match #%u eventKey=%d eventAction=%d targetKey=%d targetAction=%d threshold=%.3f\n",
++                 slot + 1, aEventKey, aEventAction, aTargetKey, aTargetAction, aThreshold);
++}
++
++// 4. ExecuteCallback: the first CallLogLimit script calls per boot, with the return value (false means
++// Red::CallFunction failed or the context handle no longer locks, i.e. the script function never ran).
++constexpr uint32_t CallLogLimit = 16;
++
++inline std::atomic<uint32_t> callLogged{0};
++
++inline void NoteCallbackCall(Red::CName aFunctionName, bool aStatic, bool aOk)
++{
++    if (callLogged.load(std::memory_order_relaxed) >= CallLogLimit)
++        return;
++
++    const auto slot = callLogged.fetch_add(1, std::memory_order_relaxed);
++    if (slot >= CallLogLimit)
++        return;
++
++    const char* name = aFunctionName.ToString();
++    std::fprintf(stderr, "[cw] dispatch call #%u fn=%s fnHash=%llu static=%d ok=%d\n", slot + 1, name ? name : "?",
++                 static_cast<unsigned long long>(aFunctionName.hash), aStatic ? 1 : 0, aOk ? 1 : 0);
++}
++}
++
++#endif
+diff --color -ruN -x .git -x build -x *.dylib a/src/App/Callback/Targets/InputTarget.hpp b/src/App/Callback/Targets/InputTarget.hpp
+--- a/src/App/Callback/Targets/InputTarget.hpp	2026-11-18 11:22:03
++++ b/src/App/Callback/Targets/InputTarget.hpp	2026-12-18 00:02:28
+@@ -2,6 +2,9 @@
+ 
+ #include "App/Callback/CallbackSystemTarget.hpp"
+ #include "App/Callback/Events/KeyInputEvent.hpp"
++#if defined(__APPLE__)
++#include "App/Callback/MacDispatchDiag.hpp"
++#endif
+ 
+ namespace App
+ {
+@@ -12,6 +15,13 @@
+     bool Matches(const Red::Handle<CallbackSystemEvent>& aEvent) override
+     {
+         const auto* event = aEvent.GetPtr<KeyInputEvent>();
++
++#if defined(__APPLE__)
++        // Always-on, first 16 target comparisons per boot: both sides of the key/action comparison. Reads only.
++        MacDispatchDiag::NoteMatch(event ? static_cast<int>(event->key) : -1,
++                                   event ? static_cast<int>(event->action) : -1, static_cast<int>(key),
++                                   static_cast<int>(action), threshold);
++#endif
+ 
+         if (key != Red::EInputKey::IK_None && key != event->key)
+             return false;
+diff --color -ruN -x .git -x build -x *.dylib a/src/App/UI/WidgetSpawningService.cpp b/src/App/UI/WidgetSpawningService.cpp
+--- a/src/App/UI/WidgetSpawningService.cpp	2026-11-18 11:22:03
++++ b/src/App/UI/WidgetSpawningService.cpp	2026-12-18 12:13:44
+@@ -5,6 +5,11 @@
+ #include "MacEngine.hpp"
+ #include "MacR20.hpp"
+ #include "MacDiag.hpp"
++#include "Core/Facades/Runtime.hpp"
++#include <cstdio>
++#include <fstream>
++#include <mutex>
++#include <string>
+ #endif
+ 
+ namespace
+@@ -14,6 +19,55 @@
+ Red::ClassLocator<Red::ink::IWidgetController> s_gameControllerType;
+ Red::ClassLocator<Red::ink::WidgetLogicController> s_logicControllerType;
+ 
++#if defined(__APPLE__)
++// "Item:Controller" names baked into widget-library resources (e.g. Virtual Atelier's grid templates
++// "AtelierStoreItem:VirtualAtelier.UI.AtelierStoresListItemController") reach the spawn hooks as bare CName hashes:
++// on macOS the game does not put those strings into the name pool, so CName::ToString() has no text, the colon split
++// below never happens, the engine looks up the whole name, finds no item and the grid stays empty. Names that appear
++// in scripts are pooled when scripts load, which is why page spawns from script literals work. Register the known
++// resource names once, before the first spawn: Data/MacNames.txt, one name per line ('#' comments), generated by
++// tools/gen_mac_names.py from the installed mod archives. Same idea as NightCity Console's name side-table.
++void EnsureMacNames()
++{
++    static std::once_flag s_once;
++    std::call_once(s_once, [] {
++        const auto path = Core::Runtime::GetModuleDir() / L"Data" / L"MacNames.txt";
++        std::ifstream file(path);
++        if (!file)
++        {
++            std::fprintf(stderr, "[cw] mac names: no %s\n", path.string().c_str());
++            return;
++        }
++
++        uint32_t lines = 0, missingBefore = 0, okAfter = 0;
++        std::string line;
++        while (std::getline(file, line))
++        {
++            while (!line.empty() && (line.back() == '\r' || line.back() == ' ' || line.back() == '\t'))
++                line.pop_back();
++            if (line.empty() || line[0] == '#')
++                continue;
++
++            ++lines;
++            const Red::CName name(line.c_str());
++            const char* before = Red::CNamePool::Get(name);
++            if (!before || line != before)
++            {
++                ++missingBefore;
++                Red::CNamePool::Add(line.c_str());
++            }
++            const char* after = Red::CNamePool::Get(name);
++            if (after && line == after)
++                ++okAfter;
++            else if (lines - okAfter <= 4)
++                std::fprintf(stderr, "[cw] mac names: still unresolved after Add: %s\n", line.c_str());
++        }
++        std::fprintf(stderr, "[cw] mac names: %u name(s) from %s, %u had no text before, %u resolve now\n", lines,
++                     path.filename().string().c_str(), missingBefore, okAfter);
++    });
++}
++#endif
++
+ bool IsGameControllerInjectionEnabled()
+ {
+ #if defined(__APPLE__)
+@@ -60,6 +114,9 @@
+ Red::Handle<Red::ink::WidgetLibraryItemInstance> App::WidgetSpawningService::OnSpawnLocalMac(
+     Red::ink::WidgetLibraryResource& aLibrary, Red::CName aItemName)
+ {
++#if defined(__APPLE__)
++    EnsureMacNames();
++#endif
+     static auto& counter = Mac::HookCount("InkWidgetLibrary_SpawnFromLocal");
+     Mac::Hit(counter);
+ 
+@@ -76,6 +133,9 @@
+ Red::Handle<Red::ink::WidgetLibraryItemInstance> App::WidgetSpawningService::OnSpawnExternalMac(
+     Red::ink::WidgetLibraryResource& aLibrary, Red::ResourcePath aExternalPath, Red::CName aItemName)
+ {
++#if defined(__APPLE__)
++    EnsureMacNames();
++#endif
+     static auto& counter = Mac::HookCount("InkWidgetLibrary_SpawnFromExternal");
+     Mac::Hit(counter);
+ 
+@@ -123,6 +183,9 @@
+                                                       Red::CName aItemName,
+                                                       bool aFlag)
+ {
++#if defined(__APPLE__)
++    EnsureMacNames();
++#endif
+     static auto& counter = Mac::HookCount("InkWidgetLibrary_AsyncSpawnFromLocal");
+     Mac::Hit(counter);
+ 
+@@ -143,6 +206,9 @@
+                                                          Red::CName aItemName,
+                                                          bool aFlag)
+ {
++#if defined(__APPLE__)
++    EnsureMacNames();
++#endif
+     static auto& counter = Mac::HookCount("InkWidgetLibrary_AsyncSpawnFromExternal");
+     Mac::Hit(counter);
+ 
+@@ -251,6 +317,9 @@
+ void App::WidgetSpawningService::OnFinishAsyncSpawn(Red::InkSpawningContext& aContext,
+                                                     Red::Handle<Red::ink::WidgetLibraryItemInstance>& aInstance)
+ {
++#if defined(__APPLE__)
++    EnsureMacNames();
++#endif
+ #if defined(__APPLE__)
+     {
+         static auto& counter = Mac::HookCount("InkSpawner_FinishAsyncSpawn");

@@ -1,0 +1,50 @@
+--- a/src/metal/MetalRenderer.mm
++++ b/src/metal/MetalRenderer.mm
+@@ -38,8 +38,36 @@
+         aBlock();
+     else
+         dispatch_async(dispatch_get_main_queue(), aBlock);
++}
++
++// ImGui's clipboard callbacks are never installed by the Metal backend, so InputText
++// cannot paste/cut/copy. Back them with the macOS pasteboard and let ImGui use Cmd
++// as the text-edit shortcut (ConfigMacOSXBehaviors).
++std::string s_clipboardText;
++
++const char* GetClipboardText(void*)
++{
++    @autoreleasepool
++    {
++        NSPasteboard* pasteboard = [NSPasteboard generalPasteboard];
++        NSString* text = [pasteboard stringForType:NSPasteboardTypeString];
++        const char* utf8 = text ? [text UTF8String] : nullptr;
++        s_clipboardText = utf8 ? utf8 : "";
++    }
++    return s_clipboardText.c_str();
+ }
+ 
++void SetClipboardText(void*, const char* aText)
++{
++    @autoreleasepool
++    {
++        NSPasteboard* pasteboard = [NSPasteboard generalPasteboard];
++        [pasteboard clearContents];
++        NSString* text = aText ? [NSString stringWithUTF8String:aText] : nil;
++        [pasteboard setString:(text ? text : @"") forType:NSPasteboardTypeString];
++    }
++}
++
+ // The Windows build shows the cursor through the game's input system (InputSystemWin32Base::ForceCursor, a CName reason and a flag).
+ // On macOS the cursor is shown and released through AppKit while the overlay is open, and put back as it was when it closes.
+ struct CursorFallback
+@@ -414,6 +442,10 @@
+     auto& io = ImGui::GetIO();
+     io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange; // Do not modify cursor from ImGui backend
+     io.BackendPlatformName = "cet_macos";
++    io.ConfigMacOSXBehaviors = true; // Cmd+V/C/X/A in text fields
++    io.GetClipboardTextFn = &GetClipboardText;
++    io.SetClipboardTextFn = &SetClipboardText;
++    io.ClipboardUserData = nullptr;
+     // ImGui sizes are in pixels as on Windows (the drawable is the view size times the backing scale), so CET's 1080p-relative scaling
+     // gives the same layout at the same resolution.
+     io.DisplayFramebufferScale = ImVec2(1.0f, 1.0f);

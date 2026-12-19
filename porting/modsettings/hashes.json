@@ -1,0 +1,171 @@
+{
+ "hashes": [
+  {
+   "hash": "3993832650",
+   "name": "CScriptedDataEnvironment_dtor",
+   "source_file": "upstream/mod_settings-src/src/red4ext/Hooks/CScriptedDataEnvironment_dtor.cpp:7",
+   "epic_offset": "1:0x1a51374",
+   "exact_start": true,
+   "size": 112,
+   "methods": [
+    "already_verified_db",
+    "function_starts_validation"
+   ],
+   "confidence": "high"
+  },
+  {
+   "hash": "2583235069",
+   "name": "red::String::CalcHash",
+   "source_file": "upstream/mod_settings-src/src/red4ext/Hooks/ApplyOverrides.hpp:11",
+   "epic_offset": null,
+   "exact_start": false,
+   "size": null,
+   "methods": [
+    "epic25_db",
+    "anchors.bak",
+    "c_proposals2",
+    "rtti_name_map",
+    "djb2_instruction_scan",
+    "hashmap_hash_scan"
+   ],
+   "confidence": "unresolved"
+  },
+  {
+   "hash": "3702071356",
+   "name": "game::input::UserMapping::GetMappingCollection",
+   "source_file": "upstream/mod_settings-src/src/red4ext/Hooks/ApplyOverrides.cpp:8",
+   "epic_offset": "1:0x29be384",
+   "exact_start": true,
+   "size": 268,
+   "methods": [
+    "rtti_dynarray_type",
+    "map_layout_0xa0",
+    "callgraph_contextmanager",
+    "function_starts_validation"
+   ],
+   "confidence": "high"
+  },
+  {
+   "hash": "4196866905",
+   "name": "game::input::UserMapping::ClearRuntimeDataOnRawMappings_Expensive",
+   "source_file": "upstream/mod_settings-src/src/red4ext/Hooks/ApplyOverrides.cpp:14",
+   "epic_offset": "1:0x29bdf28",
+   "exact_start": true,
+   "size": 164,
+   "methods": [
+    "map_layout_0xa0",
+    "needs_update_byte_0x10",
+    "callgraph_contextmanager",
+    "function_starts_validation"
+   ],
+   "confidence": "high"
+  },
+  {
+   "hash": "1773342692",
+   "name": "game::input::Manager::ApplyOverrides",
+   "source_file": "upstream/mod_settings-src/src/red4ext/Hooks/ApplyOverrides.cpp:63",
+   "epic_offset": "1:0x29b3f1c",
+   "exact_start": true,
+   "size": 560,
+   "methods": [
+    "manager_layout_ctx_0x10",
+    "SettingsLocomotion_string",
+    "Crouch_Button_CameraAim_MeleeBlock",
+    "callgraph_keybinding_setter",
+    "function_starts_validation"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "hash": "3298233196",
+   "name": "ink::SkipKey",
+   "source_file": "upstream/mod_settings-src/src/red4ext/Hooks/ApplyOverrides.cpp:77",
+   "epic_offset": null,
+   "exact_start": false,
+   "size": null,
+   "methods": [
+    "symbols",
+    "rtti_name_map",
+    "string_scan",
+    "pad_range_instruction_scan"
+   ],
+   "confidence": "unresolved"
+  },
+  {
+   "hash": "1600530764",
+   "name": "game::input::Manager::CheckOverrideConflicts",
+   "source_file": "upstream/mod_settings-src/src/red4ext/Hooks/ApplyOverrides.cpp:20",
+   "epic_offset": null,
+   "exact_start": false,
+   "size": null,
+   "methods": [
+    "commented_out",
+    "rtti",
+    "string_scan"
+   ],
+   "confidence": "unresolved"
+  },
+  {
+   "hash": "1120015283",
+   "name": "game::input::ContextManager::Override",
+   "source_file": "upstream/mod_settings-src/src/red4ext/Hooks/ApplyOverrides.cpp:72",
+   "epic_offset": null,
+   "exact_start": false,
+   "size": null,
+   "methods": [
+    "commented_out",
+    "contextmanager_callgraph_candidates"
+   ],
+   "confidence": "unresolved"
+  },
+  {
+   "hash": "1256790244",
+   "name": "ink::SettingsSelectorControllerKeyBinding::ListenForInput",
+   "source_file": "upstream/mod_settings-src/src/red4ext/Hooks/ApplyOverrides.cpp:84",
+   "epic_offset": "1:0x4b90e7c",
+   "exact_start": true,
+   "size": 248,
+   "methods": [
+    "rtti_class_registrar",
+    "handler_thunk_0x4b91444",
+    "function_starts_validation",
+    "commented_out"
+   ],
+   "confidence": "high"
+  },
+  {
+   "hash": "1693129953",
+   "name": "ink::SettingsSelectorControllerKeyBinding::UnregisterRawInputLambda",
+   "source_file": "upstream/mod_settings-src/src/red4ext/Hooks/ApplyOverrides.cpp:90",
+   "epic_offset": null,
+   "exact_start": false,
+   "size": null,
+   "methods": [
+    "commented_out",
+    "callback_object_scan",
+    "lambda_scan"
+   ],
+   "confidence": "unresolved"
+  },
+  {
+   "hash": "3729004759",
+   "name": "ListenForInputCallback",
+   "source_file": "porting/modsettings/src/red4ext/Hooks/ApplyOverrides.cpp:110",
+   "epic_offset": "1:0x4b91e50",
+   "exact_start": true,
+   "size": 564,
+   "methods": [
+    "disassembly_closure_abi",
+    "function_starts_validation",
+    "callback_object_scan"
+   ],
+   "confidence": "high"
+  }
+ ],
+ "summary": {
+  "total": 11,
+  "resolved": 6,
+  "unresolved": 5,
+  "rtti_type_name_hashes_excluded": 11
+ }
+}
