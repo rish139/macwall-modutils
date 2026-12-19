@@ -1,0 +1,619 @@
+version: 1
+mods:
+  - id: all_vanilla_clothes_atelier
+    name: "All Vanilla Clothes Atelier Store"
+    version: "1.0"
+    zip: "All Vanilla Clothes Atelier Store-5544-v1-0-1738160755.zip"
+    batch: 4
+    # verified in game: both stores (1062 + 441 items) show in Virtual Atelier 1.6.4
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "Virtual Atelier's store list (in-game computer, Atelier site) shows the vanilla clothes stores (base game and Phantom Liberty)"
+    notes: >-
+      Zip: "All Vanilla Clothes Atelier Store-5544-v1-0-1738160755.zip". Destinations:
+      r6/scripts/All-Vanilla-Clothes-Atelier-store.reds and
+      r6/scripts/All-Vanilla-Clothes-Panthom-Liberty-Atelier-store.reds -> same. Store definitions
+      for Virtual Atelier: admit after virtual_atelier. No requirement metadata -> requires null.
+
+  - id: always_first_equip
+    name: "Always First Equip"
+    version: "2.2.3"
+    zip: "Always First Equip 2557 2.2.3 2026-12-14T13-39Z Q6xF6lcwD.zip"
+    batch: 4
+    # verified in game: works
+    status: installed
+    inputs: true
+    scc: true
+    rules: [path_map, archive_pairing, input_fragments, script_staging]
+    # Repo-owned compile shim the mod's zip does not ship: macwall_admit copies it in
+    # atomically with the zip members, records it in out/macwall/admit-<id>.report.md, and
+    # macwall_remove deletes it from that record (it is a .reds, so removal recompiles).
+    stage_files:
+      - from: porting/alwaysfirstequip/AlwaysFirstEquipShim.reds
+        to: r6/scripts/zz_modkit_compat/AlwaysFirstEquipShim.reds
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "drawing a weapon plays the first-equip animation every time (or per the mod's chance setting)"
+      - "the mod's Items-context keys (AlwaysFirstEquip, SafeWeapon) respond"
+      - "Trigger Mode Control still works on weapon equip (TMC wraps HandleWeaponEquip, which this mod replaces)"
+    notes: >-
+      Zip: "Always First Equip 2557 2.2.3 2026-12-14T13-39Z Q6xF6lcwD.zip". Destinations:
+      archive/pc/mod/AlwaysFirstEquip.archive and .archive.xl -> archive/Mac/mod/ (the .xl is
+      localization only); r6/input/AlwaysFirstEquip.xml -> r6/input/ (adds an AlwaysFirstEquip
+      context to Items), so the input merge runs; r6/scripts/alwaysFirstEquip.reds -> same.
+      Overlaps (static scan): @replaceMethod EquipmentBaseTransition.HandleWeaponEquip,
+      which Trigger Mode Control only wraps (compiles; the wrap runs around the replacement);
+      wraps shared with EquipmentEx, Cyberware-EX, TWR, Dark Future. No requirement metadata.
+      SHIM: line 1023 calls EquipmentBaseTransition.TryConsumeNeedFirstEquipDualWield,
+      defined neither by the mod nor by the 2.5.0 scripts (scc UNRESOLVED_METHOD).
+      porting/alwaysfirstequip/AlwaysFirstEquipShim.reds adds it returning false. It is repo-owned
+      and declared on this entry as `stage_files` -> r6/scripts/zz_modkit_compat/
+      AlwaysFirstEquipShim.reds, so `macwall_admit --apply always_first_equip` stages it with the
+      zip members (snapshotted with them) and `macwall_remove` deletes it from the admit report's
+      staged list. Cost: no forced first-equip when a dual-wield pair forms.
+
+  - id: cyberware_ex
+    name: "Cyberware-EX"
+    version: "1.7.0"
+    # installed on disk (Facade.reds Version()): 1.5.6 — works on the current
+    # frameworks; 1.7.0 above is the held upgrade candidate (TweakXL 1.12.1,
+    # Codeware 1.21.3), deferred until the framework-bump campaign.
+    installed_version: "1.5.6"
+    zip: "Cyberware-EX 9429 1.7.0 2026-11-12T18-31Z RXDpXNuME.zip"
+    batch: "framework"
+    status: deferred
+    inputs: false
+    scc: true
+    rules: [path_map, script_staging]
+    requires: {codeware: "1.21.3", archivexl: null, tweakxl: "1.12.1", cet: null}
+    in_game_gate:
+      - "ripperdoc shows the extra cyberware slots from SlotExpansions"
+      - "cyberware upgrade price follows UpgradePrice in the Mod Settings config"
+    notes: >-
+      Zip: "Cyberware-EX 9429 1.7.0 2026-11-12T18-31Z RXDpXNuME.zip". Destinations:
+      r6/config/redsUserHints/CyberwareEx.toml;
+      r6/scripts/CyberwareEx/{CyberwareEx.Global.reds,CyberwareEx.reds,LICENSE}
+      -> r6/scripts/CyberwareEx/. Requires come from the zip's own redsUserHints toml
+      (TWEAKXL_12101 = TweakXL 1.12.1, CODEWARE_12103 = Codeware 1.21.3); it declares no
+      ArchiveXL or CET minimum. Conflict: writes the same r6/scripts/CyberwareEx/ tree as the
+      installed 1.5.6, so staging 1.7.0 overwrites it. Framework-bump campaign with
+      Equipment-EX 1.3.1; do not upgrade either alone.
+
+  - id: dark_future
+    name: "Dark Future"
+    nexus: 16300
+    version: "3.0.0"
+    zip: "Dark Future 16300 3.0.0-for-2.5 2026-10-25T15-19Z psSjsvvls.zip"
+    batch: 3
+    # 3.0.0 installed unmodified; verified in game: needs HUD bars, tutorial, settings reach the mod
+    # verified in game: fine gates ok — drink raises hydration + HUD updates; conditions segment on bars; conditions radial tab opens
+    status: installed
+    inputs: true
+    scc: true
+    rules: [path_map, archive_pairing, input_fragments, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "needs HUD segmented indicator is visible (hydration, energy, nutrition, nerve)"
+      - "drinking a consumable raises hydration and updates the needs HUD"
+      - "conditions segment appears on the health/stamina bars and the conditions radial tab opens"
+    notes: >-
+      Zip: "Dark Future 16300 3.0.0-for-2.5 2026-10-25T15-19Z psSjsvvls.zip" (the 2.5-targeted
+      build). Destinations: archive/pc/mod/* -> archive/Mac/mod/; r6/input/Dark Future.xml ->
+      r6/input/; r6/scripts/Dark Future/** -> same; r6/tweaks/Dark Future/** -> same. Verified
+      payload with `unzip -Z1`: 48 .reds, 40 tweak files, and 10 files under archive/pc/mod/
+      (4 .archive + 6 .xl). mod_inventory.md's "6 .archive + 7 .xl" does not match the zip and is
+      a miscount. Ships r6/input, so run tools/input_loader_mac.py --install after staging.
+      Interoperates with Inventory Adjustments Hub (InventoryAdjustmentsHub/modules/
+      darkFutureSupport.reds); stage both in Batch 3. No .toml/.lua requirement metadata in the
+      zip, so requires is null per field.
+
+  - id: equipment_ex
+    name: "Equipment-EX"
+    version: "1.3.1"
+    # installed on disk (EquipmentEx.Global.reds Version()): 1.2.9 — works on
+    # the current frameworks; 1.3.1 above is the held upgrade candidate
+    # (TweakXL 1.12.2, ArchiveXL 1.28.8, Codeware 1.21.4), deferred until the
+    # framework-bump campaign with Cyberware-EX 1.7.0.
+    installed_version: "1.2.9"
+    zip: "Equipment-EX 6945 1.3.1 2026-11-13T09-03Z gMz5MuE1i.zip"
+    batch: "framework"
+    status: deferred
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: "1.21.4", archivexl: "1.28.8", tweakxl: "1.12.2", cet: null}
+    in_game_gate:
+      - "wardrobe opens and closes repeatedly without the ink controller crash (MacWall Gateway guard #1 active)"
+      - "outfits stored in the wardrobe can be retrieved and applied"
+    notes: >-
+      Zip: "Equipment-EX 6945 1.3.1 2026-11-13T09-03Z gMz5MuE1i.zip". Destinations:
+      archive/pc/mod/EquipmentEx.archive and EquipmentEx.archive.xl -> archive/Mac/mod/;
+      r6/config/redsUserHints/EquipmentEx.toml; r6/scripts/EquipmentEx/** -> same. Requires come
+      from the zip's own redsUserHints toml: ARCHIVEXL_12808 (1.28.7 for the ref and 1.28.8 for
+      the method, so 1.28.8 is the effective minimum), TWEAKXL_11202 = 1.12.2, CODEWARE_12104 =
+      1.21.4; it declares no CET minimum. Conflict: overwrites the staged 1.2.9 archive, .xl and
+      r6/scripts/EquipmentEx/ tree byte-for-byte at the same paths; do not stage in Batches 1-3.
+      Framework-bump campaign with Cyberware-EX 1.7.0.
+
+  - id: extra_iconics
+    name: "Extra Iconics"
+    version: "2.3.2"
+    zip: "Extra Iconics 15889 2.3.2 2026-11-05T23-09Z 4rpqrKQlI.zip"
+    batch: 2
+    # verified in game: hand-gated iconic effects work (Scylla left-hand poison, Charybdis right-hand bleeding, +5 overshield)
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "added iconic weapons are visible in inventory/vendor/crafting (passed)"
+      - "Mistifier, Firestorm, Scylla/Charybdis, DesertSnake and Thunderstrike behave after Trigger Mode Control supplies their records"
+    notes: >-
+      Zip: "Extra Iconics 15889 2.3.2 2026-11-05T23-09Z 4rpqrKQlI.zip". Destinations:
+      archive/pc/mod/ExtraIconics.archive and ExtraIconics.archive.xl -> archive/Mac/mod/;
+      r6/scripts/SeijaxIconics/** -> same; r6/tweaks/SeijaxIconics/** -> same. Installed:
+      ExtraIconics.archive + .xl are in archive/Mac/mod, the 7 scripts and 19 tweak files are
+      staged and compiled, and the guns became visible after the FactoryIndex fix. Conflict and
+      dependency: 7 TweakXL unresolved refs (BaseStats.IsSecondaryDependantStatModifier,
+      Prereqs.IsPrimaryTrigger, Prereqs.IsSecondaryTrigger) are supplied only by Trigger Mode
+      Control 3.0.4; the 4 `attachmentSlot` items in ScyllaAndCharybdis.yaml:145/151/175/196 are
+      benign tweak_lint UNKNOWNs, not FAILs (flat exists; `gamedataHitPrereqCondition_Record` does
+      not declare it; TweakXL ExtraFlats declares `attachmentSlot` under `IPrereq`), and no dangling
+      prereq warnings appear in the current lint output. The working fix (`$props: AutoFlats` +
+      `attachmentSlot: TweakDBID(...)`) is in the staged file, boot-verified 0 ERROR / 0 WARN.
+      The `attachmentSlot -> weaponAttachmentSlotID` rename is declined (a boot test produced 4
+      `[ERROR] Unknown property`; `data/compat_rules.json` `rtti-property-alias.attachmentSlot`)
+      — do not re-apply. That working fix is applied by compat rule
+      `yaml-flat-escape.extraiconics-attachmentSlot` (class `yaml_flat_escape`),
+      so the mod installs unmodified from its zip and a `macwall_admit` re-apply re-applies the escape
+      instead of reverting it; the hand-edited recovery copy is gone. In-game
+      check of the hand-gated effects still pending (expected to pass): Items.SJ_Scylla left-hand
+      poison, Items.SJ_Charybdis right-hand bleeding, +5 overshield on ranged hits.
+      No requirement metadata -> requires null per field.
+
+  - id: immersive_first_person
+    name: "Immersive First Person"
+    nexus: 2675
+    version: "2.2.0"
+    zip: "Immersive First Person 2675 2.2.0 2026-10-25T14-31Z D2ZS2nnWA.zip"
+    batch: "separate"
+    # verified in game: CET overlay window and free look work with CET v1.38.1 (DLL excluded)
+    status: installed
+    inputs: false
+    scc: true
+    exclude: ["red4ext/plugins/ImmersiveFirstPerson/ImmersiveFirstPerson.dll"]
+    rules: [path_map, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "CET log prints the startup line `startup: IFP=2.2.0 CET=...` (first CET Lua mod on this setup)"
+      - "first-person camera remains stable; IFP camera behaviour (look down at body, head look-at) works with mouse and pad"
+      - "IFP settings show height adjustment unavailable (\"RED4ext native plugin unavailable\") without errors: expected while the DLL is excluded"
+    notes: >-
+      Zip: "Immersive First Person 2675 2.2.0 2026-10-25T14-31Z D2ZS2nnWA.zip". Destinations: CET
+      Lua bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/** ->
+      red4ext/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/**;
+      r6/scripts/ImmersiveFirstPerson/** -> same; archive/pc/mod/ImmersiveFirstPersonHeight.archive
+      -> archive/Mac/mod/. EXCLUDED: the Windows PE
+      red4ext/plugins/ImmersiveFirstPerson/ImmersiveFirstPerson.dll. Inspection of the zip shows it
+      only provides runtime height adjustment: natives ImmersiveFirstPersonGetHeightGraphStatus /
+      SetInteractionHeight / ResetInteractionHeight on gamePuppet plus one "interaction height
+      selector" hook resolved through RED4ext_ResolveAddress, guarded by a target-shape check
+      (likely x86-specific). The Lua wraps every native call in pcall and reports "RED4ext native
+      plugin unavailable" (Modules/RuntimeHeight.lua); References.reds keeps look-at state in
+      redscript so a missing plugin cannot block startup. Cost of the exclusion: live height
+      adjustment only. Porting the DLL to an arm64 dylib is a later, separate task (needs the
+      hooked function's identity and an Epic anchor). No framework version declaration exists in
+      the zip; its Lua only branches on CET >= 1.14 for the input signature (init.lua:460-461),
+      which is compatibility handling, not a declared minimum -> requires null per field.
+
+  - id: immersive_third_person
+    name: "Immersive Third Person - Best Of Both Worlds V2"
+    nexus: 32203
+    version: "2.0.1"
+    zip: "Immersive Third Person - Best Of Both Worlds V2 32203 2.0.1 2026-10-26T07-30Z PYMIYqqOA.zip"
+    batch: 4
+    # verified in game: works; the "DLL missing" notice is expected (Windows DLL excluded, Lua degrades)
+    status: installed
+    inputs: false
+    scc: true
+    exclude: ["red4ext/plugins/ImmersiveThirdPerson/ImmersiveThirdPerson.dll"]
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "CET loads immersive_third_person (its overlay/settings appear) and the third-person camera toggles"
+      - "expected DLL-missing notice only: head may fade when the camera is close, sprint only toward the camera direction, Pickup range slider inert"
+      - "keybinding rows in the settings menu change once per click (ITP and Mod Settings both wrap SettingsSelectorControllerKeyBinding.OnRelease; macOS fires OnRelease once per bound action)"
+      - "Immersive First Person still works in first person (both are CET camera mods)"
+    notes: >-
+      Zip: "Immersive Third Person - Best Of Both Worlds V2 32203 2.0.1 2026-10-26T07-30Z PYMIYqqOA.zip".
+      Destinations: archive/pc/mod/immersive_third_person.archive, .archive.xl (an ArchiveXL
+      resource patch of the base player body .app) and immersive_third_person_v_lipsync_en.archive
+      -> archive/Mac/mod/; CET Lua bin/x64/plugins/cyber_engine_tweaks/mods/immersive_third_person/**
+      -> red4ext/plugins/cyber_engine_tweaks/mods/immersive_third_person/**;
+      r6/scripts/immersive_third_person/** and r6/tweaks/immersive_third_person/** -> same.
+      EXCLUDED: the Windows PE red4ext/plugins/ImmersiveThirdPerson/ImmersiveThirdPerson.dll.
+      The redscript declares no natives; only the Lua calls the DLL's 19 ITP* globals, each through
+      pcall/fieldOf, and the mod's own pluginMissingNotice (init.lua:2493) names the loss: the
+      near-camera head fade stays, sprint only in the camera direction, the Pickup range slider does
+      nothing (plus its live camera switch / scene redirect helpers). Needs Codeware, ArchiveXL,
+      TweakXL (init.lua:12330), no minimum versions declared. Overlaps (static scan): wraps
+      only, shared with Always First Equip, NightCityExploration, Cyberware-EX, Immersive Timeskip,
+      Mod Settings (SettingsSelectorControllerKeyBinding.OnRelease) and TWR.
+
+  - id: immersive_timeskip
+    name: "Immersive Timeskip"
+    version: "2.2.3"
+    zip: "Immersive Timeskip 5115 2.2.3 2026-10-25T12-27Z xNHtNXXZz.zip"
+    batch: 4
+    # verified in game: works (hotkey and hub Wait both run the immersive timeskip)
+    status: installed
+    inputs: true
+    scc: true
+    rules: [path_map, input_fragments, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the timeskip hotkey (immersive_time_skip, Exploration/VehicleDrive contexts) starts the in-world timeskip"
+      - "the hub-menu Wait/timeskip button uses the immersive timeskip"
+      - "Dark Future needs still update across a timeskip (DF detects ImmersiveTimeskip.Hotkey)"
+    notes: >-
+      Zip: "Immersive Timeskip 5115 2.2.3 2026-10-25T12-27Z xNHtNXXZz.zip". Destinations:
+      r6/input/ImmersiveTimeskip.xml -> r6/input/ (input merge runs);
+      r6/scripts/ImmersiveTimeskip/** -> same. Overlaps (static scan): @replaceMethod
+      TimeskipGameController.OnInitialize/OnUninitialize and
+      HubTimeSkipController.OnTimeSkipButtonPressed, which Dark Future wraps; Dark Future
+      supports this mod explicitly (DFInteractionSystem.reds: @if(ModuleExists
+      ("ImmersiveTimeskip.Hotkey")) IsImmersiveTimeskipActive). Wraps shared with TWR
+      (MenuHubGameController.OnInitialize). Compat rule `file-edit.immersivetimeskip-replace-timeskip`
+      (class `file_edit`) sets Config.reds ReplaceIngameTimeskip() -> true at apply time, so the hub
+      Wait button opens the mod's own menu and the mod installs unmodified (see
+      porting/immersivetimeskip/README.md). No requirement metadata -> requires null.
+
+  - id: in_world_navigation
+    name: "In-World Navigation"
+    version: "0.1.25"
+    zip: "In-World Navigation v0.1.25 for 2.50 4583 0.1.25 2026-10-27T00-17Z 6ZNKZccpH.zip"
+    batch: "separate"
+    status: deferred
+    inputs: true
+    scc: true
+    rules: [path_map, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "red4ext log lists in_world_navigation (only after the DLL is ported to an arm64 dylib)"
+      - "holographic arrows follow the minimap route on foot and when driving"
+      - "its options appear on the Mod Settings page"
+    notes: >-
+      Zip: "In-World Navigation v0.1.25 for 2.50 4583 0.1.25 2026-10-27T00-17Z 6ZNKZccpH.zip".
+      Everything lives under red4ext/plugins/in_world_navigation/: in_world_navigation.dll
+      (Windows PE), module.reds + packed.reds (declare the DLL's natives, so they cannot compile
+      without it), in_world_navigation.archive, inputs.xml (toggle key, needs Input Loader),
+      readme.md, license.md. The DLL is the mod (it draws the arrows), so unlike Immersive First
+      Person it cannot be admitted without it. Port path: MIT, source at
+      github.com/jackhumbert/in_world_navigation, same author and RED4ext/Mod Settings structure as
+      the already-ported Mod Settings; needs Mod Settings (installed). Deferred as a separate
+      porting project.
+      Feasibility (source tag v0.1.25): MEDIUM, roughly 0.5-1 day of static/build work plus
+      1-2 boot and in-game gates. Main blocker: its only hook,
+      hash 3770693656 (MinimapContainerController::UpdateGPSPath), is absent from epic25_db.json
+      and anchors.json (checked), so it must be derived for Epic 2.5 or the arrows never update.
+      Also: it adds properties/functions to the native gameuiMinimapContainerController class
+      (untested path here), needs RedLib ClassDefinition instantiations and the Mod Settings
+      macOS build scaffolding. Low priority; not started.
+
+  - id: inventory_adjustments_hub
+    name: "Inventory Adjustments Hub"
+    version: "1.5"
+    zip: "Inventory Adjustments Hub 1.5 19632 1.5 2026-11-01T15-14Z hF7PF4Oav.zip"
+    batch: 3
+    # verified in game: tooltips and crafting work; darkFutureSupport.reds excluded (scc cross-file wrap)
+    status: installed
+    inputs: false
+    scc: true
+    exclude: ["r6/scripts/InventoryAdjustmentsHub/modules/darkFutureSupport.reds"]
+    rules: [path_map, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "item tooltip shows the added stat rows (status-application and crit/coefficient stats)"
+      - "crafting and magazine modules remain active with Dark Future staged (darkFutureSupport module excluded: DF-bar tinting lost, scc cannot cross-file-wrap a mod-added method)"
+    notes: >-
+      Zip: "Inventory Adjustments Hub 1.5 19632 1.5 2026-11-01T15-14Z hF7PF4Oav.zip". Destinations:
+      archive/pc/mod/InventoryAdjustmentsHub.archive -> archive/Mac/mod/;
+      r6/scripts/InventoryAdjustmentsHub/** -> same; r6/tweaks/InventoryAdjustmentsHub.yaml ->
+      same. Ships 45 .reds including 20 locales; no .toml/.lua metadata -> requires null per
+      field. Batch 3: modules/darkFutureSupport.reds targets Dark Future, so stage both together.
+      No same-path collision with the other Batch 3 mods. EXCLUDED (evidence-gated):
+      modules/darkFutureSupport.reds wraps UpdateAllBarsAppearance, which Dark Future only
+      @addMethod-s to BackpackMainGameController (DFBackpackMenuUI.reds:394). The game-bundled
+      scc CANNOT resolve a cross-file @wrapMethod of a mod-added method - verified with a
+      control probe (wrapping a game-native method on the same class resolves; wrapping any
+      DF-added method fails; same-module declaration does not help). Cost of the exclusion:
+      IAH's DF-needs-bar color tinting in the backpack is lost; the rest of IAH is unaffected.
+      macwall_admit now honours a manifest `exclude:` list (deletes any previously staged
+      copy on re-apply). In-game gate for the DF interop row below stays unmet until a
+      same-file mechanism or an scc upgrade exists.
+
+  - id: level_80_cap
+    name: "Level 80 CAP"
+    nexus: 15659
+    version: "1.0.0"
+    zip: "Level 80 CAP-15659-1-0-0-1720343297.zip"
+    batch: 1
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "level past 60 (passed)"
+      - "character menu ceiling reads 80 and XP continues past 50"
+      - "legendary vendor/loot gating follows the four LootPrereqs keys at level > 50"
+    notes: >-
+      Zip: "Level 80 CAP-15659-1-0-0-1720343297.zip". Destination: the zip's only payload,
+      r6/tweaks/new_level_cap/new_level_cap.yaml. Installed and byte-exact: SHA-256
+      a69628af2a0c19e98c23b4c579197277c9fc58e10c744380212f7544f09461df. No archive, no .reds,
+      no .xl and no input.xml, so no scc compile and no input merge. YAML-only, no requirement
+      metadata -> requires null per field.
+
+  - id: native_interactions
+    name: "Native Interactions Framework"
+    version: "1.1.5"
+    zip: "Native Interactions Framework 1.1.5 21422 1.1.5 2026-10-28T10-26Z Co8doe6mb.zip"
+    batch: "framework"
+    status: deferred
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: "1.21.0", archivexl: "1.28.0", tweakxl: null, cet: "1.38.1"}
+    in_game_gate:
+      - "Native Interactions CET window shows no requirementsIssues entry"
+      - "a world interaction (e.g. sit, shower, wardrobe) appears at its spot and runs"
+    notes: >-
+      Zip: "Native Interactions Framework 1.1.5 21422 1.1.5 2026-10-28T10-26Z Co8doe6mb.zip".
+      Destinations: archive/pc/mod/nativeInteractions.archive and nativeInteractions.xl ->
+      archive/Mac/mod/; CET Lua .../mods/nativeInteractions/** ->
+      red4ext/plugins/cyber_engine_tweaks/mods/nativeInteractions/**;
+      .../mods/entSpawner/data/favorite/NIF_1745403152.json ->
+      .../mods/entSpawner/data/favorite/ (entSpawner itself is not shipped);
+      r6/scripts/nativeInteractions.reds. Requires come from modules/ui/baseUI.lua:
+      CodewareVersion "1.21.0", ArchiveXLVersion "1.28.0", CETVersion "1.38.1"; it declares no
+      TweakXL minimum. Despite the name it ships no native dll. Deferred with the framework
+      campaign: installed ArchiveXL is 1.27.4 and CET 1.38.0, both below the declared minimum.
+      The entSpawner favorite JSON assumes entSpawner is already installed.
+
+  - id: nca_lite
+    name: "Night City Alive - Lite (Standard Density)"
+    version: "2.3.3"
+    # explicit Nexus alias: the catalog lists this distribution as
+    # "NIGHT CITY ALIVE" (#10395); name matching cannot bridge that.
+    nexus: 10395
+    zip: "NCA Lite - Standard Density 2.3.3 10395 2.3.3 2026-11-06T08-32Z NEnvE30LU.zip"
+    batch: 2
+    # verified in game: ambient traffic/pedestrians active while driving, no crash
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "ambient traffic and pedestrians spawn in the city and driving near them does not crash"
+      - "density is comparable to the CDPR low setting (Standard Density build)"
+    notes: >-
+      Zip: "NCA Lite - Standard Density 2.3.3 10395 2.3.3 2026-11-06T08-32Z NEnvE30LU.zip".
+      Destinations: r6/scripts/NightCityAlive/** -> same (4 .reds); r6/tweaks/NightCityAlive/** ->
+      same (21 tweak files). Installed and compiled in Batch 2. No .toml/.lua metadata ->
+      requires null per field. Behavioural overlap, not a file conflict, with Dark Future and
+      They Will Remember over ambient AI (Reactions.reds, Traffic.reds).
+
+  - id: preem_scopes
+    name: "Preem Scopes"
+    nexus: 10021
+    version: "0.17.2"
+    zip: "Preem Scopes-10021-0-17-2-1744383914.zip"
+    batch: 2
+    # verified in game: scope model/reticle render works
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "equip a scoped weapon and confirm the scope model/reticle renders"
+    notes: >-
+      Zip: "Preem Scopes-10021-0-17-2-1744383914.zip". Destination: the zip's only payload,
+      archive/pc/mod/PreemScopes.archive -> archive/Mac/mod/. Archive-only (no .xl, no scripts,
+      no tweaks), installed in Batch 2. No requirement metadata -> requires null per field.
+
+  - id: realistic_map_4k
+    name: "Realistic Map 4K"
+    nexus: 17811
+    version: "1.0.0"
+    zip: "Realistic Map 4K-17811-1-0-0-1750282643.zip"
+    batch: 2
+    status: quarantined
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "if retried: open the map and confirm no flicker/stutter (the observed failure on this Mac renderer is flicker/stutter)"
+    notes: >-
+      Zip: "Realistic Map 4K-17811-1-0-0-1750282643.zip". Batch-plan destination:
+      archive/pc/mod/RealisticMap4K.archive -> archive/Mac/mod/. Quarantined: the archive now
+      lives at out/modset/quarantine/RealisticMap4K.archive and is absent from archive/Mac/mod.
+      Reason: map flicker/stutter on this Mac renderer while the vanilla map is smooth; 16K is not
+      a fix. Archive-only, no requirement metadata -> requires null per field.
+
+  - id: reset_attributes_always_available
+    name: "ResetAttributesAlwaysAvailable"
+    nexus: 9240
+    version: "1.0.0.8"
+    zip: "ResetAttributesAlwaysAvailable 9240 1.0.0.8 2026-11-17T20-56Z LACBAIx2h.zip"
+    batch: 4
+    # verified in game: works; re-checked after the removal-tool test cycle: removed (gone from
+    # game), re-added, present again
+    # re-admitted after the removal-tool test (remove + re-add both verified on the game tree;
+    # the tool-written statuses deferred->staged are from that cycle - upgraded to installed
+    # since this exact version was confirmed in game)
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the attribute reset option is available in the character/perks screen"
+    notes: >-
+      Zip: "ResetAttributesAlwaysAvailable 9240 1.0.0.8 2026-11-17T20-56Z LACBAIx2h.zip".
+      Destination: r6/scripts/ResetAttributesAlwaysAvailable.reds -> same. Single script, no
+      overlap with installed mods in the static scan. No requirement metadata.
+
+  - id: they_will_remember
+    name: "They Will Remember"
+    version: "3.1"
+    zip: "They Will Remember 19747 3.1 2026-11-16T14-52Z aI50IARRG.zip"
+    batch: 3
+    # staged via macwall_admit (tweak_lint 0 FAIL, scc ok); launch_check menu 8 s; in-game gate pending
+    # verified in game: hub tab, kill counts OK; district relation messaging confirmed (Mox
+    # friendship message on entering Kabuki); hostile-turf warning unobserved (no hostile district on
+    # this save) — treated as working
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "a turf warning appears when entering a hostile district"
+      - "a district journal entry appears in the notifications layer"
+      - "the They Will Remember hub menu opens"
+    notes: >-
+      Zip: "They Will Remember 19747 3.1 2026-11-16T14-52Z aI50IARRG.zip". Destinations:
+      archive/pc/mod/they_will_remember.archive and they_will_remember.xl ->
+      archive/Mac/mod/; r6/scripts/They_Will_Remember/** -> same (about 30 .reds);
+      r6/tweaks/they_will_remember/** -> same. twr_call_reinforcements.yaml and
+      twr_tutorial_images.yaml are real tweaks; twr_custom_body.yaml.example and
+      twr_custom_headwear.yaml.example are inert and must not be renamed. No requirement
+      metadata -> requires null per field. Batch 3 heavy scc load; behavioural tuning overlap
+      with Dark Future and NCA Lite, no file conflict.
+
+  - id: trigger_mode_control
+    name: "Trigger Mode Control"
+    version: "3.0.4"
+    zip: "Trigger Mode Control 13077 3.0.4 2026-11-04T16-31Z FKtYKrSpl.zip"
+    batch: 3
+    # verified in game: the 7 Bool overrides work (Mod Settings -> TMC toggles persist and apply)
+    # verified in game: swap key CONFIRMED — fire mode swaps effortlessly on a
+    # ManualTriggerSwap-tagged weapon (Items.SJ_Desert_Snake). The earlier failure was
+    # test procedure + config, not a port bug: the BurstFix weapons cannot swap by design,
+    # overrideTech/overrideOthers had been toggled off, and the key Mod Settings displays
+    # is the live user.ini binding (IK_Backslash/IK_Period at the time).
+    status: installed
+    inputs: true
+    scc: true
+    rules: [path_map, archive_pairing, input_fragments, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "pressing T (or pad digit-down) swaps the firing mode on a supported weapon"
+      - "after boot TweakXL reports 0 ERROR / 0 WARN and Extra Iconics' 7 refs resolve"
+    notes: >-
+      Zip: "Trigger Mode Control 13077 3.0.4 2026-11-04T16-31Z FKtYKrSpl.zip". Destinations:
+      archive/pc/mod/TriggerModeControl.archive and TriggerModeControl.archive.xl ->
+      archive/Mac/mod/; r6/input/TriggerModeControl.xml -> r6/input/;
+      r6/scripts/TriggerModeControl/** -> same; r6/tweaks/!!!TriggerModeControl/
+      TriggerModeControl.yaml -> same. Ships r6/input: it appends TriggerModeCtrlContext to the
+      Combat and BaseVehicleDriverCombat contexts, so run tools/input_loader_mac.py --install.
+      Must be staged first in Batch 3 because it provides Extra Iconics' 7 unresolved refs
+      (BaseStats.IsSecondaryDependantStatModifier, Prereqs.IsPrimaryTrigger,
+      Prereqs.IsSecondaryTrigger). No requirement metadata -> requires null per field.
+
+  - id: virtual_atelier
+    name: "Virtual Atelier"
+    version: "1.6.4"
+    zip: "Virtual Atelier 2987 1.6.4 2026-10-25T17-42Z HncQn22j7.zip"
+    batch: 4
+    # verified in game: store list, store cards, search and Results work
+    # cart purchase works
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the Atelier site opens on an in-game computer and lists stores"
+      - "a store opens, items preview on V, and the cart purchase works"
+      - "the wardrobe (EquipmentEx + MacWall guard) still opens and closes without a crash"
+    notes: >-
+      Zip: "Virtual Atelier 2987 1.6.4 2026-10-25T17-42Z HncQn22j7.zip". Destinations:
+      archive/pc/mod/VirtualAtelier.archive and .archive.xl -> archive/Mac/mod/ (the .xl is
+      localization only); r6/config/redsUserHints/VirtualAtelier.toml; r6/scripts/
+      virtual-atelier-full/** -> same. Needs Codeware (its hints name no minimum version; uses
+      Codeware.UI). Wraps shared with EquipmentEx (WardrobeSetPreviewGameController,
+      InventoryItemDisplayController.RefreshUI), IAH and Dark Future; no replace clashes in the
+      static scan. Admit before all_vanilla_clothes_atelier.
+
+  - id: skip_intro_logos
+    name: "Skip Intro Logos"
+    version: "2.5"
+    zip: "Skip Intro Logos 10289 2.5 2026-10-27T08-34Z aI50IAA0X.zip"
+    batch: separate
+    # verified in game: logos skipped
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the startup logos are skipped"
+    notes: >-
+      Zip: "Skip Intro Logos 10289 2.5 2026-10-27T08-34Z aI50IAA0X.zip". Destination: its only payload,
+      archive/pc/mod/Skip_Logos.archive -> archive/Mac/mod/Skip_Logos.archive (archive-only, no .xl). Installed
+      byte-exact: SHA-256 b0d788aacfd686f2013d3d089f83b3d75dc6670c23747f1d173d8e6b170ac991. Added to the
+      manifest later (already installed).
+
+  - id: combined_cyberware_tweaks
+    name: "Night City Alive - Combined Cyberware"
+    nexus: 9605
+    version: "1.0.6"
+    zip: null
+    batch: separate
+    # installed before the modkit; kept in the manifest
+    # confirmed working — the iconic-combo gate below is passed
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "iconic Cockatrice optics / gun stabilizer / Jenkins' tendons also grant the combined variants' effects"
+    notes: >-
+      No source zip on this machine. TweakXL YAML only, in r6/tweaks/CombinedCyberware/: CombinedCockatrice.yaml
+      (3cae205e822de9aceaa2512da13facf507464099758bf93399a5687c5a3a4587), CombinedHandsIconic.yaml
+      (23b2a201bb4d6aea1a176a4f6d4b5ccf580e1917f0552bcab895a29aeb4c8a68), CombinedIconicJenkins.yaml
+      (f743bd6a89fc5c429ec811a3482940323dfa71c8d5fbe18316a9bdbe48f8cf06). They !append-once extra OnEquip
+      effects to iconic cyberware records. Needs TweakXL (not declared by the files).
+
+  - id: unlocked_attachments
+    name: "Night City Alive - Unlocked Attachments"
+    version: "1.0.1.8"
+    zip: null
+    batch: separate
+    # installed before the modkit; kept in the manifest
+    # katana accepts no attachments — EXPECTED, this tweak targets ranged-weapon
+    # blueprints only (ScopeElement/PowerModuleElement appended to firearms); melee is out of scope.
+    # verified in game: scope/muzzle slots appear on an iconic that lacks them in vanilla —
+    # tweak works (nothing available to attach at the time; the attach step itself untested).
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "weapons that lacked scope / muzzle slots accept those attachments"
+    notes: >-
+      No source zip on this machine. Single TweakXL YAML by yakuzadeso,
+      r6/tweaks/UnlockedAttachmentsTweakXL_Clean.yaml (SHA-256
+      9e96d4bf17fc5a7b56ac00587cf493af27f7ca9204217e93446c160a2a15fc4c): !append-once ScopeElement /
+      PowerModuleElement etc. to weapon blueprint childElements.

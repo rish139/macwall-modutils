@@ -1,0 +1,22 @@
+[package]
+name = "macwall"
+version = "0.1.0"
+edition = "2021"
+description = "MACWALL — terminal console for the Cyberpunk 2077 Epic 2.5 macOS toolkit"
+
+[[bin]]
+name = "macwall"
+path = "src/main.rs"
+
+[dependencies]
+ratatui = "0.29"
+crossterm = "0.28"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
