@@ -26,3 +26,6 @@ __pycache__/
 
 # Local secrets
 .nexus.env
+
+# Private working notes (never tracked, never pushed)
+private/
