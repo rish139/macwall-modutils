@@ -2,8 +2,7 @@
 
 *The macwall-modutils repository — a macOS modding toolkit for Cyberpunk 2077 on the Epic Games Store 2.5.0 build.*
 
-A macOS modding toolkit for **Cyberpunk 2077** on the **Epic Games Store 2.5.0** build (Apple
-Silicon): a native guard plugin (**MacWall Gateway**), framework port sources and patches (Mod
+Built for macOS on Apple Silicon, it ships a native guard plugin (**MacWall Gateway**), framework port sources and patches (Mod
 Settings, Codeware, Cyber Engine Tweaks, a plugin-less Input Loader), evidence-gated declarative
 compatibility rules, a manifest-driven admission and verification pipeline, an Epic-specific address
 database with the reverse-engineering tooling that produced it. The repo also includes **MACWALL-TUI**,
