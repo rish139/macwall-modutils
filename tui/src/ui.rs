@@ -647,7 +647,7 @@ fn draw_hero_screen(f: &mut Frame, app: &App, area: Rect) {
         page.x,
         top,
         page.width,
-        vec![s("M A C W A L L", bold(YELLOW))],
+        vec![s("M A C W A L L  –  T U I", bold(YELLOW))],
     );
     draw_centered_line(
         f,
@@ -1433,7 +1433,7 @@ fn draw_hero(f: &mut Frame, app: &App, area: Rect, wide: bool) {
     if wide {
         let cols = Layout::horizontal([Constraint::Length(36), Constraint::Min(0)]).split(inner);
         let logo = vec![
-            Line::from(Span::styled("MACWALL", bold(YELLOW))),
+            Line::from(Span::styled("MACWALL-TUI", bold(YELLOW))),
             Line::from(Span::styled("epic 2.5 — macos toolkit", fg(FAINT))),
         ];
         para_clipped(f, cols[0], logo);
@@ -1442,7 +1442,7 @@ fn draw_hero(f: &mut Frame, app: &App, area: Rect, wide: bool) {
     } else {
         let w = inner.width as usize;
         let lines: Vec<Line<'static>> = vec![
-            Line::from(Span::styled("MACWALL", bold(YELLOW))),
+            Line::from(Span::styled("MACWALL-TUI", bold(YELLOW))),
             dossier_status_line(app, w),
             Line::from(Span::styled(
                 fit_path(&shorten_home(&app.repo.game.to_string_lossy()), w),
@@ -2938,7 +2938,7 @@ fn draw_nexus_loading(f: &mut Frame, app: &App, area: Rect) {
             fg(TEXT),
         ),
         (
-            "the rest of MACWALL is ready — this page fills in shortly".into(),
+            "the rest of MACWALL-TUI is ready — this page fills in shortly".into(),
             fg(DIM),
         ),
         (String::new(), Style::default()),
@@ -4656,7 +4656,7 @@ fn popup_scroll_footer() -> Vec<Span<'static>> {
 
 fn draw_help(f: &mut Frame, app: &App, area: Rect, scroll: usize) {
     const MIN_KEY_COL: u16 = 14;
-    let intro = "MACWALL — terminal console for the Cyberpunk 2077 Epic 2.5 macOS toolkit";
+    let intro = "MACWALL-TUI — terminal console for the Cyberpunk 2077 Epic 2.5 macOS toolkit";
     let rows: &[(&str, &str)] = &[
         ("1-3", "jump to OVERVIEW, MODS, NEXUS · esc returns to the hero"),
         ("tab", "cycle sections · arrows or h j k l move focus on the hero"),
@@ -4790,13 +4790,13 @@ fn draw_confirm(f: &mut Frame, app: &App, area: Rect, action: &ConfirmAction) {
         ConfirmAction::LaunchModded => vec![
             format!("Start modded: {}", app.launch_command_preview(0)),
             "The game window will take over the display.".into(),
-            "MACWALL keeps running and shows the session in the page header (and on the hero)."
+            "MACWALL-TUI keeps running and shows the session in the page header (and on the hero)."
                 .into(),
         ],
         ConfirmAction::LaunchVanilla => vec![
             format!("Start vanilla: {}", app.launch_command_preview(1)),
             "The game window will take over the display.".into(),
-            "MACWALL keeps running and shows the session in the page header (and on the hero)."
+            "MACWALL-TUI keeps running and shows the session in the page header (and on the hero)."
                 .into(),
         ],
         ConfirmAction::RefreshNexus => vec![
@@ -5281,7 +5281,7 @@ fn draw_categories(f: &mut Frame, app: &App, area: Rect, selected: usize) {
 
 fn draw_tiny(f: &mut Frame, app: &App, area: Rect) {
     let lines: Vec<Vec<Span<'static>>> = vec![
-        vec![s("MACWALL", bold(YELLOW))],
+        vec![s("MACWALL-TUI", bold(YELLOW))],
         vec![s("epic 2.5 — macos toolkit", fg(FAINT))],
         Vec::new(),
         vec![s("terminal too small", fg(TEXT))],
@@ -5770,7 +5770,7 @@ mod tests {
         assert!(tiny_text.contains("epic 2.5 — macos toolkit"), "tiny tagline em dash");
         assert!(!tiny_text.contains("epic 2.5 - macos toolkit"), "tiny hyphen tagline");
         for needle in [
-            "MACWALL",
+            "MACWALL-TUI",
             "epic 2.5 — macos toolkit",
             "terminal too small",
             "q quits",
@@ -5816,7 +5816,7 @@ mod tests {
         let mut app = app_for_repo();
         app.tab = Tab::Hero;
         let text = render(&app, 120, 44).join("\n");
-        assert!(text.contains("M A C W A L L"), "missing hero wordmark");
+        assert!(text.contains("M A C W A L L  –  T U I"), "missing hero wordmark");
         assert!(text.contains("epic 2.5 — macos toolkit"), "missing tagline");
         for label in ["OVERVIEW", "MODS", "NEXUS"] {
             assert!(text.contains(label), "missing card {label}");
@@ -5852,7 +5852,7 @@ mod tests {
             let lines = render_raw(&app, w, h);
             let word = lines
                 .iter()
-                .find(|l| l.contains("M A C W A L L"))
+                .find(|l| l.contains("M A C W A L L  –  T U I"))
                 .unwrap_or_else(|| panic!("{w}x{h}: hero wordmark missing"));
             assert_centered(word, &format!("hero wordmark {w}x{h}"));
             let tag = lines

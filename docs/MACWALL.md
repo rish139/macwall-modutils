@@ -1,4 +1,4 @@
-# MACWALL — MacWall Gateway and the terminal console
+# MACWALL — MacWall Gateway and the MACWALL-TUI console
 
 **MacWall Gateway is the macOS compatibility gateway for Windows-authored mods on the Epic 2.5
 build of Cyberpunk 2077.** It exists so that adding a mod to this install is a **data + guard**
@@ -8,11 +8,12 @@ parts of MacWall:
 - **MacWall Gateway** — the RED4ext plugin `red4ext/plugins/macwall_gateway/macwall_gateway.dylib`
   (`porting/macwall_gateway/`): a native guard host, an inter-plugin broker and the host of the
   macOS-only crash repairs.
-- **MACWALL** — the terminal console (`tui/`, binary `macwall`): a front end that both displays and
-  drives `mods.yaml`, the address DB, the boot verdicts and the admission/removal/Nexus tools.
+- **MACWALL-TUI** — the terminal console (`tui/`, binary `macwall-tui`): a front end that both
+  displays and drives `mods.yaml`, the address DB, the boot verdicts and the
+  admission/removal/Nexus tools.
 
-Naming note: the console app is **MACWALL**. The plugin remains **MacWall Gateway**. The console
-does not rename the plugin.
+Naming note: the console app is **MACWALL-TUI**. The plugin remains **MacWall Gateway**. MACWALL is
+the project title; the console does not rename the plugin.
 
 Windows mods stay as shipped (`.reds`, `.archive`/`.xl`, YAML, CET Lua). MacWall supplies only the
 adapters, native guards and declared compatibility fixes that macOS needs.
@@ -196,10 +197,10 @@ any legacy `inkguard` plugin out of `plugins/` so only MacWall Gateway hooks the
 
 See § 0 of `docs/WINDOWS_TO_MACOS_PORTING.md` for the layering rationale behind these rules.
 
-## The MACWALL console (TUI)
+## MACWALL-TUI (the terminal console)
 
-`macwall` is a single Rust binary (ratatui + crossterm) that reads the repo's real state files and
-drives the existing tools — it does not re-implement staging, preflight or launching. Clean,
+`macwall-tui` is a single Rust binary (ratatui + crossterm) that reads the repo's real state files
+and drives the existing tools — it does not re-implement staging, preflight or launching. Clean,
 information-first terminal UI on the terminal default background: soft white/grey text hierarchy,
 thin single-line borders, and one CP2077 yellow `#fcee0a` accent reserved for the wordmark, the
 active nav label + underline, the selected-row marker, the primary launch button and footer keys.
@@ -208,8 +209,8 @@ active nav label + underline, the selected-row marker, the primary launch button
 ./scripts/macwall.sh
 ```
 
-The wrapper builds `tui/target/release/macwall` when missing or stale, then runs it from the repo
-root. Direct binary: `./tui/target/release/macwall [--repo DIR] [--game DIR]`.
+The wrapper builds `tui/target/release/macwall-tui` when missing or stale, then runs it from the
+repo root. Direct binary: `./tui/target/release/macwall-tui [--repo DIR] [--game DIR]`.
 
 **Everything is clickable** (mouse capture is enabled): header nav labels, the `esc ‹ hero` link,
 hero cards, launch buttons, status/filter/sort chips, search inputs, list rows, attention rows,
@@ -252,8 +253,8 @@ one stable key/column grid.
 
 ### 0 HERO — landing + launch
 
-- Wordmark `M A C W A L L` (wide-tracked caps, yellow) with a thin dim rule and the faint tagline
-  `epic 2.5 — macos toolkit`, each line placed by computed centring.
+- Wordmark `M A C W A L L  –  T U I` (wide-tracked caps, yellow) with a thin dim rule and the faint
+  tagline `epic 2.5 — macos toolkit`, each line placed by computed centring.
 - Three destination cards — OVERVIEW, MODS, NEXUS — with a glyph, name and dim descriptor
   (`system dossier`, `manifest + admission`, `discovery`); focus/hover gets a yellow border
   and `▸` marker; click or `enter` opens.
@@ -267,14 +268,14 @@ one stable key/column grid.
   tick and again when a launch button is pressed (reaping the spawned child, with a
   `pgrep -x Cyberpunk2077` fallback for launches made outside the TUI), so quitting the game
   clears the `● MODDED <elapsed>s` pulse/microline and allows a relaunch without restarting
-  MACWALL. Each launch writes its own per-session log (`macwall-launch-YYYYMMDD-HHMMSS.log`, newest
-  20 kept — a previous session's log is never truncated) and the launch toast names the file.
+  MACWALL-TUI. Each launch writes its own per-session log (`macwall-launch-YYYYMMDD-HHMMSS.log`,
+  newest 20 kept — a previous session's log is never truncated) and the launch toast names the file.
 - Keys: arrows / `h j k l` focus cards · `enter` opens · `m` / `n` launch with confirm · `e` edit
   args · `?` help · `q` quits (`esc` on HERO also quits) · `1`–`3` jump straight to a section.
 
 ### 1 OVERVIEW — system dossier
 
-- Dossier card: MACWALL + tagline left; right side shows the game build
+- Dossier card: MACWALL-TUI + tagline left; right side shows the game build
   (`CYBERPUNK 2077   EPIC 2.5.0 · macOS arm64`), plugin status with `✓ LAST BOOT  menu 8.0s`,
   anchors (`354 verified of 831`) with the game-DB sync state, the install path, and the latest
   verdict line (hero launches included).
@@ -460,10 +461,10 @@ headers, so the REST validate call is made once per fetch batch to read them.
 ```bash
 cd tui && cargo build --release
 cargo test --release                 # render, click-dispatch, popup + classifier tests
-./tui/target/release/macwall --dump --tab hero --width 120 --height 40
-./tui/target/release/macwall --dump --tab overview --width 120 --height 40
-./tui/target/release/macwall --dump --tab nexus --ansi | less -R
-./tui/target/release/macwall --explain   # tier census + every cached mod: tier, id, name, manifest tag, first reason
+./tui/target/release/macwall-tui --dump --tab hero --width 120 --height 40
+./tui/target/release/macwall-tui --dump --tab overview --width 120 --height 40
+./tui/target/release/macwall-tui --dump --tab nexus --ansi | less -R
+./tui/target/release/macwall-tui --explain   # tier census + every cached mod: tier, id, name, manifest tag, first reason
 python3 tools/nexus_index.py --stats     # compact explorer index summary (no network)
 python3 tools/nexus_index.py --refresh --limit 500   # metadata + batched priority detail upgrades
 python3 tools/nexus_index.py --ensure-manifest       # fetch manifest alias ids missing from the index

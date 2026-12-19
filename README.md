@@ -1,21 +1,23 @@
-# macwall-modutils
+# MACWALL
+
+*The macwall-modutils repository — a macOS modding toolkit for Cyberpunk 2077 on the Epic Games Store 2.5.0 build.*
 
 A macOS modding toolkit for **Cyberpunk 2077** on the **Epic Games Store 2.5.0** build (Apple
 Silicon): a native guard plugin (**MacWall Gateway**), framework port sources and patches (Mod
 Settings, Codeware, Cyber Engine Tweaks, a plugin-less Input Loader), evidence-gated declarative
 compatibility rules, a manifest-driven admission and verification pipeline, an Epic-specific address
-database with the reverse-engineering tooling that produced it. The repo also includes **MACWALL**,
+database with the reverse-engineering tooling that produced it. The repo also includes **MACWALL-TUI**,
 a terminal console over the same state. The core idea is that **Windows mods stay exactly as their
 authors ship them; macOS fixes live in the platform layers below the mod** — guards, framework ports
 and declarative rules ([docs/WINDOWS_TO_MACOS_PORTING.md](docs/WINDOWS_TO_MACOS_PORTING.md) § 0).
 
 ## Screenshots
 
-The MACWALL console — hero launcher and system overview:
+MACWALL-TUI — hero launcher and system overview:
 
 | Hero — launch and health checks | Overview — system dossier |
 |---|---|
-| ![MACWALL hero screen](docs/assets/macwall/macwall-hero.png) | ![MACWALL overview screen](docs/assets/macwall/macwall-overview.png) |
+| ![MACWALL-TUI hero screen](docs/assets/macwall/macwall-hero.png) | ![MACWALL-TUI overview screen](docs/assets/macwall/macwall-overview.png) |
 
 See [docs/MACWALL.md](docs/MACWALL.md) for every screen, keybinding and developer command.
 
@@ -62,8 +64,8 @@ live in [data/frameworks.json](data/frameworks.json):
 - **CMake (≥ 3.24), Ninja and Apple clang** to build MacWall Gateway, plus the macOS RED4ext SDK
   headers checked out at `upstream/RED4ext.SDK-macos` (gitignored; the fork is named in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
-- **Rust / Cargo** only to build the MACWALL console from source; a prebuilt
-  `tui/target/release/macwall` is accepted as-is.
+- **Rust / Cargo** only to build the MACWALL-TUI console from source; a prebuilt
+  `tui/target/release/macwall-tui` is accepted as-is.
 - **Optional: a Nexus API key** for the read-only Nexus explorer — `NEXUS_API_KEY` in the
   environment, in the gitignored `.nexus.env` in the repo, or in `~/.config/nexus.env`. The key is
   never printed, and nothing installs from Nexus.
@@ -75,7 +77,7 @@ live in [data/frameworks.json](data/frameworks.json):
 The manifest [mods.yaml](mods.yaml) holds 23 entries: **20 installed and working**, **2 not installed
 yet**, **1 quarantined**. Cyberware-EX and Equipment-EX count as installed — older, working
 versions are on disk while their newer zips wait on a framework upgrade, the same presentation
-rule the MACWALL console uses. Every installed mod's in-game verification gate and its recorded
+rule the MACWALL-TUI console uses. Every installed mod's in-game verification gate and its recorded
 result live on its own manifest entry.
 
 | Mod | Manifest id | Version |
@@ -160,7 +162,7 @@ where that costs something, the cost is written on the manifest entry rather tha
 | MacWall Gateway 1.5.1 | source in repo, builds to an arm64 dylib, installed by `scripts/install_epic.sh` when built: three guards, liveness watchdog, inter-plugin broker, admission gateway | [porting/macwall_gateway/](porting/macwall_gateway/) |
 | Compatibility rule engine | working: evidence-gated rules with applicability predicates and `expect` guards, including `declined` decisions with their reasons | [data/compat_rules.json](data/compat_rules.json), `tools/macwall_rules.py`, `tools/macwall_reconcile.py` |
 | Admission / removal pipeline | working: path translation, atomic staging, rules, `tweak_lint`, input merge, `scc`, preflight, targeted snapshot, verbatim report, atomic status rewrite | `tools/macwall_admit.py`, `tools/macwall_remove.py`, `tools/manifest_status.py` |
-| MACWALL console | working: HERO / OVERVIEW / MODS / NEXUS, driving the existing tools | `tui/` |
+| MACWALL-TUI console | working: HERO / OVERVIEW / MODS / NEXUS, driving the existing tools | `tui/` |
 | Read-only Nexus explorer | working with an API key: local index, tier classification, on-request version probe, image cache | `tools/nexus_index.py`, `tools/nexus_files.py`, `tools/nexus_media.py` |
 | Static checks | working: `tweak_lint`, `table_lint`, `hook_preflight`, `plugin_loadcheck`, `gen_tables`, orchestrated by `preflight.py` | `tools/` |
 | Framework ports | sources/patches/notes in repo; binaries installed from the release bundle by `scripts/install_frameworks.sh` or built from the tracked sources/patches: Mod Settings (full overlay + build script), Codeware (diff), CET (notes + patch), Input Loader (plugin-less Python tool) | `porting/`, `tools/input_loader_mac.py` |
@@ -236,8 +238,8 @@ until then.
 
 ```bash
 # 6. Console.
-./scripts/macwall.sh               # builds tui/target/release/macwall when missing or stale, then runs it
-./tui/target/release/macwall --help
+./scripts/macwall.sh               # builds tui/target/release/macwall-tui when missing or stale, then runs it
+./tui/target/release/macwall-tui --help
 ```
 
 ```bash
@@ -275,7 +277,7 @@ macwall-modutils/
 │                immersivetimeskip/, virtualatelier/ (compat notes and the one shim)
 ├── config/      config.ini (red4ext), launch_epic_modded.sh, oracle/test launcher variants
 ├── docs/        engineering notes, porting playbook, philosophy, console and gateway reference
-├── tui/         MACWALL console: Rust + ratatui crate, binary `macwall`
+├── tui/         MACWALL-TUI console: Rust + ratatui crate, binary `macwall-tui`
 ├── mods.yaml    per-mod manifest: zip, destinations, requires, inputs, scc, rules, excludes,
 │                stage_files, in-game gates, notes
 ├── THIRD_PARTY_NOTICES.md
@@ -292,7 +294,7 @@ reports, snapshots, quarantine), `zips/` (your mod zips), `cache/` (Nexus cache)
 | Document | What it covers |
 |---|---|
 | [docs/WINDOWS_TO_MACOS_PORTING.md](docs/WINDOWS_TO_MACOS_PORTING.md) | Reusable playbook for porting a Windows RED4ext plugin or framework to the Epic 2.5 arm64 build: recon, address model, Windows→macOS substitutions, the boot loop, pitfalls, checklist and cost model; § 0 is the porting philosophy (fix the layer you own, not the mod) with five case studies |
-| [docs/MACWALL.md](docs/MACWALL.md) | Reference for MacWall Gateway (guards, `macwall.ini`, watchdog, broker, limits) and the MACWALL console (screens, keys, tiers, state files, developer commands) |
+| [docs/MACWALL.md](docs/MACWALL.md) | Reference for MacWall Gateway (guards, `macwall.ini`, watchdog, broker, limits) and the MACWALL-TUI console (screens, keys, tiers, state files, developer commands) |
 | [docs/JOURNEY.md](docs/JOURNEY.md) | Engineering history of the Epic 2.5 port: the disproved premise, the crash → cause → fix record, the measured cost model, reproduction steps |
 | [docs/LESSONS.md](docs/LESSONS.md) | Distilled lessons: per-framework findings, the recurring bug-class catalog, verification methodology, a symptom → first-check table |
 | [docs/RE_NOTES.md](docs/RE_NOTES.md) | Reverse-engineering notes on the two ink clone pairs (`InkWidgetLibrary_AsyncSpawnFromLocal`, `InkLayer_AttachWidgetTree`) and the corrected Epic rows |

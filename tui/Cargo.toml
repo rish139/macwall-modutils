@@ -2,10 +2,10 @@
 name = "macwall"
 version = "0.1.0"
 edition = "2021"
-description = "MACWALL — terminal console for the Cyberpunk 2077 Epic 2.5 macOS toolkit"
+description = "MACWALL-TUI — terminal console for the Cyberpunk 2077 Epic 2.5 macOS toolkit"
 
 [[bin]]
-name = "macwall"
+name = "macwall-tui"
 path = "src/main.rs"
 
 [dependencies]

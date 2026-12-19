@@ -46,7 +46,7 @@ impl Tab {
     }
     pub fn label(&self) -> &'static str {
         match self {
-            Tab::Hero => "MACWALL",
+            Tab::Hero => "MACWALL-TUI",
             Tab::Overview => "OVERVIEW",
             Tab::Mods => "MODS",
             Tab::Nexus => "NEXUS",

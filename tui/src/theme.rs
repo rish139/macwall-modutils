@@ -1,6 +1,6 @@
 use ratatui::style::{Color, Modifier, Style};
 
-// MACWALL palette — neutral terminal foregrounds with a single CP2077 yellow accent.
+// MACWALL-TUI palette — neutral terminal foregrounds with a single CP2077 yellow accent.
 // No background colours: panels sit on the terminal default background and are
 // separated by thin borders, not filled boxes.
 pub const BORDER: Color = Color::Rgb(70, 74, 84);

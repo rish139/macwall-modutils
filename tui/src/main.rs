@@ -33,10 +33,10 @@ use app::{
 use jobs::JobKind;
 
 const HELP: &str = "\
-MACWALL — terminal console for the Cyberpunk 2077 Epic 2.5 macOS toolkit
+MACWALL-TUI — terminal console for the Cyberpunk 2077 Epic 2.5 macOS toolkit
 
 USAGE:
-    macwall [OPTIONS]
+    macwall-tui [OPTIONS]
 
 OPTIONS:
     --repo <DIR>      repo root (default: walk up from cwd looking for mods.yaml)
@@ -78,7 +78,7 @@ fn main() {
                 return;
             }
             "-V" | "--version" => {
-                println!("macwall {}", env!("CARGO_PKG_VERSION"));
+                println!("macwall-tui {}", env!("CARGO_PKG_VERSION"));
                 return;
             }
             "--repo" => repo_arg = args.next().map(PathBuf::from),
@@ -94,7 +94,7 @@ fn main() {
                 height = args.next().and_then(|v| v.parse().ok()).unwrap_or(40);
             }
             other => {
-                eprintln!("macwall: unknown argument {other}\n");
+                eprintln!("macwall-tui: unknown argument {other}\n");
                 eprint!("{HELP}");
                 std::process::exit(2);
             }
@@ -104,7 +104,7 @@ fn main() {
     let root = match model::find_root(repo_arg) {
         Some(r) => r,
         None => {
-            eprintln!("macwall: could not find the toolkit repo (mods.yaml + data/epic25_db.json)");
+            eprintln!("macwall-tui: could not find the toolkit repo (mods.yaml + data/epic25_db.json)");
             eprintln!("run from the repo root or pass --repo <dir>");
             std::process::exit(1);
         }
@@ -112,7 +112,7 @@ fn main() {
 
     let interactive = !explain && !dump;
     if interactive && !io::stdout().is_terminal() {
-        eprintln!("macwall: needs an interactive terminal (or use --dump)");
+        eprintln!("macwall-tui: needs an interactive terminal (or use --dump)");
         std::process::exit(1);
     }
     let mut app = if interactive {
@@ -140,7 +140,7 @@ fn main() {
     }
 
     if let Err(err) = run(app) {
-        eprintln!("macwall: {err}");
+        eprintln!("macwall-tui: {err}");
         std::process::exit(1);
     }
 }
