@@ -1,0 +1,1006 @@
+{
+ "source": "codeman101/RED4ext-macos v0.3.0 (Codeware 1.21.x)",
+ "game_version": "2.5.0",
+ "total": 111,
+ "items": [
+  {
+   "hash": "837947027",
+   "name": "CClass_ClearScriptedData",
+   "priority": "scripting",
+   "signature": "",
+   "steam_offset": "1:0x1118294",
+   "db_offset_unverified": "1:0x21EA8A4",
+   "verified": false
+  },
+  {
+   "hash": "586028847",
+   "name": "CRTTIScriptReferenceType_Set",
+   "priority": "scripting",
+   "signature": "",
+   "steam_offset": "1:0x10DAE98",
+   "db_offset_unverified": "1:0x2200100",
+   "verified": false
+  },
+  {
+   "hash": "3414823260",
+   "name": "CRTTIScriptReferenceType_ctor",
+   "priority": "scripting",
+   "signature": "",
+   "steam_offset": "1:0x10DAB74",
+   "db_offset_unverified": "1:0x2200000",
+   "verified": false
+  },
+  {
+   "hash": "2487884020",
+   "name": "IScriptable_CheckClass",
+   "priority": "scripting",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x11E4ED4",
+   "verified": false
+  },
+  {
+   "hash": "1797004238",
+   "name": "IScriptable_CheckExactClass",
+   "priority": "scripting",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x11E4F94",
+   "verified": false
+  },
+  {
+   "hash": "2601784524",
+   "name": "ISerializable_Clone",
+   "priority": "scripting",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "3689484881",
+   "name": "ISerializable_sub_C0",
+   "priority": "scripting",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x10B0B44",
+   "verified": false
+  },
+  {
+   "hash": "3993832650",
+   "name": "ScriptBundle_dtor",
+   "priority": "scripting",
+   "signature": "void (*)(Red::ScriptBundle*)",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x111CC00",
+   "verified": false
+  },
+  {
+   "hash": "2439126103",
+   "name": "ScriptOpCodes_Handlers_Cast",
+   "priority": "scripting",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x1202B54",
+   "verified": false
+  },
+  {
+   "hash": "2669615409",
+   "name": "ScriptOpCodes_Handlers_New",
+   "priority": "scripting",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x1202FDC",
+   "verified": false
+  },
+  {
+   "hash": "1156189659",
+   "name": "ScriptValidator_CompareTypeName",
+   "priority": "scripting",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "2508272872",
+   "name": "Allocator_CreateResource",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x0",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "3410956665",
+   "name": "BasePackageReader_ReadHeader",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x1074B50",
+   "db_offset_unverified": "1:0x21005D4",
+   "verified": false
+  },
+  {
+   "hash": "3151104823",
+   "name": "EngineTime_Frequency",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "3:0x1CAC4F8",
+   "verified": false
+  },
+  {
+   "hash": "1576079097",
+   "name": "JobHandle_Wait",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x4DDF5C0",
+   "db_offset_unverified": "1:0x4DDF5C0",
+   "verified": false
+  },
+  {
+   "hash": "3628731410",
+   "name": "ObjectPackageReader_ctor",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x10209F0",
+   "db_offset_unverified": "1:0x2100250",
+   "verified": false
+  },
+  {
+   "hash": "1944983789",
+   "name": "ObjectSerializer_Prepare",
+   "priority": "engine/resource",
+   "signature": "void* (*)(void*, Red::ObjectSerializerParams*)",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "125247621",
+   "name": "ObjectSerializer_ReadFromStrean",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "2646156567",
+   "name": "ObjectSerializer_WriteToBuffer",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "2996308699",
+   "name": "RenderData_Release",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x4FE0FB8",
+   "verified": false
+  },
+  {
+   "hash": "2288918343",
+   "name": "ResourceBank_ForgetResource",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x10E4454",
+   "verified": false
+  },
+  {
+   "hash": "3063747982",
+   "name": "ResourceReference_Fetch",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x10F4654",
+   "db_offset_unverified": "1:0x12F055C",
+   "verified": false
+  },
+  {
+   "hash": "15404457",
+   "name": "ResourceReference_Load",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x0",
+   "db_offset_unverified": "1:0x12F04E4",
+   "verified": false
+  },
+  {
+   "hash": "587736171",
+   "name": "ResourceReference_Reset",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x2B4733C",
+   "db_offset_unverified": "1:0x12F0604",
+   "verified": false
+  },
+  {
+   "hash": "1147149338",
+   "name": "ResourceSerializer_OnResourceReady",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x4054BDC",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "1350901460",
+   "name": "ResourceSerializer_PostLoad",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x10D8078",
+   "db_offset_unverified": "1:0x120B670",
+   "verified": false
+  },
+  {
+   "hash": "3599579551",
+   "name": "ResourceSerializer_SchedulePostLoadJobs",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "2508398574",
+   "name": "ResourceToken_DestructUnk38",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x0",
+   "db_offset_unverified": "1:0x12F080C",
+   "verified": false
+  },
+  {
+   "hash": "2349406410",
+   "name": "ResourceToken_Fetch",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x10EF26C",
+   "db_offset_unverified": "1:0x12F06B0",
+   "verified": false
+  },
+  {
+   "hash": "2589919757",
+   "name": "ResourceToken_dtor",
+   "priority": "engine/resource",
+   "signature": "",
+   "steam_offset": "1:0x10EEF3C",
+   "db_offset_unverified": "1:0x12F066C",
+   "verified": false
+  },
+  {
+   "hash": "2890273101",
+   "name": "InkSpawner_ControllerInjectionEnabled",
+   "priority": "ui/ink",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "3:0x1FD3E78",
+   "verified": false
+  },
+  {
+   "hash": "4097515464",
+   "name": "InkSpawner_FinishAsyncSpawn",
+   "priority": "ui/ink",
+   "signature": "bool (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x4368F34",
+   "verified": false
+  },
+  {
+   "hash": "225197914",
+   "name": "InkWidgetLibrary_AsyncSpawnFromExternal",
+   "priority": "ui/ink",
+   "signature": "bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x4353D74",
+   "verified": false
+  },
+  {
+   "hash": "2342073570",
+   "name": "InkWidgetLibrary_AsyncSpawnFromLocal",
+   "priority": "ui/ink",
+   "signature": "bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x4353A7C",
+   "verified": false
+  },
+  {
+   "hash": "2050111212",
+   "name": "PlayerSystem_OnPlayerSpawned",
+   "priority": "ui/ink",
+   "signature": "void* (*)(void*, void*, void*, void*)",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0xFFFCB8",
+   "verified": false
+  },
+  {
+   "hash": "1559565515",
+   "name": "CommunitySystem_Update",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x472C880",
+   "verified": false
+  },
+  {
+   "hash": "525805301",
+   "name": "Entity_ResolveRecordID",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "3491172781",
+   "name": "NodeRef_Create",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x1B17694",
+   "verified": false
+  },
+  {
+   "hash": "803085170",
+   "name": "PointOfInterestMappin_SetPhase",
+   "priority": "entity/world",
+   "signature": "bool (*)(void*, RED4ext::game::data::MappinPhase)",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x3140998",
+   "verified": false
+  },
+  {
+   "hash": "1567104722",
+   "name": "QuestLoader_PhasePreloadCheck",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "779107884",
+   "name": "QuestPhaseInstance_ExecuteGraph",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x280B7D0",
+   "verified": false
+  },
+  {
+   "hash": "3227858325",
+   "name": "QuestPhaseInstance_ExecuteNode",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x280DF0C",
+   "verified": false
+  },
+  {
+   "hash": "3423879019",
+   "name": "QuestPhaseInstance_Initialize",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "3144298192",
+   "name": "QuestsSystem_CreateContext",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x2A0C7E8",
+   "verified": false
+  },
+  {
+   "hash": "2840271332",
+   "name": "RuntimeEntityRegistry_RegisterEntity",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "1:0x1A2BB60",
+   "db_offset_unverified": "1:0x1A2BB60",
+   "verified": false
+  },
+  {
+   "hash": "3878623943",
+   "name": "RuntimeEntityRegistry_UnregisterEntity",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x1A2BF84",
+   "verified": false
+  },
+  {
+   "hash": "3800374702",
+   "name": "RuntimeScene_AttachEntity",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "1732384813",
+   "name": "RuntimeScene_DetachEntity",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "1576214475",
+   "name": "RuntimeSystemEntity_AttachEntity",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x1A3D6FC",
+   "verified": false
+  },
+  {
+   "hash": "2597397686",
+   "name": "RuntimeSystemEntity_DetachEntity",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x1A3D704",
+   "verified": false
+  },
+  {
+   "hash": "1239092911",
+   "name": "TagSystem_AssignTag",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x40075E8",
+   "verified": false
+  },
+  {
+   "hash": "1875775378",
+   "name": "TagSystem_UnassignTag",
+   "priority": "entity/world",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x4007B40",
+   "verified": false
+  },
+  {
+   "hash": "1679234269",
+   "name": "MeshAppearance_ReleaseReference",
+   "priority": "appearance",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "2814122829",
+   "name": "CommandListContext_AddPendingBarrier",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x0",
+   "db_offset_unverified": "1:0xF040F8",
+   "verified": false
+  },
+  {
+   "hash": "1163138096",
+   "name": "CommandListContext_Close",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x12CE2CC",
+   "db_offset_unverified": "1:0xF040F8",
+   "verified": false
+  },
+  {
+   "hash": "2786924000",
+   "name": "CommandListContext_FlushPendingBarriers",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x0",
+   "db_offset_unverified": "1:0xF041BC",
+   "verified": false
+  },
+  {
+   "hash": "4228123904",
+   "name": "CommandListContext_dtor",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x0",
+   "db_offset_unverified": "1:0xF03F70",
+   "verified": false
+  },
+  {
+   "hash": "1926836641",
+   "name": "GetFreeCommandList",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x4F7A09C",
+   "db_offset_unverified": "1:0x163F010",
+   "verified": false
+  },
+  {
+   "hash": "302583262",
+   "name": "IRenderProxy_sub_00",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x1253440",
+   "db_offset_unverified": "1:0x1000100",
+   "verified": false
+  },
+  {
+   "hash": "3505328647",
+   "name": "IRenderProxy_sub_08",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x4FE0F50",
+   "db_offset_unverified": "1:0x1000180",
+   "verified": false
+  },
+  {
+   "hash": "2756580845",
+   "name": "IRenderProxy_sub_18",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x1253444",
+   "db_offset_unverified": "1:0x1000200",
+   "verified": false
+  },
+  {
+   "hash": "2462126272",
+   "name": "IRenderProxy_sub_58",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x1253450",
+   "db_offset_unverified": "1:0x1000300",
+   "verified": false
+  },
+  {
+   "hash": "3491501770",
+   "name": "IRenderProxy_sub_60",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x1253458",
+   "db_offset_unverified": "1:0x1000380",
+   "verified": false
+  },
+  {
+   "hash": "2542474580",
+   "name": "IRenderProxy_sub_78",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x13C9774",
+   "db_offset_unverified": "1:0x1000400",
+   "verified": false
+  },
+  {
+   "hash": "510274732",
+   "name": "IRenderProxy_sub_80",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x13C97A4",
+   "db_offset_unverified": "1:0x1000480",
+   "verified": false
+  },
+  {
+   "hash": "3724941976",
+   "name": "IRenderProxy_sub_88",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x13C9964",
+   "db_offset_unverified": "1:0x1000500",
+   "verified": false
+  },
+  {
+   "hash": "1894391003",
+   "name": "IRenderProxy_sub_90",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x13C9AA8",
+   "db_offset_unverified": "1:0x1000580",
+   "verified": false
+  },
+  {
+   "hash": "3516862860",
+   "name": "IRenderProxy_sub_98",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x13C9C1C",
+   "db_offset_unverified": "1:0x1000600",
+   "verified": false
+  },
+  {
+   "hash": "4096926792",
+   "name": "IRenderProxy_sub_A8",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x13C9C44",
+   "db_offset_unverified": "1:0x1000680",
+   "verified": false
+  },
+  {
+   "hash": "1468405902",
+   "name": "IRenderProxy_sub_B0",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "1:0x13C98DC",
+   "db_offset_unverified": "1:0x1000680",
+   "verified": false
+  },
+  {
+   "hash": "1093803822",
+   "name": "RenderProxy_SetHighlightParams",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "429336746",
+   "name": "RenderProxy_SetMaterialOverride",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "2838044016",
+   "name": "RenderProxy_SetScanningState",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "1790971865",
+   "name": "RenderProxy_SetVisibility",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "2124419179",
+   "name": "RenderProxy_UpdateVisibility",
+   "priority": "audio/render",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "3961524856",
+   "name": "SoundBankManager_ReadSoundBanksJson",
+   "priority": "audio/render",
+   "signature": "bool (*)(void*)",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x51D4F30",
+   "verified": false
+  },
+  {
+   "hash": "1518151849",
+   "name": "CBaseFunction_Handlers",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x0",
+   "db_offset_unverified": "1:0x6E50000",
+   "verified": false
+  },
+  {
+   "hash": "1745688837",
+   "name": "CBaseStack_ResolveContext",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x109D20C",
+   "verified": false
+  },
+  {
+   "hash": "2694518184",
+   "name": "CBitfield_FromString",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x10C2074",
+   "db_offset_unverified": "1:0x21FC47C",
+   "verified": false
+  },
+  {
+   "hash": "1411585028",
+   "name": "CBitfield_ToString",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x10C1F6C",
+   "db_offset_unverified": "1:0x21E9C58",
+   "verified": false
+  },
+  {
+   "hash": "2794985748",
+   "name": "CBitfield_Unserialize",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x10C18F4",
+   "db_offset_unverified": "1:0x21F7FC0",
+   "verified": false
+  },
+  {
+   "hash": "1239944840",
+   "name": "CRenderGlobal_InstanceOffset",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x0",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "1459046115",
+   "name": "DeferredDataBuffer_LoadRefAsync",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x1215680",
+   "db_offset_unverified": "1:0x2189040",
+   "verified": false
+  },
+  {
+   "hash": "3121353053",
+   "name": "Handle_ctor",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x1025C8C",
+   "db_offset_unverified": "1:0x243C88",
+   "verified": false
+  },
+  {
+   "hash": "1828854026",
+   "name": "IPlacedComponent_SetTransform",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x19545C8",
+   "db_offset_unverified": "1:0x19545C8",
+   "verified": false
+  },
+  {
+   "hash": "677908004",
+   "name": "LaunchParameters",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "3:0x171EAD0",
+   "db_offset_unverified": "1:0x7600000",
+   "verified": false
+  },
+  {
+   "hash": "3578730042",
+   "name": "Memory_PoolStorage_OOM",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x24200",
+   "db_offset_unverified": "1:0x24298",
+   "verified": false
+  },
+  {
+   "hash": "458427884",
+   "name": "Memory_Vault",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "3:0x185740",
+   "db_offset_unverified": "1:0x24400",
+   "verified": false
+  },
+  {
+   "hash": "2418676960",
+   "name": "Memory_Vault_Alloc",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x244D4",
+   "db_offset_unverified": "1:0x24584",
+   "verified": false
+  },
+  {
+   "hash": "1365841885",
+   "name": "Memory_Vault_AllocAligned",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x245B8",
+   "db_offset_unverified": "1:0x24668",
+   "verified": false
+  },
+  {
+   "hash": "859968306",
+   "name": "Memory_Vault_Free",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0xF2B4",
+   "db_offset_unverified": "1:0x2478C",
+   "verified": false
+  },
+  {
+   "hash": "1997150124",
+   "name": "Memory_Vault_Realloc",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0xF0BC",
+   "db_offset_unverified": "1:0x2478C",
+   "verified": false
+  },
+  {
+   "hash": "1452677801",
+   "name": "Memory_Vault_ReallocAligned",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0xF710",
+   "db_offset_unverified": "1:0x246E0",
+   "verified": false
+  },
+  {
+   "hash": "434901863",
+   "name": "Memory_Vault_Unk1",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0xFE14",
+   "db_offset_unverified": "1:0x246E0",
+   "verified": false
+  },
+  {
+   "hash": "633871992",
+   "name": "MorphTargetManager_ApplyMorphTarget",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x197F17C",
+   "db_offset_unverified": "1:0x197F17C",
+   "verified": false
+  },
+  {
+   "hash": "3442350580",
+   "name": "PersistentObject_InitializeState",
+   "priority": "unknown",
+   "signature": "void (*)(Red::PersistentObject*, Red::PersistentStateParams*)",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x16F3714",
+   "verified": false
+  },
+  {
+   "hash": "2394822845",
+   "name": "PhysicsTraceResult_GetHitObject",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "1471948702",
+   "name": "RuntimeSystemWeather_GetEnvironmentDefinition",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x1A71ABC",
+   "verified": false
+  },
+  {
+   "hash": "2679119876",
+   "name": "RuntimeSystemWeather_GetWeatherState",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x1A71548",
+   "verified": false
+  },
+  {
+   "hash": "2987664085",
+   "name": "RuntimeSystemWeather_SetWeatherByIndex",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x1A70298",
+   "verified": false
+  },
+  {
+   "hash": "2334794340",
+   "name": "RuntimeSystemWeather_SetWeatherByName",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x1A730FC",
+   "verified": false
+  },
+  {
+   "hash": "422530722",
+   "name": "UpdateRegistrar_RegisterBucketUpdate",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x4D74C20",
+   "db_offset_unverified": "1:0x2000100",
+   "verified": false
+  },
+  {
+   "hash": "427642532",
+   "name": "UpdateRegistrar_RegisterBucketUpdate",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x4D74C20",
+   "verified": false
+  },
+  {
+   "hash": "4254156293",
+   "name": "UpdateRegistrar_RegisterGroupUpdate",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "1:0x4D74AB0",
+   "db_offset_unverified": "1:0x1FFFF8C",
+   "verified": false
+  },
+  {
+   "hash": "4259268103",
+   "name": "UpdateRegistrar_RegisterGroupUpdate",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x4D74AB0",
+   "verified": false
+  },
+  {
+   "hash": "1883248814",
+   "name": "VehicleController_ToggleAuxLights",
+   "priority": "unknown",
+   "signature": "void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType)",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x2B3DAC0",
+   "verified": false
+  },
+  {
+   "hash": "1159928678",
+   "name": "VehicleGarageComponent_LoadSummonSetup",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x2AA79A8",
+   "verified": false
+  },
+  {
+   "hash": "3027836941",
+   "name": "VehicleSystem_ToggleGarageVehicle",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x2BBA088",
+   "verified": false
+  },
+  {
+   "hash": "1070077985",
+   "name": "VisionModeSystem_SetBraindanceMode",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  },
+  {
+   "hash": "2912168594",
+   "name": "VisualController_LoadDependencies",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x199E498",
+   "verified": false
+  },
+  {
+   "hash": "2234523611",
+   "name": "WorkspotSystem_GetWorkspotInstance",
+   "priority": "unknown",
+   "signature": "",
+   "steam_offset": "",
+   "db_offset_unverified": "1:0x0",
+   "verified": false
+  }
+ ]
+}

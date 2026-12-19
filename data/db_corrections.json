@@ -1,0 +1,106 @@
+{
+ "about": "Audited corrections to the Epic 2.5 address DB. Apply with tools/db_fix.py. A correction is refused unless the current value matches `expect` and the new value is an exact LC_FUNCTION_STARTS entry; every file:line citation is re-read from disk.",
+ "corrections": [
+  {
+   "hash": "3993832650",
+   "name": "ScriptBundle_dtor (CScriptedDataEnvironment::~CScriptedDataEnvironment)",
+   "expect": "1:0x3389d28",
+   "new": "1:0x1a51374",
+   "status": "open",
+   "evidence": [
+    "upstream/mod_settings-src/docs/history.md:52",
+    "upstream/codeware-codeman101/macos/MacAddressResolver.cpp:31",
+    "upstream/codeware-codeman101/src/Red/ScriptBundle.hpp:342",
+    "upstream/sdk-macos-jackmaxwil/docs/re/port_2.5.0_plugins2.md:963"
+   ],
+   "why": "0x3389d28 is an exact function start but the wrong function: it stores a vtable and frees only +0x48/+0x54/+0x5d (a different virtual dtor). The real ScriptBundle/CScriptedDataEnvironment dtor is 1:0x1a51374 (1040 B): it frees definitionsByName 0x08, functionsByName 0x38, typesByName 0x68, files 0x98, globals 0xA8, enums 0xB8, bitfields 0xC8, classes 0xD8, types 0xE8, strings 0xF8, stringIndices 0x108, mutex 0x140, dependencies 0x1A0, extraTypes 0x1B0, extraProperties 0x1E8 and returns this in x0 - the documented CScriptedDataEnvironment layout and the Steam 2.5 body twin (1:0x111CC00 + the script-cluster delta). The wrong target is why Mod Settings' script-data hook never fires."
+  },
+  {
+   "hash": "3121353053",
+   "name": "Handle_ctor",
+   "expect": "1:0x19cde68",
+   "new": "1:0x195e724",
+   "status": "open",
+   "evidence": [
+    "docs/JOURNEY.md:185"
+   ],
+   "why": "0x19CDE68 was a delta guess inside the RTTI cluster that survived the 2.5 port; the working Codeware build bakes 0x195E724 for this hash and the Codeware source comment says so. 0x19CDE68 is also an exact function start (676 B), which is why the 'exact start' check never caught it. Confirmed independently by the triage, lint and provenance tools. Leaving it stale means any DB-driven table regeneration reintroduces the SIGSEGV in RTTI init (JOURNEY crash 5)."
+  },
+  {
+   "hash": "2698985195",
+   "name": "InkSpawner_FinishAsyncSpawn",
+   "expect": "1:0x4aee2c0",
+   "new": "1:0x4d10f70",
+   "status": "declined",
+   "reason": "deliberate never-called twin that lets ArchiveXL's OrThrow attach; 0x4aee2c0 works today. The real function is 0x4d10f70 and the NEW hash 4097515464 already points there. Repointing this hash would hook a live function, so it needs a boot test on its own - not a silent data fix.",
+   "evidence": [
+    "docs/ANCHORS.md:1"
+   ]
+  },
+  {
+   "hash": "1610876887",
+   "name": "Memory_PoolScript_vtbl",
+   "expect": "2:0x581b78",
+   "new": "2:0x581b78",
+   "status": "declined",
+   "reason": "same-image-offset hypothesis, never runtime-verified. There is no better candidate to move it to; declining beats inventing one. Revisit only with independent evidence (e.g. a runtime vtable dump).",
+   "evidence": [
+    "docs/ANCHORS.md:1"
+   ]
+  },
+  {
+   "hash": "1886854234",
+   "name": "FactoryIndex_LoadFactoryAsync",
+   "expect": "1:0x3ac81e0",
+   "new": "1:0x3ac8044",
+   "status": "open",
+   "evidence": [
+    "upstream/archivexl-fentz26/src/Red/Addresses/Library.hpp:95",
+    "upstream/sdk-macos-fentz26/docs/re/game25.md:146",
+    "docs/ANCHORS.md:255"
+   ],
+   "why": "0x3ac81e0 is an exact function start but the wrong function: in the 2.5 layout window it is the trailing 0x2b8 function, while the bracketed 0x19c function at 0x3ac8044 is FactoryIndex_LoadFactoryAsync (2.3.1 window 0x74/0x2a0/0xf0/0xf0/[0x1fc]/0x2e0). The current row is verified:true but the ArchiveXL hook installed on it has hits=0 and factory.csv never loads (Extra Iconics meshes invisible). The row came from the off-by-one support pair 0x19d50c8 -> 0x3ac81e0; anchor provenance is class unknown/none. The correct target is an exact LC_FUNCTION_STARTS entry (size 0x19c = 412 bytes) and matches upstream 2.5 game25.md:146."
+  },
+  {
+   "hash": "386815609",
+   "name": "AppearanceChangeSystem_ChangeAppearance2",
+   "expect": "1:0x3b4add0",
+   "new": "1:0x3b4a654",
+   "status": "open",
+   "evidence": [
+    "upstream/sdk-macos-fentz26/docs/re/appearance.md:16",
+    "upstream/archivexl-fentz26/src/Red/AppearanceChanger.hpp:157",
+    "upstream/archivexl-fentz26/src/App/Extensions/Customization/Extension.cpp:276",
+    "upstream/archivexl-fentz26/src/Red/Common.hpp:13"
+   ],
+   "why": "0x3b4add0 is an exact function start (1068 B) but it is the inner QueueAppearanceChanges helper: it reads a DynArray at [x1] (count at +0xc, stride 0x68) and only uses x0/x1/x2. It has exactly one caller, inside 0x3b4a654. The public ChangeAppearance2 is 0x3b4a654 (1368 B = 0x558, the same size as the documented 2.3.1 0x100D45FD0 body): it checks the WeakHandle at [x1+8], treats x2..x3 and x4..x5 as old/new AppearanceDescriptor ranges with stride 0x10, stores x6/w7, and calls 0x3b4add0. It has 19 callers including the character-customization UI. Hooking the helper feeds ArchiveXL's 8-argument OnChangeAppearances handler uninitialized x3..x5; on new-game character creation x3=0 and x4!=0, so Red::Range::operator bool (begin != end) passes and ApplyAppOverride dereferences a null descriptor (installed dylib 0x43988 = ldr x9,[x1], SIGSEGV at 0x0)."
+  },
+  {
+   "hash": "2050958960",
+   "name": "InkLayer_AttachWidgetTree",
+   "expect": "1:0x4c69904",
+   "new": "1:0x4c6e798",
+   "status": "open",
+   "evidence": [],
+   "why": "Two byte-identical 1688 B clones differ in one instruction: the owner handle given to every attached controller (setter 1:0x4b599c0 -> controller+0x50) is x0+0x70 in 0x4c69904 and x0+0x90 in 0x4c6e798. For an inkLayer (Codeware passes layerProxy->layer) +0x70 is animationProcessor and +0x90 is layerProxy; the only caller of 0x4c6e798 (1:0x4c6dff0) uses x0+0x60 controllerProcessor like an inkLayer, the callers of 0x4c69904 read x0+0x171 (a larger class). With the old row Virtual Atelier's inkComponents got the animation processor as owner and every QueueEvent was dropped (a diagnostics capture showed owner50 with vtable 0x7cd1490 = 4 empty DynArrays + self handle)."
+  },
+  {
+   "hash": "118698863",
+   "name": "InkWidgetLibrary_AsyncSpawnFromLocal",
+   "expect": "1:0x4cfbd84",
+   "new": "1:0x4cfbc58",
+   "status": "open",
+   "evidence": [],
+   "why": "0x4cfbd84 is a callerless twin without the controller-injection flag check; the live async spawn-from-local is 0x4cfbc58 (flag check like every other public spawn function, called from the ink-layer spawning twins 0x4c69648/0x4c6e49c and 0x4b06edc). No async-local spawn ever reached the old hook in traced runs; Virtual Atelier's grid rows go through 0x4cfbc58 and failed the Item:Controller lookup."
+  },
+  {
+   "hash": "2342073570",
+   "name": "InkWidgetLibrary_AsyncSpawnFromLocal",
+   "expect": "1:0x4cfbd84",
+   "new": "1:0x4cfbc58",
+   "status": "open",
+   "evidence": [],
+   "why": "0x4cfbd84 is a callerless twin without the controller-injection flag check; the live async spawn-from-local is 0x4cfbc58 (flag check like every other public spawn function, called from the ink-layer spawning twins 0x4c69648/0x4c6e49c and 0x4b06edc). No async-local spawn ever reached the old hook in traced runs; Virtual Atelier's grid rows go through 0x4cfbc58 and failed the Item:Controller lookup."
+  }
+ ]
+}

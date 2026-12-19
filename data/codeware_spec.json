@@ -1,0 +1,2067 @@
+{
+ "source": "/tmp/cp2077-v030/RED4ext-macOS-arm64-0.3.0/red4ext/plugins/Codeware/Codeware.dylib",
+ "total_symbols": 58782,
+ "hashes": {
+  "1158555307": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045de18 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<1158555307u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName)>, Core::Detail::HookWrapper<RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000021dc84 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1158555307u>()",
+    "00000000002dad10 (__TEXT,__text) non-external (was a private external) Core::HookResult<1158555307u>::HookResult(bool)",
+    "00000000002dae64 (__TEXT,__text) non-external (was a private external) Core::HookResult<1158555307u>::HookResult(bool)",
+    "00000000002daa00 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<1158555307u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName)>, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName), (Core::HookFlow)0, (Core::HookRun)0>(RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*&&)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName), Core::RawFunc<1158555307u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName)>::Callable*)",
+    "00000000002d8d8c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<1158555307u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName)>{}, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName), (Core::HookFlow)0, (Core::HookRun)0>(RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*&&)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName), decltype(Core::RawFunc<1158555307u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName)>{})::Callable*)",
+    "00000000002dc074 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<1158555307u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName)>>()",
+    "00000000002d9bc4 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<1158555307u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::CName)>{}>()"
+   ]
+  },
+  "1518341917": {
+   "signatures": [
+    "RED4ext::IScriptable* (*)(RED4ext::CClass*, unsigned long long, bool)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045da50 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<1518341917u, RED4ext::IScriptable* (*)(RED4ext::CClass*, unsigned long long, bool)>, Core::Detail::HookWrapper<void (*)(RED4ext::IScriptable*&, RED4ext::CClass*, unsigned long long, bool)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021e154 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1518341917u>()",
+    "00000000002bfff4 (__TEXT,__text) non-external (was a private external) Core::HookResult<1518341917u>::HookResult(bool)",
+    "00000000002c0154 (__TEXT,__text) non-external (was a private external) Core::HookResult<1518341917u>::HookResult(bool)",
+    "00000000002bfcf4 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<1518341917u, RED4ext::IScriptable* (*)(RED4ext::CClass*, unsigned long long, bool)>, void (*)(RED4ext::IScriptable*&, RED4ext::CClass*, unsigned long long, bool), (Core::HookRun)0>(void (*&&)(RED4ext::IScriptable*&, RED4ext::CClass*, unsigned long long, bool))",
+    "00000000002bd128 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<1518341917u, RED4ext::IScriptable* (*)(RED4ext::CClass*, unsigned long long, bool)>{}, void (*)(RED4ext::IScriptable*&, RED4ext::CClass*, unsigned long long, bool), (Core::HookRun)0>(void (*&&)(RED4ext::IScriptable*&, RED4ext::CClass*, unsigned long long, bool))",
+    "000000000045da48 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<1518341917u, RED4ext::IScriptable* (*)(RED4ext::CClass*, unsigned long long, bool)>, Core::Detail::HookWrapper<void (*)(RED4ext::IScriptable*&, RED4ext::CClass*, unsigned long long, bool)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000045daf8 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<1518341917u, RED4ext::IScriptable* (*)(RED4ext::CClass*, unsigned long long, bool)>, Core::Detail::HookWrapper<void (*)(RED4ext::IScriptable*&, RED4ext::CClass*, unsigned long long, bool)>, (Core::HookFlow)2, (Core::HookRun)0>::s_original"
+   ]
+  },
+  "1559305924": {
+   "signatures": [
+    "void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045c1c0 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<1559305924u, void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*)>, Core::Detail::HookWrapper<void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000021e1c4 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1559305924u>()",
+    "000000000020dffc (__TEXT,__text) non-external (was a private external) Core::HookResult<1559305924u>::HookResult(bool)",
+    "0000000000210198 (__TEXT,__text) non-external (was a private external) Core::HookResult<1559305924u>::HookResult(bool)",
+    "000000000020dd10 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<1559305924u, void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*)>, void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*), (Core::HookFlow)0, (Core::HookRun)0>(void (*&&)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*), Core::RawFunc<1559305924u, void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*)>::Callable*)",
+    "000000000020db04 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<1559305924u, void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*)>{}, void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*), (Core::HookFlow)0, (Core::HookRun)0>(void (*&&)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*), decltype(Core::RawFunc<1559305924u, void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*)>{})::Callable*)",
+    "000000000020dcec (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<1559305924u, void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*)>>()",
+    "000000000020daf0 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<1559305924u, void (*)(RED4ext::IScriptable*, RED4ext::CStackFrame*, RED4ext::ScriptGameInstance*, RED4ext::rtti::IType*)>{}>()"
+   ]
+  },
+  "1560690857": {
+   "signatures": [
+    "void (*)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045cde0 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<1560690857u, void (*)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&)>, Core::Detail::HookWrapper<void (*)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000021e234 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1560690857u>()",
+    "000000000028a670 (__TEXT,__text) non-external (was a private external) Core::HookResult<1560690857u>::HookResult(bool)",
+    "000000000028a7e8 (__TEXT,__text) non-external (was a private external) Core::HookResult<1560690857u>::HookResult(bool)",
+    "000000000028a34c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<1560690857u, void (*)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&)>, void (*)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&))",
+    "000000000028994c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<1560690857u, void (*)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&)>{}, void (*)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&))",
+    "000000000028a328 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<1560690857u, void (*)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&)>>()",
+    "0000000000289938 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<1560690857u, void (*)(RED4ext::ent::Entity*, unsigned long, RED4ext::CName, unsigned long long, RED4ext::DynArray<RED4ext::Handle<RED4ext::ent::IComponent>>&, RED4ext::Handle<RED4ext::ent::EntityParametersStorage>&)>{}>()"
+   ]
+  },
+  "1883248814": {
+   "signatures": [
+    "void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045ce68 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<1883248814u, void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType)>, Core::Detail::HookWrapper<void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021e694 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1883248814u>()",
+    "000000000028e9f4 (__TEXT,__text) non-external (was a private external) Core::HookResult<1883248814u>::HookResult(bool)",
+    "000000000028eb4c (__TEXT,__text) non-external (was a private external) Core::HookResult<1883248814u>::HookResult(bool)",
+    "000000000028e6dc (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<1883248814u, void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType)>>()",
+    "000000000028e508 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<1883248814u, void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType)>{}>()",
+    "000000000028e700 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<1883248814u, void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType)>, void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType), (Core::HookRun)0>(void (*&&)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType))",
+    "000000000028e51c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<1883248814u, void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType)>{}, void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType), (Core::HookRun)0>(void (*&&)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType))"
+   ]
+  },
+  "1944983789": {
+   "signatures": [
+    "void* (*)(void*, Red::ObjectSerializerParams*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045c528 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<1944983789u, void* (*)(void*, Red::ObjectSerializerParams*)>, Core::Detail::HookWrapper<void (*)(void*, Red::ObjectSerializerParams*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000021e73c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1944983789u>()",
+    "00000000002bba24 (__TEXT,__text) non-external (was a private external) Core::HookResult<1944983789u>::HookResult(bool)",
+    "00000000002bbb6c (__TEXT,__text) non-external (was a private external) Core::HookResult<1944983789u>::HookResult(bool)",
+    "00000000002bb740 (__TEXT,__text) non-external (was a private external) auto Core::Hook::Before<Core::RawFunc<1944983789u, void* (*)(void*, Red::ObjectSerializerParams*)>, void (*)(void*, Red::ObjectSerializerParams*), (Core::HookRun)0>(void (*&&)(void*, Red::ObjectSerializerParams*))",
+    "00000000002bb6e0 (__TEXT,__text) non-external auto Core::Hook::Before<Core::RawFunc<1944983789u, void* (*)(void*, Red::ObjectSerializerParams*)>{}, void (*)(void*, Red::ObjectSerializerParams*), (Core::HookRun)0>(void (*&&)(void*, Red::ObjectSerializerParams*))",
+    "00000000002bfcc8 (__TEXT,__text) non-external auto Core::Hook::Before<Core::RawFunc<1944983789u, void* (*)(void*, Red::ObjectSerializerParams*)>{}, void (*)(void*, Red::ObjectSerializerParams*), (Core::HookRun)0>(void (*&&)(void*, Red::ObjectSerializerParams*))",
+    "000000000045c520 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<1944983789u, void* (*)(void*, Red::ObjectSerializerParams*)>, Core::Detail::HookWrapper<void (*)(void*, Red::ObjectSerializerParams*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback"
+   ]
+  },
+  "2050111212": {
+   "signatures": [
+    "void* (*)(void*, void*, void*, void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045ce10 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<2050111212u, void* (*)(void*, void*, void*, void*)>, Core::Detail::HookWrapper<void (*)()>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021e7e4 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2050111212u>()",
+    "000000000028fb48 (__TEXT,__text) non-external (was a private external) Core::HookResult<2050111212u>::HookResult(bool)",
+    "000000000028fc78 (__TEXT,__text) non-external (was a private external) Core::HookResult<2050111212u>::HookResult(bool)",
+    "000000000028f848 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<2050111212u, void* (*)(void*, void*, void*, void*)>>()",
+    "000000000028f654 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<2050111212u, void* (*)(void*, void*, void*, void*)>{}>()",
+    "000000000028f86c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<2050111212u, void* (*)(void*, void*, void*, void*)>, void (*)(), (Core::HookRun)0>(void (*&&)())",
+    "000000000028f668 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<2050111212u, void* (*)(void*, void*, void*, void*)>{}, void (*)(), (Core::HookRun)0>(void (*&&)())"
+   ]
+  },
+  "2182550867": {
+   "signatures": [
+    "bool (*)(RED4ext::ent::Entity*, unsigned long)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045cd90 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<2182550867u, bool (*)(RED4ext::ent::Entity*, unsigned long)>, Core::Detail::HookWrapper<void (*)(RED4ext::ent::Entity*, unsigned long)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021e9a4 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2182550867u>()",
+    "000000000028c03c (__TEXT,__text) non-external (was a private external) Core::HookResult<2182550867u>::HookResult(bool)",
+    "000000000028c144 (__TEXT,__text) non-external (was a private external) Core::HookResult<2182550867u>::HookResult(bool)",
+    "000000000028bd30 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<2182550867u, bool (*)(RED4ext::ent::Entity*, unsigned long)>>()",
+    "000000000028bbb8 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<2182550867u, bool (*)(RED4ext::ent::Entity*, unsigned long)>{}>()",
+    "000000000028bd54 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<2182550867u, bool (*)(RED4ext::ent::Entity*, unsigned long)>, void (*)(RED4ext::ent::Entity*, unsigned long), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*, unsigned long))",
+    "000000000028bbcc (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<2182550867u, bool (*)(RED4ext::ent::Entity*, unsigned long)>{}, void (*)(RED4ext::ent::Entity*, unsigned long), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*, unsigned long))"
+   ]
+  },
+  "225197914": {
+   "signatures": [
+    "bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045de48 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<225197914u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)>, Core::Detail::HookWrapper<bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "00000000002dba9c (__TEXT,__text) non-external (was a private external) Core::HookResult<225197914u>::HookResult(bool)",
+    "00000000002dbc14 (__TEXT,__text) non-external (was a private external) Core::HookResult<225197914u>::HookResult(bool)",
+    "00000000002db7a4 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<225197914u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)>, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool), Core::RawFunc<225197914u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)>::Callable*)",
+    "00000000002d9558 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<225197914u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)>{}, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool), decltype(Core::RawFunc<225197914u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)>{})::Callable*)",
+    "00000000002dc44c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<225197914u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)>>()",
+    "00000000002d9c00 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<225197914u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)>{}>()",
+    "000000000045de40 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<225197914u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)>, Core::Detail::HookWrapper<bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback"
+   ]
+  },
+  "2263681375": {
+   "signatures": [
+    "void (*)(RED4ext::ent::Entity*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045cdb0 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<2263681375u, void (*)(RED4ext::ent::Entity*)>, Core::Detail::HookWrapper<void (*)(RED4ext::ent::Entity*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000021ea84 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2263681375u>()",
+    "000000000028c5c8 (__TEXT,__text) non-external (was a private external) Core::HookResult<2263681375u>::HookResult(bool)",
+    "000000000028c704 (__TEXT,__text) non-external (was a private external) Core::HookResult<2263681375u>::HookResult(bool)",
+    "000000000028c300 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<2263681375u, void (*)(RED4ext::ent::Entity*)>, void (*)(RED4ext::ent::Entity*), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*))",
+    "000000000028c17c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<2263681375u, void (*)(RED4ext::ent::Entity*)>{}, void (*)(RED4ext::ent::Entity*), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*))",
+    "000000000028c2dc (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<2263681375u, void (*)(RED4ext::ent::Entity*)>>()",
+    "000000000028c168 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<2263681375u, void (*)(RED4ext::ent::Entity*)>{}>()"
+   ]
+  },
+  "2342073570": {
+   "signatures": [
+    "bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045de38 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<2342073570u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)>, Core::Detail::HookWrapper<bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "00000000002db61c (__TEXT,__text) non-external (was a private external) Core::HookResult<2342073570u>::HookResult(bool)",
+    "00000000002db780 (__TEXT,__text) non-external (was a private external) Core::HookResult<2342073570u>::HookResult(bool)",
+    "00000000002db334 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<2342073570u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)>, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool), Core::RawFunc<2342073570u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)>::Callable*)",
+    "00000000002d9368 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<2342073570u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)>{}, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool), decltype(Core::RawFunc<2342073570u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)>{})::Callable*)",
+    "00000000002dc304 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<2342073570u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)>>()",
+    "00000000002d9bec (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<2342073570u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)>{}>()",
+    "000000000045de30 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<2342073570u, bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)>, Core::Detail::HookWrapper<bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback"
+   ]
+  },
+  "2515274237": {
+   "signatures": [
+    "void (*)(RED4ext::ent::Entity*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045ce00 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<2515274237u, void (*)(RED4ext::ent::Entity*)>, Core::Detail::HookWrapper<void (*)(RED4ext::ent::Entity*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000021ee3c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2515274237u>()",
+    "000000000028d158 (__TEXT,__text) non-external (was a private external) Core::HookResult<2515274237u>::HookResult(bool)",
+    "000000000028d260 (__TEXT,__text) non-external (was a private external) Core::HookResult<2515274237u>::HookResult(bool)",
+    "000000000028ce90 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<2515274237u, void (*)(RED4ext::ent::Entity*)>, void (*)(RED4ext::ent::Entity*), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*))",
+    "000000000028c880 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<2515274237u, void (*)(RED4ext::ent::Entity*)>{}, void (*)(RED4ext::ent::Entity*), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*))",
+    "000000000028ce6c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<2515274237u, void (*)(RED4ext::ent::Entity*)>>()",
+    "000000000028c86c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<2515274237u, void (*)(RED4ext::ent::Entity*)>{}>()"
+   ]
+  },
+  "2671382832": {
+   "signatures": [
+    "void (*)(RED4ext::ink::WidgetLogicController*)"
+   ],
+   "services": [],
+   "symbols": [
+    "0000000000460060 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<2671382832u, void (*)(RED4ext::ink::WidgetLogicController*)>, Core::Detail::HookWrapper<void (*)(RED4ext::ink::WidgetLogicController*)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000021f0a4 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2671382832u>()",
+    "00000000003b7bf4 (__TEXT,__text) non-external (was a private external) Core::HookResult<2671382832u>::HookResult(bool)",
+    "00000000003b7ca0 (__TEXT,__text) non-external (was a private external) Core::HookResult<2671382832u>::HookResult(bool)",
+    "00000000003b7938 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<2671382832u, void (*)(RED4ext::ink::WidgetLogicController*)>, void (*)(RED4ext::ink::WidgetLogicController*), (Core::HookFlow)0, (Core::HookRun)0>(void (*&&)(RED4ext::ink::WidgetLogicController*), Core::RawFunc<2671382832u, void (*)(RED4ext::ink::WidgetLogicController*)>::Callable*)",
+    "00000000003b5b18 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<2671382832u, void (*)(RED4ext::ink::WidgetLogicController*)>{}, void (*)(RED4ext::ink::WidgetLogicController*), (Core::HookFlow)0, (Core::HookRun)0>(void (*&&)(RED4ext::ink::WidgetLogicController*), decltype(Core::RawFunc<2671382832u, void (*)(RED4ext::ink::WidgetLogicController*)>{})::Callable*)",
+    "00000000003b7f54 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<2671382832u, void (*)(RED4ext::ink::WidgetLogicController*)>>()",
+    "00000000003b6664 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<2671382832u, void (*)(RED4ext::ink::WidgetLogicController*)>{}>()"
+   ]
+  },
+  "3235774465": {
+   "signatures": [
+    "void (*)(Red::ResourceSerializer**, void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045ce38 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3235774465u, void (*)(Red::ResourceSerializer**, void*)>, Core::Detail::HookWrapper<void (*)(Red::ResourceSerializer**, void*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000028202c (__TEXT,__text) non-external (was a private external) Core::HookResult<3235774465u>::HookResult(bool)",
+    "0000000000282174 (__TEXT,__text) non-external (was a private external) Core::HookResult<3235774465u>::HookResult(bool)",
+    "0000000000281d50 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3235774465u, void (*)(Red::ResourceSerializer**, void*)>, void (*)(Red::ResourceSerializer**, void*), (Core::HookRun)0>(void (*&&)(Red::ResourceSerializer**, void*))",
+    "0000000000281718 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3235774465u, void (*)(Red::ResourceSerializer**, void*)>{}, void (*)(Red::ResourceSerializer**, void*), (Core::HookRun)0>(void (*&&)(Red::ResourceSerializer**, void*))",
+    "0000000000281d2c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3235774465u, void (*)(Red::ResourceSerializer**, void*)>>()",
+    "0000000000281704 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3235774465u, void (*)(Red::ResourceSerializer**, void*)>{}>()",
+    "000000000045ce30 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3235774465u, void (*)(Red::ResourceSerializer**, void*)>, Core::Detail::HookWrapper<void (*)(Red::ResourceSerializer**, void*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback"
+   ]
+  },
+  "3235774466": {
+   "signatures": [
+    "void (*)(Red::ResourceSerializer**, void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045ce58 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3235774466u, void (*)(Red::ResourceSerializer**, void*)>, Core::Detail::HookWrapper<void (*)(Red::ResourceSerializer**, void*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "0000000000288144 (__TEXT,__text) non-external (was a private external) Core::HookResult<3235774466u>::HookResult(bool)",
+    "000000000028824c (__TEXT,__text) non-external (was a private external) Core::HookResult<3235774466u>::HookResult(bool)",
+    "0000000000287e68 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3235774466u, void (*)(Red::ResourceSerializer**, void*)>, void (*)(Red::ResourceSerializer**, void*), (Core::HookRun)0>(void (*&&)(Red::ResourceSerializer**, void*))",
+    "0000000000287d84 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3235774466u, void (*)(Red::ResourceSerializer**, void*)>{}, void (*)(Red::ResourceSerializer**, void*), (Core::HookRun)0>(void (*&&)(Red::ResourceSerializer**, void*))",
+    "0000000000287e44 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3235774466u, void (*)(Red::ResourceSerializer**, void*)>>()",
+    "0000000000287d70 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3235774466u, void (*)(Red::ResourceSerializer**, void*)>{}>()",
+    "000000000045ce50 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3235774466u, void (*)(Red::ResourceSerializer**, void*)>, Core::Detail::HookWrapper<void (*)(Red::ResourceSerializer**, void*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback"
+   ]
+  },
+  "3235774482": {
+   "signatures": [
+    "bool (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045c6e0 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3235774482u, bool (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int)>, Core::Detail::HookWrapper<void (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000023d280 (__TEXT,__text) non-external (was a private external) Core::HookResult<3235774482u>::HookResult(bool)",
+    "000000000023d3e0 (__TEXT,__text) non-external (was a private external) Core::HookResult<3235774482u>::HookResult(bool)",
+    "000000000023cf70 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3235774482u, bool (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int)>, void (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int), (Core::HookRun)0>(void (*&&)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int))",
+    "000000000023cd7c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3235774482u, bool (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int)>{}, void (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int), (Core::HookRun)0>(void (*&&)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int))",
+    "000000000023cf4c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3235774482u, bool (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int)>>()",
+    "000000000023cd68 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3235774482u, bool (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int)>{}>()",
+    "000000000045c6d8 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3235774482u, bool (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int)>, Core::Detail::HookWrapper<void (*)(char const*, Red::MacDecodeSource const*, unsigned char*, unsigned int)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback"
+   ]
+  },
+  "3235774483": {
+   "signatures": [
+    "bool (*)(void*, void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045c790 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3235774483u, bool (*)(void*, void*)>, Core::Detail::HookWrapper<bool (*)(bool (*)(void*, void*), void*, void*)>, (Core::HookFlow)3, (Core::HookRun)0>::s_callback",
+    "000000000023e2e0 (__TEXT,__text) non-external (was a private external) Core::HookResult<3235774483u>::HookResult(bool)",
+    "000000000023e434 (__TEXT,__text) non-external (was a private external) Core::HookResult<3235774483u>::HookResult(bool)",
+    "000000000023e004 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookWrap<Core::RawFunc<3235774483u, bool (*)(void*, void*)>, bool (*)(bool (*)(void*, void*), void*, void*), (Core::HookRun)0>(bool (*&&)(bool (*)(void*, void*), void*, void*))",
+    "000000000023de90 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookWrap<Core::RawFunc<3235774483u, bool (*)(void*, void*)>{}, bool (*)(bool (*)(void*, void*), void*, void*), (Core::HookRun)0>(bool (*&&)(bool (*)(void*, void*), void*, void*))",
+    "000000000023dfe0 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3235774483u, bool (*)(void*, void*)>>()",
+    "000000000023de7c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3235774483u, bool (*)(void*, void*)>{}>()",
+    "000000000045c788 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3235774483u, bool (*)(void*, void*)>, Core::Detail::HookWrapper<bool (*)(bool (*)(void*, void*), void*, void*)>, (Core::HookFlow)3, (Core::HookRun)0>::s_callback"
+   ]
+  },
+  "3273923080": {
+   "signatures": [
+    "bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045c440 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3273923080u, bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)>, Core::Detail::HookWrapper<bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000021f68c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3273923080u>()",
+    "00000000002257f4 (__TEXT,__text) non-external (was a private external) Core::HookResult<3273923080u>::HookResult(bool)",
+    "0000000000225934 (__TEXT,__text) non-external (was a private external) Core::HookResult<3273923080u>::HookResult(bool)",
+    "000000000022552c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<3273923080u, bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)>, bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&), Core::RawFunc<3273923080u, bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)>::Callable*)",
+    "00000000002251b4 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<3273923080u, bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)>{}, bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&), decltype(Core::RawFunc<3273923080u, bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)>{})::Callable*)",
+    "000000000045c438 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3273923080u, bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)>, Core::Detail::HookWrapper<bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000045c458 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3273923080u, bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)>, Core::Detail::HookWrapper<bool (*)(RED4ext::CBaseEngine&, RED4ext::CGameOptions&)>, (Core::HookFlow)0, (Core::HookRun)0>::s_original"
+   ]
+  },
+  "3370191745": {
+   "signatures": [
+    "void (*)(RED4ext::ent::IComponent*, bool)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045cd80 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3370191745u, void (*)(RED4ext::ent::IComponent*, bool)>, Core::Detail::HookWrapper<void (*)(RED4ext::ent::IComponent*, bool)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021f76c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3370191745u>()",
+    "000000000028d8e4 (__TEXT,__text) non-external (was a private external) Core::HookResult<3370191745u>::HookResult(bool)",
+    "000000000028da30 (__TEXT,__text) non-external (was a private external) Core::HookResult<3370191745u>::HookResult(bool)",
+    "000000000028d5e0 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3370191745u, void (*)(RED4ext::ent::IComponent*, bool)>>()",
+    "000000000028d444 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3370191745u, void (*)(RED4ext::ent::IComponent*, bool)>{}>()",
+    "000000000028d604 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3370191745u, void (*)(RED4ext::ent::IComponent*, bool)>, void (*)(RED4ext::ent::IComponent*, bool), (Core::HookRun)0>(void (*&&)(RED4ext::ent::IComponent*, bool))",
+    "000000000028d458 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3370191745u, void (*)(RED4ext::ent::IComponent*, bool)>{}, void (*)(RED4ext::ent::IComponent*, bool), (Core::HookRun)0>(void (*&&)(RED4ext::ent::IComponent*, bool))"
+   ]
+  },
+  "3442350580": {
+   "signatures": [
+    "void (*)(Red::PersistentObject*, Red::PersistentStateParams*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045dcb8 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3442350580u, void (*)(Red::PersistentObject*, Red::PersistentStateParams*)>, Core::Detail::HookWrapper<void (*)(Red::PersistentObject*, Red::PersistentStateParams*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000021f84c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3442350580u>()",
+    "00000000002d1d60 (__TEXT,__text) non-external (was a private external) Core::HookResult<3442350580u>::HookResult(bool)",
+    "00000000002d1ea8 (__TEXT,__text) non-external (was a private external) Core::HookResult<3442350580u>::HookResult(bool)",
+    "00000000002d1a84 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3442350580u, void (*)(Red::PersistentObject*, Red::PersistentStateParams*)>, void (*)(Red::PersistentObject*, Red::PersistentStateParams*), (Core::HookRun)0>(void (*&&)(Red::PersistentObject*, Red::PersistentStateParams*))",
+    "00000000002d1774 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3442350580u, void (*)(Red::PersistentObject*, Red::PersistentStateParams*)>{}, void (*)(Red::PersistentObject*, Red::PersistentStateParams*), (Core::HookRun)0>(void (*&&)(Red::PersistentObject*, Red::PersistentStateParams*))",
+    "000000000045dcb0 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3442350580u, void (*)(Red::PersistentObject*, Red::PersistentStateParams*)>, Core::Detail::HookWrapper<void (*)(Red::PersistentObject*, Red::PersistentStateParams*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000045dcc0 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3442350580u, void (*)(Red::PersistentObject*, Red::PersistentStateParams*)>, Core::Detail::HookWrapper<void (*)(Red::PersistentObject*, Red::PersistentStateParams*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_original"
+   ]
+  },
+  "3490519617": {
+   "signatures": [
+    "void (*)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045cdd0 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3490519617u, void (*)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*)>, Core::Detail::HookWrapper<void (*)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000021f884 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3490519617u>()",
+    "0000000000289e60 (__TEXT,__text) non-external (was a private external) Core::HookResult<3490519617u>::HookResult(bool)",
+    "0000000000289fb0 (__TEXT,__text) non-external (was a private external) Core::HookResult<3490519617u>::HookResult(bool)",
+    "0000000000289b78 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3490519617u, void (*)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*)>, void (*)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*))",
+    "0000000000289780 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3490519617u, void (*)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*)>{}, void (*)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*))",
+    "0000000000289b54 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3490519617u, void (*)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*)>>()",
+    "000000000028976c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3490519617u, void (*)(RED4ext::ent::Entity*, RED4ext::JobQueue&, Red::EntityInitializeRequest*)>{}>()"
+   ]
+  },
+  "3550098299": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries> (*)(RED4ext::ResourcePath)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045db88 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3550098299u, RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries> (*)(RED4ext::ResourcePath)>, Core::Detail::HookWrapper<void (*)(RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries>&, RED4ext::ResourcePath)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021fa10 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3550098299u>()",
+    "00000000002c886c (__TEXT,__text) non-external (was a private external) Core::HookResult<3550098299u>::HookResult(bool)",
+    "00000000002c8d30 (__TEXT,__text) non-external (was a private external) Core::HookResult<3550098299u>::HookResult(bool)",
+    "00000000002c852c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3550098299u, RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries> (*)(RED4ext::ResourcePath)>, void (*)(RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries>&, RED4ext::ResourcePath), (Core::HookRun)0>(void (*&&)(RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries>&, RED4ext::ResourcePath))",
+    "00000000002c7794 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3550098299u, RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries> (*)(RED4ext::ResourcePath)>{}, void (*)(RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries>&, RED4ext::ResourcePath), (Core::HookRun)0>(void (*&&)(RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries>&, RED4ext::ResourcePath))",
+    "000000000045db80 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3550098299u, RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries> (*)(RED4ext::ResourcePath)>, Core::Detail::HookWrapper<void (*)(RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries>&, RED4ext::ResourcePath)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000045db90 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3550098299u, RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries> (*)(RED4ext::ResourcePath)>, Core::Detail::HookWrapper<void (*)(RED4ext::Handle<RED4ext::localization::PersistenceOnScreenEntries>&, RED4ext::ResourcePath)>, (Core::HookFlow)2, (Core::HookRun)0>::s_original"
+   ]
+  },
+  "3558023194": {
+   "signatures": [
+    "void (*)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "0000000000460050 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3558023194u, void (*)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*)>, Core::Detail::HookWrapper<void (*)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021fa48 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3558023194u>()",
+    "00000000003b77b4 (__TEXT,__text) non-external (was a private external) Core::HookResult<3558023194u>::HookResult(bool)",
+    "00000000003b7914 (__TEXT,__text) non-external (was a private external) Core::HookResult<3558023194u>::HookResult(bool)",
+    "00000000003b7e0c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<3558023194u, void (*)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*)>>()",
+    "00000000003b6650 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<3558023194u, void (*)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*)>{}>()",
+    "00000000003b74b0 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3558023194u, void (*)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*)>, void (*)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*), (Core::HookRun)0>(void (*&&)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*))",
+    "00000000003b58c8 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3558023194u, void (*)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*)>{}, void (*)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*), (Core::HookRun)0>(void (*&&)(RED4ext::ink::CompoundWidget*, RED4ext::CStackFrame*, void*, void*))"
+   ]
+  },
+  "3596356635": {
+   "signatures": [
+    "void (*)(RED4ext::ent::Entity*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045cdf0 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3596356635u, void (*)(RED4ext::ent::Entity*)>, Core::Detail::HookWrapper<void (*)(RED4ext::ent::Entity*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000021faf0 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3596356635u>()",
+    "000000000028cd40 (__TEXT,__text) non-external (was a private external) Core::HookResult<3596356635u>::HookResult(bool)",
+    "000000000028ce48 (__TEXT,__text) non-external (was a private external) Core::HookResult<3596356635u>::HookResult(bool)",
+    "000000000028ca78 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3596356635u, void (*)(RED4ext::ent::Entity*)>, void (*)(RED4ext::ent::Entity*), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*))",
+    "000000000028c73c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<3596356635u, void (*)(RED4ext::ent::Entity*)>{}, void (*)(RED4ext::ent::Entity*), (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*))",
+    "000000000028ca54 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3596356635u, void (*)(RED4ext::ent::Entity*)>>()",
+    "000000000028c728 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3596356635u, void (*)(RED4ext::ent::Entity*)>{}>()"
+   ]
+  },
+  "3729789488": {
+   "signatures": [
+    "bool (*)(RED4ext::CBaseEngine&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045c450 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3729789488u, bool (*)(RED4ext::CBaseEngine&)>, Core::Detail::HookWrapper<bool (*)(RED4ext::CBaseEngine&)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000021fc40 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3729789488u>()",
+    "0000000000225c5c (__TEXT,__text) non-external (was a private external) Core::HookResult<3729789488u>::HookResult(bool)",
+    "0000000000225d94 (__TEXT,__text) non-external (was a private external) Core::HookResult<3729789488u>::HookResult(bool)",
+    "000000000022599c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<3729789488u, bool (*)(RED4ext::CBaseEngine&)>, bool (*)(RED4ext::CBaseEngine&), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(RED4ext::CBaseEngine&), Core::RawFunc<3729789488u, bool (*)(RED4ext::CBaseEngine&)>::Callable*)",
+    "000000000022539c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<3729789488u, bool (*)(RED4ext::CBaseEngine&)>{}, bool (*)(RED4ext::CBaseEngine&), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(RED4ext::CBaseEngine&), decltype(Core::RawFunc<3729789488u, bool (*)(RED4ext::CBaseEngine&)>{})::Callable*)",
+    "000000000045c448 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3729789488u, bool (*)(RED4ext::CBaseEngine&)>, Core::Detail::HookWrapper<bool (*)(RED4ext::CBaseEngine&)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000045c4a8 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3729789488u, bool (*)(RED4ext::CBaseEngine&)>, Core::Detail::HookWrapper<bool (*)(RED4ext::CBaseEngine&)>, (Core::HookFlow)0, (Core::HookRun)0>::s_original"
+   ]
+  },
+  "3961524856": {
+   "signatures": [
+    "bool (*)(void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045ce48 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3961524856u, bool (*)(void*)>, Core::Detail::HookWrapper<void (*)(void*)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021fe70 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3961524856u>()",
+    "0000000000283d2c (__TEXT,__text) non-external (was a private external) Core::HookResult<3961524856u>::HookResult(bool)",
+    "0000000000283e68 (__TEXT,__text) non-external (was a private external) Core::HookResult<3961524856u>::HookResult(bool)",
+    "0000000000283a34 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3961524856u, bool (*)(void*)>>()",
+    "00000000002817d8 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<3961524856u, bool (*)(void*)>{}>()",
+    "0000000000283a58 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3961524856u, bool (*)(void*)>, void (*)(void*), (Core::HookRun)0>(void (*&&)(void*))",
+    "00000000002817ec (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3961524856u, bool (*)(void*)>{}, void (*)(void*), (Core::HookRun)0>(void (*&&)(void*))"
+   ]
+  },
+  "3993832650": {
+   "signatures": [
+    "void (*)(Red::ScriptBundle*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045da30 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3993832650u, void (*)(Red::ScriptBundle*)>, Core::Detail::HookWrapper<void (*)()>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021fee0 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3993832650u>()",
+    "00000000002bf764 (__TEXT,__text) non-external (was a private external) Core::HookResult<3993832650u>::HookResult(bool)",
+    "00000000002bf86c (__TEXT,__text) non-external (was a private external) Core::HookResult<3993832650u>::HookResult(bool)",
+    "00000000002bf4a8 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3993832650u, void (*)(Red::ScriptBundle*)>, void (*)(), (Core::HookRun)0>(void (*&&)())",
+    "00000000002bce80 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3993832650u, void (*)(Red::ScriptBundle*)>{}, void (*)(), (Core::HookRun)0>(void (*&&)())",
+    "000000000045da28 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3993832650u, void (*)(Red::ScriptBundle*)>, Core::Detail::HookWrapper<void (*)()>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000045da58 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3993832650u, void (*)(Red::ScriptBundle*)>, Core::Detail::HookWrapper<void (*)()>, (Core::HookFlow)2, (Core::HookRun)0>::s_original"
+   ]
+  },
+  "3998356057": {
+   "signatures": [
+    "unsigned long long (*)(char const*, unsigned int)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045dd20 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<3998356057u, unsigned long long (*)(char const*, unsigned int)>, Core::Detail::HookWrapper<void (*)(unsigned long long&, char const*, unsigned int)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021ff18 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3998356057u>()",
+    "00000000002d30b4 (__TEXT,__text) non-external (was a private external) Core::HookResult<3998356057u>::HookResult(bool)",
+    "00000000002d3204 (__TEXT,__text) non-external (was a private external) Core::HookResult<3998356057u>::HookResult(bool)",
+    "00000000002d2dcc (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3998356057u, unsigned long long (*)(char const*, unsigned int)>, void (*)(unsigned long long&, char const*, unsigned int), (Core::HookRun)0>(void (*&&)(unsigned long long&, char const*, unsigned int))",
+    "00000000002d24d4 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<3998356057u, unsigned long long (*)(char const*, unsigned int)>{}, void (*)(unsigned long long&, char const*, unsigned int), (Core::HookRun)0>(void (*&&)(unsigned long long&, char const*, unsigned int))",
+    "000000000045dd18 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3998356057u, unsigned long long (*)(char const*, unsigned int)>, Core::Detail::HookWrapper<void (*)(unsigned long long&, char const*, unsigned int)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000045dd28 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<3998356057u, unsigned long long (*)(char const*, unsigned int)>, Core::Detail::HookWrapper<void (*)(unsigned long long&, char const*, unsigned int)>, (Core::HookFlow)2, (Core::HookRun)0>::s_original"
+   ]
+  },
+  "4007601841": {
+   "signatures": [
+    "void (*)(void*, void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045da40 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<4007601841u, void (*)(void*, void*)>, Core::Detail::HookWrapper<void (*)(void*, void*)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000021ff50 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<4007601841u>()",
+    "00000000002bfb5c (__TEXT,__text) non-external (was a private external) Core::HookResult<4007601841u>::HookResult(bool)",
+    "00000000002bfca4 (__TEXT,__text) non-external (was a private external) Core::HookResult<4007601841u>::HookResult(bool)",
+    "00000000002bf890 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<4007601841u, void (*)(void*, void*)>, void (*)(void*, void*), (Core::HookFlow)0, (Core::HookRun)0>(void (*&&)(void*, void*), Core::RawFunc<4007601841u, void (*)(void*, void*)>::Callable*)",
+    "00000000002bcfac (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<4007601841u, void (*)(void*, void*)>{}, void (*)(void*, void*), (Core::HookFlow)0, (Core::HookRun)0>(void (*&&)(void*, void*), decltype(Core::RawFunc<4007601841u, void (*)(void*, void*)>{})::Callable*)",
+    "000000000045da38 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<4007601841u, void (*)(void*, void*)>, Core::Detail::HookWrapper<void (*)(void*, void*)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000045daa8 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<4007601841u, void (*)(void*, void*)>, Core::Detail::HookWrapper<void (*)(void*, void*)>, (Core::HookFlow)0, (Core::HookRun)0>::s_original"
+   ]
+  },
+  "4097515464": {
+   "signatures": [
+    "bool (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045de58 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<4097515464u, bool (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)>, Core::Detail::HookWrapper<void (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "00000000002dbf10 (__TEXT,__text) non-external (was a private external) Core::HookResult<4097515464u>::HookResult(bool)",
+    "00000000002dc050 (__TEXT,__text) non-external (was a private external) Core::HookResult<4097515464u>::HookResult(bool)",
+    "00000000002dbc38 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<4097515464u, bool (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)>, void (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&), (Core::HookRun)0>(void (*&&)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&))",
+    "00000000002d9790 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<4097515464u, bool (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)>{}, void (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&), (Core::HookRun)0>(void (*&&)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&))",
+    "00000000002dc594 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<4097515464u, bool (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)>>()",
+    "00000000002d9c14 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<4097515464u, bool (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)>{}>()",
+    "000000000045de50 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<4097515464u, bool (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)>, Core::Detail::HookWrapper<void (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback"
+   ]
+  },
+  "4248638169": {
+   "signatures": [
+    "void (*)(RED4ext::ent::Entity*, unsigned long)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045cda0 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<4248638169u, void (*)(RED4ext::ent::Entity*, unsigned long)>, Core::Detail::HookWrapper<void (*)(RED4ext::ent::Entity*, unsigned long)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "0000000000220110 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<4248638169u>()",
+    "00000000002887bc (__TEXT,__text) non-external (was a private external) Core::HookResult<4248638169u>::HookResult(bool)",
+    "0000000000288904 (__TEXT,__text) non-external (was a private external) Core::HookResult<4248638169u>::HookResult(bool)",
+    "00000000002884f0 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<4248638169u, void (*)(RED4ext::ent::Entity*, unsigned long)>, void (*)(RED4ext::ent::Entity*, unsigned long), (Core::HookFlow)0, (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*, unsigned long), Core::RawFunc<4248638169u, void (*)(RED4ext::ent::Entity*, unsigned long)>::Callable*)",
+    "0000000000288284 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<4248638169u, void (*)(RED4ext::ent::Entity*, unsigned long)>{}, void (*)(RED4ext::ent::Entity*, unsigned long), (Core::HookFlow)0, (Core::HookRun)0>(void (*&&)(RED4ext::ent::Entity*, unsigned long), decltype(Core::RawFunc<4248638169u, void (*)(RED4ext::ent::Entity*, unsigned long)>{})::Callable*)",
+    "00000000002884cc (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<4248638169u, void (*)(RED4ext::ent::Entity*, unsigned long)>>()",
+    "0000000000288270 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<4248638169u, void (*)(RED4ext::ent::Entity*, unsigned long)>{}>()"
+   ]
+  },
+  "4284882427": {
+   "signatures": [
+    "bool (*)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045e148 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<4284882427u, bool (*)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction)>, Core::Detail::HookWrapper<void (*)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "0000000000220180 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<4284882427u>()",
+    "00000000002e19b4 (__TEXT,__text) non-external (was a private external) Core::HookResult<4284882427u>::HookResult(bool)",
+    "00000000002e1b08 (__TEXT,__text) non-external (was a private external) Core::HookResult<4284882427u>::HookResult(bool)",
+    "00000000002e16b8 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<4284882427u, bool (*)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction)>, void (*)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction), (Core::HookRun)0>(void (*&&)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction))",
+    "00000000002e0f50 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<4284882427u, bool (*)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction)>{}, void (*)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction), (Core::HookRun)0>(void (*&&)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction))",
+    "00000000002e1b2c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<4284882427u, bool (*)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction)>>()",
+    "00000000002e12a8 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<4284882427u, bool (*)(Red::InkSystem*, RED4ext::EInputKey, RED4ext::EInputAction)>{}>()"
+   ]
+  },
+  "489494088": {
+   "signatures": [
+    "void (*)(Red::EntityBuilderJobParams*, void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045cdc0 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<489494088u, void (*)(Red::EntityBuilderJobParams*, void*)>, Core::Detail::HookWrapper<void (*)(Red::EntityBuilderJobParams*, void*)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000021d62c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<489494088u>()",
+    "000000000028ad08 (__TEXT,__text) non-external (was a private external) Core::HookResult<489494088u>::HookResult(bool)",
+    "000000000028ae50 (__TEXT,__text) non-external (was a private external) Core::HookResult<489494088u>::HookResult(bool)",
+    "000000000028aa2c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<489494088u, void (*)(Red::EntityBuilderJobParams*, void*)>, void (*)(Red::EntityBuilderJobParams*, void*), (Core::HookRun)0>(void (*&&)(Red::EntityBuilderJobParams*, void*))",
+    "000000000028a89c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<489494088u, void (*)(Red::EntityBuilderJobParams*, void*)>{}, void (*)(Red::EntityBuilderJobParams*, void*), (Core::HookRun)0>(void (*&&)(Red::EntityBuilderJobParams*, void*))",
+    "000000000028aa08 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<489494088u, void (*)(Red::EntityBuilderJobParams*, void*)>>()",
+    "000000000028a888 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<489494088u, void (*)(Red::EntityBuilderJobParams*, void*)>{}>()"
+   ]
+  },
+  "492509908": {
+   "signatures": [
+    "void (*)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "0000000000460040 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<492509908u, void (*)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*)>, Core::Detail::HookWrapper<void (*)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*)>, (Core::HookFlow)2, (Core::HookRun)0>::s_callback",
+    "000000000021d664 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<492509908u>()",
+    "00000000003b732c (__TEXT,__text) non-external (was a private external) Core::HookResult<492509908u>::HookResult(bool)",
+    "00000000003b748c (__TEXT,__text) non-external (was a private external) Core::HookResult<492509908u>::HookResult(bool)",
+    "00000000003b7cc4 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<492509908u, void (*)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*)>>()",
+    "00000000003b663c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<492509908u, void (*)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*)>{}>()",
+    "00000000003b7028 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<492509908u, void (*)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*)>, void (*)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*), (Core::HookRun)0>(void (*&&)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*))",
+    "00000000003b5710 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookAfter<Core::RawFunc<492509908u, void (*)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*)>{}, void (*)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*), (Core::HookRun)0>(void (*&&)(RED4ext::ink::Widget*, RED4ext::CStackFrame*, void*, void*))"
+   ]
+  },
+  "506278179": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045de28 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<506278179u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName)>, Core::Detail::HookWrapper<RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000021d69c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<506278179u>()",
+    "00000000002db1a8 (__TEXT,__text) non-external (was a private external) Core::HookResult<506278179u>::HookResult(bool)",
+    "00000000002db310 (__TEXT,__text) non-external (was a private external) Core::HookResult<506278179u>::HookResult(bool)",
+    "00000000002dae88 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<506278179u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName)>, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName), (Core::HookFlow)0, (Core::HookRun)0>(RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*&&)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName), Core::RawFunc<506278179u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName)>::Callable*)",
+    "00000000002d8fb8 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<506278179u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName)>{}, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName), (Core::HookFlow)0, (Core::HookRun)0>(RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*&&)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName), decltype(Core::RawFunc<506278179u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName)>{})::Callable*)",
+    "00000000002dc1bc (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<506278179u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName)>>()",
+    "00000000002d9bd8 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Unhook<Core::RawFunc<506278179u, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance> (*)(RED4ext::ink::WidgetLibraryResource&, RED4ext::ResourcePath, RED4ext::CName)>{}>()"
+   ]
+  },
+  "560604283": {
+   "signatures": [
+    "bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045c2c0 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<560604283u, bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*)>, Core::Detail::HookWrapper<bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000021d77c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<560604283u>()",
+    "000000000021750c (__TEXT,__text) non-external (was a private external) Core::HookResult<560604283u>::HookResult(bool)",
+    "0000000000217660 (__TEXT,__text) non-external (was a private external) Core::HookResult<560604283u>::HookResult(bool)",
+    "0000000000217224 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<560604283u, bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*)>, bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(void*, Red::ScriptProperty*, RED4ext::CProperty*), Core::RawFunc<560604283u, bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*)>::Callable*)",
+    "0000000000211808 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<560604283u, bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*)>{}, bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(void*, Red::ScriptProperty*, RED4ext::CProperty*), decltype(Core::RawFunc<560604283u, bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*)>{})::Callable*)",
+    "0000000000217200 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<560604283u, bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*)>>()",
+    "00000000002117f4 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<560604283u, bool (*)(void*, Red::ScriptProperty*, RED4ext::CProperty*)>{}>()"
+   ]
+  },
+  "673454961": {
+   "signatures": [
+    "void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045ce28 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<673454961u, void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&)>, Core::Detail::HookWrapper<void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000021d894 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<673454961u>()",
+    "0000000000290b0c (__TEXT,__text) non-external (was a private external) Core::HookResult<673454961u>::HookResult(bool)",
+    "0000000000290c5c (__TEXT,__text) non-external (was a private external) Core::HookResult<673454961u>::HookResult(bool)",
+    "0000000000290824 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<673454961u, void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&)>, void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&), (Core::HookRun)0>(void (*&&)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&))",
+    "0000000000290638 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<673454961u, void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&)>{}, void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&), (Core::HookRun)0>(void (*&&)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&))",
+    "000000000045ce20 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<673454961u, void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&)>, Core::Detail::HookWrapper<void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000045d708 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<673454961u, void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&)>, Core::Detail::HookWrapper<void (*)(Red::InkSystem*, unsigned long long, Red::RawInputBuffer&)>, (Core::HookFlow)1, (Core::HookRun)0>::s_original"
+   ]
+  },
+  "803085170": {
+   "signatures": [
+    "bool (*)(void*, RED4ext::game::data::MappinPhase)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045dd90 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<803085170u, bool (*)(void*, RED4ext::game::data::MappinPhase)>, Core::Detail::HookWrapper<void (*)(void*, RED4ext::game::data::MappinPhase)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000021d93c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<803085170u>()",
+    "00000000002d8374 (__TEXT,__text) non-external (was a private external) Core::HookResult<803085170u>::HookResult(bool)",
+    "00000000002d84bc (__TEXT,__text) non-external (was a private external) Core::HookResult<803085170u>::HookResult(bool)",
+    "00000000002d808c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<803085170u, bool (*)(void*, RED4ext::game::data::MappinPhase)>, void (*)(void*, RED4ext::game::data::MappinPhase), (Core::HookRun)0>(void (*&&)(void*, RED4ext::game::data::MappinPhase))",
+    "00000000002d7c44 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::HookBefore<Core::RawFunc<803085170u, bool (*)(void*, RED4ext::game::data::MappinPhase)>{}, void (*)(void*, RED4ext::game::data::MappinPhase), (Core::HookRun)0>(void (*&&)(void*, RED4ext::game::data::MappinPhase))",
+    "000000000045dd88 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<803085170u, bool (*)(void*, RED4ext::game::data::MappinPhase)>, Core::Detail::HookWrapper<void (*)(void*, RED4ext::game::data::MappinPhase)>, (Core::HookFlow)1, (Core::HookRun)0>::s_callback",
+    "000000000045dd98 (__DATA,__data) non-external (was a private external) Core::Detail::HookHandler<Core::RawFunc<803085170u, bool (*)(void*, RED4ext::game::data::MappinPhase)>, Core::Detail::HookWrapper<void (*)(void*, RED4ext::game::data::MappinPhase)>, (Core::HookFlow)1, (Core::HookRun)0>::s_original"
+   ]
+  },
+  "898639042": {
+   "signatures": [
+    "bool (*)(void*, Red::ScriptBundle*, void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000045c2b0 (__DATA,__data) non-external (was a private external) guard variable for Core::Detail::HookHandler<Core::RawFunc<898639042u, bool (*)(void*, Red::ScriptBundle*, void*)>, Core::Detail::HookWrapper<bool (*)(void*, Red::ScriptBundle*, void*)>, (Core::HookFlow)0, (Core::HookRun)0>::s_callback",
+    "000000000021da8c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<898639042u>()",
+    "0000000000212988 (__TEXT,__text) non-external (was a private external) Core::HookResult<898639042u>::HookResult(bool)",
+    "0000000000212adc (__TEXT,__text) non-external (was a private external) Core::HookResult<898639042u>::HookResult(bool)",
+    "00000000002126a0 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<898639042u, bool (*)(void*, Red::ScriptBundle*, void*)>, bool (*)(void*, Red::ScriptBundle*, void*), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(void*, Red::ScriptBundle*, void*), Core::RawFunc<898639042u, bool (*)(void*, Red::ScriptBundle*, void*)>::Callable*)",
+    "0000000000211610 (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::Hook<Core::RawFunc<898639042u, bool (*)(void*, Red::ScriptBundle*, void*)>{}, bool (*)(void*, Red::ScriptBundle*, void*), (Core::HookFlow)0, (Core::HookRun)0>(bool (*&&)(void*, Red::ScriptBundle*, void*), decltype(Core::RawFunc<898639042u, bool (*)(void*, Red::ScriptBundle*, void*)>{})::Callable*)",
+    "000000000021267c (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<898639042u, bool (*)(void*, Red::ScriptBundle*, void*)>>()",
+    "00000000002115fc (__TEXT,__text) non-external (was a private external) auto Core::HookingAgent::IsHooked<Core::RawFunc<898639042u, bool (*)(void*, Red::ScriptBundle*, void*)>{}>()"
+   ]
+  },
+  "1159862457": {
+   "signatures": [
+    "void (*)(RED4ext::ink::WidgetLogicController*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021dcbc (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1159862457u>()",
+    "0000000000183284 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1159862457u, void (*)(RED4ext::ink::WidgetLogicController*)>::GetAddress()",
+    "00000000001832b4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1159862457u, void (*)(RED4ext::ink::WidgetLogicController*)>::ResetAddress()",
+    "0000000000459c28 (__DATA,__data) non-external (was a private external) Core::RawFunc<1159862457u, void (*)(RED4ext::ink::WidgetLogicController*)>::address",
+    "0000000000459c20 (__DATA,__data) non-external (was a private external) Core::RawFunc<1159862457u, void (*)(RED4ext::ink::WidgetLogicController*)>::original",
+    "0000000000183264 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1159862457u, void (*)(RED4ext::ink::WidgetLogicController*)>::GetPtr() const",
+    "0000000000183240 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1159862457u, void (*)(RED4ext::ink::WidgetLogicController*)>::operator void (*)(RED4ext::ink::WidgetLogicController*)() const"
+   ]
+  },
+  "1159928678": {
+   "signatures": [
+    "void (*)(RED4ext::vehicle::GarageComponent*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021dcf4 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1159928678u>()",
+    "000000000013487c (__TEXT,__text) non-external (was a private external) Core::RawFunc<1159928678u, void (*)(RED4ext::vehicle::GarageComponent*)>::GetAddress()",
+    "00000000001348ac (__TEXT,__text) non-external (was a private external) Core::RawFunc<1159928678u, void (*)(RED4ext::vehicle::GarageComponent*)>::ResetAddress()",
+    "0000000000458ce8 (__DATA,__data) non-external (was a private external) Core::RawFunc<1159928678u, void (*)(RED4ext::vehicle::GarageComponent*)>::address",
+    "0000000000458ce0 (__DATA,__data) non-external (was a private external) Core::RawFunc<1159928678u, void (*)(RED4ext::vehicle::GarageComponent*)>::original",
+    "000000000013485c (__TEXT,__text) non-external (was a private external) Core::RawFunc<1159928678u, void (*)(RED4ext::vehicle::GarageComponent*)>::GetPtr() const",
+    "0000000000134838 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1159928678u, void (*)(RED4ext::vehicle::GarageComponent*)>::operator void (*)(RED4ext::vehicle::GarageComponent*)() const"
+   ]
+  },
+  "1239092911": {
+   "signatures": [
+    "void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021ddd4 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1239092911u>()",
+    "000000000022ea40 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1239092911u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::GetAddress()",
+    "000000000022ea70 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1239092911u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::ResetAddress()",
+    "000000000045c6a0 (__DATA,__data) non-external (was a private external) Core::RawFunc<1239092911u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::address",
+    "000000000045c698 (__DATA,__data) non-external (was a private external) Core::RawFunc<1239092911u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::original",
+    "000000000022ea20 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1239092911u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::GetPtr() const",
+    "000000000022da8c (__TEXT,__text) non-external (was a private external) Core::RawFunc<1239092911u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::operator void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)() const"
+   ]
+  },
+  "125247621": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::BaseStream*, RED4ext::CClass*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021d38c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<125247621u>()",
+    "00000000002b9b64 (__TEXT,__text) non-external (was a private external) Core::RawFunc<125247621u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::BaseStream*, RED4ext::CClass*)>::GetAddress()",
+    "00000000002b9b94 (__TEXT,__text) non-external (was a private external) Core::RawFunc<125247621u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::BaseStream*, RED4ext::CClass*)>::ResetAddress()",
+    "000000000045d950 (__DATA,__data) non-external (was a private external) Core::RawFunc<125247621u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::BaseStream*, RED4ext::CClass*)>::address",
+    "000000000045d948 (__DATA,__data) non-external (was a private external) Core::RawFunc<125247621u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::BaseStream*, RED4ext::CClass*)>::original",
+    "00000000002b9b44 (__TEXT,__text) non-external (was a private external) Core::RawFunc<125247621u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::BaseStream*, RED4ext::CClass*)>::GetPtr() const",
+    "00000000002b8788 (__TEXT,__text) non-external (was a private external) Core::RawFunc<125247621u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::BaseStream*, RED4ext::CClass*)>::operator RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::BaseStream*, RED4ext::CClass*)() const"
+   ]
+  },
+  "1471948702": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::world::EnvironmentDefinition> (*)(RED4ext::world::RuntimeSystemWeather*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021e0e4 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1471948702u>()",
+    "000000000022e488 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1471948702u, RED4ext::Handle<RED4ext::world::EnvironmentDefinition> (*)(RED4ext::world::RuntimeSystemWeather*)>::GetAddress()",
+    "000000000022e4b8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1471948702u, RED4ext::Handle<RED4ext::world::EnvironmentDefinition> (*)(RED4ext::world::RuntimeSystemWeather*)>::ResetAddress()",
+    "000000000045c650 (__DATA,__data) non-external (was a private external) Core::RawFunc<1471948702u, RED4ext::Handle<RED4ext::world::EnvironmentDefinition> (*)(RED4ext::world::RuntimeSystemWeather*)>::address",
+    "000000000045c648 (__DATA,__data) non-external (was a private external) Core::RawFunc<1471948702u, RED4ext::Handle<RED4ext::world::EnvironmentDefinition> (*)(RED4ext::world::RuntimeSystemWeather*)>::original",
+    "000000000022e468 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1471948702u, RED4ext::Handle<RED4ext::world::EnvironmentDefinition> (*)(RED4ext::world::RuntimeSystemWeather*)>::GetPtr() const",
+    "000000000022e444 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1471948702u, RED4ext::Handle<RED4ext::world::EnvironmentDefinition> (*)(RED4ext::world::RuntimeSystemWeather*)>::operator RED4ext::Handle<RED4ext::world::EnvironmentDefinition> (*)(RED4ext::world::RuntimeSystemWeather*)() const"
+   ]
+  },
+  "1559565515": {
+   "signatures": [
+    "void (*)(RED4ext::game::ICommunitySystem*, bool)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021e1fc (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1559565515u>()",
+    "000000000022e990 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1559565515u, void (*)(RED4ext::game::ICommunitySystem*, bool)>::GetAddress()",
+    "000000000022e9c0 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1559565515u, void (*)(RED4ext::game::ICommunitySystem*, bool)>::ResetAddress()",
+    "000000000045c690 (__DATA,__data) non-external (was a private external) Core::RawFunc<1559565515u, void (*)(RED4ext::game::ICommunitySystem*, bool)>::address",
+    "000000000045c688 (__DATA,__data) non-external (was a private external) Core::RawFunc<1559565515u, void (*)(RED4ext::game::ICommunitySystem*, bool)>::original",
+    "000000000022e970 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1559565515u, void (*)(RED4ext::game::ICommunitySystem*, bool)>::GetPtr() const",
+    "000000000022d948 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1559565515u, void (*)(RED4ext::game::ICommunitySystem*, bool)>::operator void (*)(RED4ext::game::ICommunitySystem*, bool)() const"
+   ]
+  },
+  "1576214475": {
+   "signatures": [
+    "void (*)(RED4ext::world::RuntimeSystemEntity*, Red::RuntimeSystemEntityAttachRequest const&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021e2dc (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1576214475u>()",
+    "000000000032a1d4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1576214475u, void (*)(RED4ext::world::RuntimeSystemEntity*, Red::RuntimeSystemEntityAttachRequest const&)>::GetAddress()",
+    "000000000032a204 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1576214475u, void (*)(RED4ext::world::RuntimeSystemEntity*, Red::RuntimeSystemEntityAttachRequest const&)>::ResetAddress()",
+    "000000000045e8d8 (__DATA,__data) non-external (was a private external) Core::RawFunc<1576214475u, void (*)(RED4ext::world::RuntimeSystemEntity*, Red::RuntimeSystemEntityAttachRequest const&)>::address",
+    "000000000045e8d0 (__DATA,__data) non-external (was a private external) Core::RawFunc<1576214475u, void (*)(RED4ext::world::RuntimeSystemEntity*, Red::RuntimeSystemEntityAttachRequest const&)>::original",
+    "000000000032a1b4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1576214475u, void (*)(RED4ext::world::RuntimeSystemEntity*, Red::RuntimeSystemEntityAttachRequest const&)>::GetPtr() const",
+    "000000000031f818 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1576214475u, void (*)(RED4ext::world::RuntimeSystemEntity*, Red::RuntimeSystemEntityAttachRequest const&)>::operator void (*)(RED4ext::world::RuntimeSystemEntity*, Red::RuntimeSystemEntityAttachRequest const&)() const"
+   ]
+  },
+  "1667176558": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::ink::LayerProxy> (*)(RED4ext::ink::Widget*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021e3bc (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1667176558u>()",
+    "00000000003b81dc (__TEXT,__text) non-external (was a private external) Core::RawFunc<1667176558u, RED4ext::Handle<RED4ext::ink::LayerProxy> (*)(RED4ext::ink::Widget*)>::GetAddress()",
+    "00000000003b820c (__TEXT,__text) non-external (was a private external) Core::RawFunc<1667176558u, RED4ext::Handle<RED4ext::ink::LayerProxy> (*)(RED4ext::ink::Widget*)>::ResetAddress()",
+    "0000000000460150 (__DATA,__data) non-external (was a private external) Core::RawFunc<1667176558u, RED4ext::Handle<RED4ext::ink::LayerProxy> (*)(RED4ext::ink::Widget*)>::address",
+    "0000000000460148 (__DATA,__data) non-external (was a private external) Core::RawFunc<1667176558u, RED4ext::Handle<RED4ext::ink::LayerProxy> (*)(RED4ext::ink::Widget*)>::original",
+    "00000000003b81bc (__TEXT,__text) non-external (was a private external) Core::RawFunc<1667176558u, RED4ext::Handle<RED4ext::ink::LayerProxy> (*)(RED4ext::ink::Widget*)>::GetPtr() const",
+    "00000000003b8148 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1667176558u, RED4ext::Handle<RED4ext::ink::LayerProxy> (*)(RED4ext::ink::Widget*)>::operator RED4ext::Handle<RED4ext::ink::LayerProxy> (*)(RED4ext::ink::Widget*)() const"
+   ]
+  },
+  "1745688837": {
+   "signatures": [
+    "void* (*)(RED4ext::Handle<RED4ext::ISerializable>&, RED4ext::Handle<RED4ext::ISerializable> const&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021e4d4 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1745688837u>()",
+    "000000000023a440 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1745688837u, void* (*)(RED4ext::Handle<RED4ext::ISerializable>&, RED4ext::Handle<RED4ext::ISerializable> const&)>::GetAddress()",
+    "000000000023a470 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1745688837u, void* (*)(RED4ext::Handle<RED4ext::ISerializable>&, RED4ext::Handle<RED4ext::ISerializable> const&)>::ResetAddress()",
+    "000000000045c6c0 (__DATA,__data) non-external (was a private external) Core::RawFunc<1745688837u, void* (*)(RED4ext::Handle<RED4ext::ISerializable>&, RED4ext::Handle<RED4ext::ISerializable> const&)>::address",
+    "000000000045c6b8 (__DATA,__data) non-external (was a private external) Core::RawFunc<1745688837u, void* (*)(RED4ext::Handle<RED4ext::ISerializable>&, RED4ext::Handle<RED4ext::ISerializable> const&)>::original",
+    "000000000023a420 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1745688837u, void* (*)(RED4ext::Handle<RED4ext::ISerializable>&, RED4ext::Handle<RED4ext::ISerializable> const&)>::GetPtr() const",
+    "000000000023a368 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1745688837u, void* (*)(RED4ext::Handle<RED4ext::ISerializable>&, RED4ext::Handle<RED4ext::ISerializable> const&)>::operator void* (*)(RED4ext::Handle<RED4ext::ISerializable>&, RED4ext::Handle<RED4ext::ISerializable> const&)() const"
+   ]
+  },
+  "1828854026": {
+   "signatures": [
+    "void (*)(RED4ext::ent::IPlacedComponent*, RED4ext::WorldTransform const&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021e5ec (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1828854026u>()",
+    "0000000000120ef8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1828854026u, void (*)(RED4ext::ent::IPlacedComponent*, RED4ext::WorldTransform const&)>::GetAddress()",
+    "0000000000120f28 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1828854026u, void (*)(RED4ext::ent::IPlacedComponent*, RED4ext::WorldTransform const&)>::ResetAddress()",
+    "0000000000458988 (__DATA,__data) non-external (was a private external) Core::RawFunc<1828854026u, void (*)(RED4ext::ent::IPlacedComponent*, RED4ext::WorldTransform const&)>::address",
+    "0000000000458980 (__DATA,__data) non-external (was a private external) Core::RawFunc<1828854026u, void (*)(RED4ext::ent::IPlacedComponent*, RED4ext::WorldTransform const&)>::original",
+    "0000000000120ed8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1828854026u, void (*)(RED4ext::ent::IPlacedComponent*, RED4ext::WorldTransform const&)>::GetPtr() const",
+    "0000000000120eb4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1828854026u, void (*)(RED4ext::ent::IPlacedComponent*, RED4ext::WorldTransform const&)>::operator void (*)(RED4ext::ent::IPlacedComponent*, RED4ext::WorldTransform const&)() const"
+   ]
+  },
+  "1875775378": {
+   "signatures": [
+    "void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021e65c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<1875775378u>()",
+    "000000000022eaf0 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1875775378u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::GetAddress()",
+    "000000000022eb20 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1875775378u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::ResetAddress()",
+    "000000000045c6b0 (__DATA,__data) non-external (was a private external) Core::RawFunc<1875775378u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::address",
+    "000000000045c6a8 (__DATA,__data) non-external (was a private external) Core::RawFunc<1875775378u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::original",
+    "000000000022ead0 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1875775378u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::GetPtr() const",
+    "000000000022dab0 (__TEXT,__text) non-external (was a private external) Core::RawFunc<1875775378u, void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)>::operator void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)() const"
+   ]
+  },
+  "2050958960": {
+   "signatures": [
+    "unsigned long long (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::ink::Widget> const&, RED4ext::WeakHandle<RED4ext::ink::LayerProxy> const&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021e81c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2050958960u>()",
+    "00000000003b89b0 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2050958960u, unsigned long long (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::ink::Widget> const&, RED4ext::WeakHandle<RED4ext::ink::LayerProxy> const&)>::GetAddress()",
+    "00000000003b89e0 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2050958960u, unsigned long long (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::ink::Widget> const&, RED4ext::WeakHandle<RED4ext::ink::LayerProxy> const&)>::ResetAddress()",
+    "0000000000460170 (__DATA,__data) non-external (was a private external) Core::RawFunc<2050958960u, unsigned long long (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::ink::Widget> const&, RED4ext::WeakHandle<RED4ext::ink::LayerProxy> const&)>::address",
+    "0000000000460168 (__DATA,__data) non-external (was a private external) Core::RawFunc<2050958960u, unsigned long long (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::ink::Widget> const&, RED4ext::WeakHandle<RED4ext::ink::LayerProxy> const&)>::original",
+    "00000000003b8990 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2050958960u, unsigned long long (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::ink::Widget> const&, RED4ext::WeakHandle<RED4ext::ink::LayerProxy> const&)>::GetPtr() const",
+    "00000000003b6c58 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2050958960u, unsigned long long (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::ink::Widget> const&, RED4ext::WeakHandle<RED4ext::ink::LayerProxy> const&)>::operator unsigned long long (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::ink::Widget> const&, RED4ext::WeakHandle<RED4ext::ink::LayerProxy> const&)() const"
+   ]
+  },
+  "2288918343": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::CResource> (*)(unsigned long, RED4ext::ResourcePath)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021eabc (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2288918343u>()",
+    "00000000000e53d4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2288918343u, RED4ext::Handle<RED4ext::CResource> (*)(unsigned long, RED4ext::ResourcePath)>::GetAddress()",
+    "00000000000e5404 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2288918343u, RED4ext::Handle<RED4ext::CResource> (*)(unsigned long, RED4ext::ResourcePath)>::ResetAddress()",
+    "0000000000457e60 (__DATA,__data) non-external (was a private external) Core::RawFunc<2288918343u, RED4ext::Handle<RED4ext::CResource> (*)(unsigned long, RED4ext::ResourcePath)>::address",
+    "0000000000457e58 (__DATA,__data) non-external (was a private external) Core::RawFunc<2288918343u, RED4ext::Handle<RED4ext::CResource> (*)(unsigned long, RED4ext::ResourcePath)>::original",
+    "00000000000e53b4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2288918343u, RED4ext::Handle<RED4ext::CResource> (*)(unsigned long, RED4ext::ResourcePath)>::GetPtr() const",
+    "00000000000e5390 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2288918343u, RED4ext::Handle<RED4ext::CResource> (*)(unsigned long, RED4ext::ResourcePath)>::operator RED4ext::Handle<RED4ext::CResource> (*)(unsigned long, RED4ext::ResourcePath)() const"
+   ]
+  },
+  "2334794340": {
+   "signatures": [
+    "bool (*)(RED4ext::world::RuntimeSystemWeather*, RED4ext::CName, RED4ext::CName, float, unsigned int, unsigned int)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021eb9c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2334794340u>()",
+    "0000000000342888 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2334794340u, bool (*)(RED4ext::world::RuntimeSystemWeather*, RED4ext::CName, RED4ext::CName, float, unsigned int, unsigned int)>::GetAddress()",
+    "00000000003428b8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2334794340u, bool (*)(RED4ext::world::RuntimeSystemWeather*, RED4ext::CName, RED4ext::CName, float, unsigned int, unsigned int)>::ResetAddress()",
+    "000000000045ee38 (__DATA,__data) non-external (was a private external) Core::RawFunc<2334794340u, bool (*)(RED4ext::world::RuntimeSystemWeather*, RED4ext::CName, RED4ext::CName, float, unsigned int, unsigned int)>::address",
+    "000000000045ee30 (__DATA,__data) non-external (was a private external) Core::RawFunc<2334794340u, bool (*)(RED4ext::world::RuntimeSystemWeather*, RED4ext::CName, RED4ext::CName, float, unsigned int, unsigned int)>::original",
+    "0000000000342868 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2334794340u, bool (*)(RED4ext::world::RuntimeSystemWeather*, RED4ext::CName, RED4ext::CName, float, unsigned int, unsigned int)>::GetPtr() const",
+    "00000000003424bc (__TEXT,__text) non-external (was a private external) Core::RawFunc<2334794340u, bool (*)(RED4ext::world::RuntimeSystemWeather*, RED4ext::CName, RED4ext::CName, float, unsigned int, unsigned int)>::operator bool (*)(RED4ext::world::RuntimeSystemWeather*, RED4ext::CName, RED4ext::CName, float, unsigned int, unsigned int)() const"
+   ]
+  },
+  "2394822845": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::ISerializable> (*)(unsigned int, unsigned int)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021ec44 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2394822845u>()",
+    "0000000000133b68 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2394822845u, RED4ext::Handle<RED4ext::ISerializable> (*)(unsigned int, unsigned int)>::GetAddress()",
+    "0000000000133b98 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2394822845u, RED4ext::Handle<RED4ext::ISerializable> (*)(unsigned int, unsigned int)>::ResetAddress()",
+    "0000000000458cc8 (__DATA,__data) non-external (was a private external) Core::RawFunc<2394822845u, RED4ext::Handle<RED4ext::ISerializable> (*)(unsigned int, unsigned int)>::address",
+    "0000000000458cc0 (__DATA,__data) non-external (was a private external) Core::RawFunc<2394822845u, RED4ext::Handle<RED4ext::ISerializable> (*)(unsigned int, unsigned int)>::original",
+    "0000000000133b48 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2394822845u, RED4ext::Handle<RED4ext::ISerializable> (*)(unsigned int, unsigned int)>::GetPtr() const",
+    "0000000000133a90 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2394822845u, RED4ext::Handle<RED4ext::ISerializable> (*)(unsigned int, unsigned int)>::operator RED4ext::Handle<RED4ext::ISerializable> (*)(unsigned int, unsigned int)() const"
+   ]
+  },
+  "2516523266": {
+   "signatures": [
+    "void (*)(RED4ext::ink::Widget*, RED4ext::Handle<RED4ext::ink::LayerProxy>&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021ee74 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2516523266u>()",
+    "00000000003b8900 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2516523266u, void (*)(RED4ext::ink::Widget*, RED4ext::Handle<RED4ext::ink::LayerProxy>&)>::GetAddress()",
+    "00000000003b8930 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2516523266u, void (*)(RED4ext::ink::Widget*, RED4ext::Handle<RED4ext::ink::LayerProxy>&)>::ResetAddress()",
+    "0000000000460160 (__DATA,__data) non-external (was a private external) Core::RawFunc<2516523266u, void (*)(RED4ext::ink::Widget*, RED4ext::Handle<RED4ext::ink::LayerProxy>&)>::address",
+    "0000000000460158 (__DATA,__data) non-external (was a private external) Core::RawFunc<2516523266u, void (*)(RED4ext::ink::Widget*, RED4ext::Handle<RED4ext::ink::LayerProxy>&)>::original",
+    "00000000003b88e0 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2516523266u, void (*)(RED4ext::ink::Widget*, RED4ext::Handle<RED4ext::ink::LayerProxy>&)>::GetPtr() const",
+    "00000000003b6c34 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2516523266u, void (*)(RED4ext::ink::Widget*, RED4ext::Handle<RED4ext::ink::LayerProxy>&)>::operator void (*)(RED4ext::ink::Widget*, RED4ext::Handle<RED4ext::ink::LayerProxy>&)() const"
+   ]
+  },
+  "2597397686": {
+   "signatures": [
+    "void (*)(RED4ext::world::RuntimeSystemEntity*, RED4ext::Handle<RED4ext::ent::Entity> const&, unsigned short)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000032a284 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2597397686u, void (*)(RED4ext::world::RuntimeSystemEntity*, RED4ext::Handle<RED4ext::ent::Entity> const&, unsigned short)>::GetAddress()",
+    "000000000032a2b4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2597397686u, void (*)(RED4ext::world::RuntimeSystemEntity*, RED4ext::Handle<RED4ext::ent::Entity> const&, unsigned short)>::ResetAddress()",
+    "000000000045e8e8 (__DATA,__data) non-external (was a private external) Core::RawFunc<2597397686u, void (*)(RED4ext::world::RuntimeSystemEntity*, RED4ext::Handle<RED4ext::ent::Entity> const&, unsigned short)>::address",
+    "000000000045e8e0 (__DATA,__data) non-external (was a private external) Core::RawFunc<2597397686u, void (*)(RED4ext::world::RuntimeSystemEntity*, RED4ext::Handle<RED4ext::ent::Entity> const&, unsigned short)>::original",
+    "000000000032a264 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2597397686u, void (*)(RED4ext::world::RuntimeSystemEntity*, RED4ext::Handle<RED4ext::ent::Entity> const&, unsigned short)>::GetPtr() const",
+    "000000000031fa14 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2597397686u, void (*)(RED4ext::world::RuntimeSystemEntity*, RED4ext::Handle<RED4ext::ent::Entity> const&, unsigned short)>::operator void (*)(RED4ext::world::RuntimeSystemEntity*, RED4ext::Handle<RED4ext::ent::Entity> const&, unsigned short)() const"
+   ]
+  },
+  "2601784524": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::Handle<RED4ext::ISerializable> const*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021ef54 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2601784524u>()",
+    "0000000000174acc (__TEXT,__text) non-external (was a private external) Core::RawFunc<2601784524u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::Handle<RED4ext::ISerializable> const*)>::GetAddress()",
+    "0000000000174afc (__TEXT,__text) non-external (was a private external) Core::RawFunc<2601784524u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::Handle<RED4ext::ISerializable> const*)>::ResetAddress()",
+    "00000000004598a8 (__DATA,__data) non-external (was a private external) Core::RawFunc<2601784524u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::Handle<RED4ext::ISerializable> const*)>::address",
+    "00000000004598a0 (__DATA,__data) non-external (was a private external) Core::RawFunc<2601784524u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::Handle<RED4ext::ISerializable> const*)>::original",
+    "0000000000174aac (__TEXT,__text) non-external (was a private external) Core::RawFunc<2601784524u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::Handle<RED4ext::ISerializable> const*)>::GetPtr() const",
+    "0000000000174a88 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2601784524u, RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::Handle<RED4ext::ISerializable> const*)>::operator RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::Handle<RED4ext::ISerializable> const*)() const"
+   ]
+  },
+  "2646156567": {
+   "signatures": [
+    "RED4ext::DataBuffer (*)(RED4ext::Handle<RED4ext::ISerializable> const*, unsigned int, unsigned int)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021effc (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2646156567u>()",
+    "00000000002bbc24 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2646156567u, RED4ext::DataBuffer (*)(RED4ext::Handle<RED4ext::ISerializable> const*, unsigned int, unsigned int)>::GetAddress()",
+    "00000000002bbc54 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2646156567u, RED4ext::DataBuffer (*)(RED4ext::Handle<RED4ext::ISerializable> const*, unsigned int, unsigned int)>::ResetAddress()",
+    "000000000045d9e8 (__DATA,__data) non-external (was a private external) Core::RawFunc<2646156567u, RED4ext::DataBuffer (*)(RED4ext::Handle<RED4ext::ISerializable> const*, unsigned int, unsigned int)>::address",
+    "000000000045d9e0 (__DATA,__data) non-external (was a private external) Core::RawFunc<2646156567u, RED4ext::DataBuffer (*)(RED4ext::Handle<RED4ext::ISerializable> const*, unsigned int, unsigned int)>::original",
+    "00000000002bbc04 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2646156567u, RED4ext::DataBuffer (*)(RED4ext::Handle<RED4ext::ISerializable> const*, unsigned int, unsigned int)>::GetPtr() const",
+    "00000000002bb610 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2646156567u, RED4ext::DataBuffer (*)(RED4ext::Handle<RED4ext::ISerializable> const*, unsigned int, unsigned int)>::operator RED4ext::DataBuffer (*)(RED4ext::Handle<RED4ext::ISerializable> const*, unsigned int, unsigned int)() const"
+   ]
+  },
+  "2679119876": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::world::WeatherState> (*)(RED4ext::world::RuntimeSystemWeather*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021f0dc (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2679119876u>()",
+    "000000000022e588 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2679119876u, RED4ext::Handle<RED4ext::world::WeatherState> (*)(RED4ext::world::RuntimeSystemWeather*)>::GetAddress()",
+    "000000000022e5b8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2679119876u, RED4ext::Handle<RED4ext::world::WeatherState> (*)(RED4ext::world::RuntimeSystemWeather*)>::ResetAddress()",
+    "000000000045c660 (__DATA,__data) non-external (was a private external) Core::RawFunc<2679119876u, RED4ext::Handle<RED4ext::world::WeatherState> (*)(RED4ext::world::RuntimeSystemWeather*)>::address",
+    "000000000045c658 (__DATA,__data) non-external (was a private external) Core::RawFunc<2679119876u, RED4ext::Handle<RED4ext::world::WeatherState> (*)(RED4ext::world::RuntimeSystemWeather*)>::original",
+    "000000000022e568 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2679119876u, RED4ext::Handle<RED4ext::world::WeatherState> (*)(RED4ext::world::RuntimeSystemWeather*)>::GetPtr() const",
+    "000000000022e544 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2679119876u, RED4ext::Handle<RED4ext::world::WeatherState> (*)(RED4ext::world::RuntimeSystemWeather*)>::operator RED4ext::Handle<RED4ext::world::WeatherState> (*)(RED4ext::world::RuntimeSystemWeather*)() const"
+   ]
+  },
+  "2840271332": {
+   "signatures": [
+    "void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021f3b4 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2840271332u>()",
+    "00000000002fb1ec (__TEXT,__text) non-external (was a private external) Core::RawFunc<2840271332u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::GetAddress()",
+    "00000000002fb21c (__TEXT,__text) non-external (was a private external) Core::RawFunc<2840271332u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::ResetAddress()",
+    "000000000045e5d0 (__DATA,__data) non-external (was a private external) Core::RawFunc<2840271332u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::address",
+    "000000000045e5c8 (__DATA,__data) non-external (was a private external) Core::RawFunc<2840271332u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::original",
+    "00000000002fb1cc (__TEXT,__text) non-external (was a private external) Core::RawFunc<2840271332u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::GetPtr() const",
+    "00000000002e9360 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2840271332u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::operator void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)() const"
+   ]
+  },
+  "2912168594": {
+   "signatures": [
+    "RED4ext::JobHandle (*)(Red::VisualController*, unsigned char)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021f3ec (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2912168594u>()",
+    "000000000012e5e0 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2912168594u, RED4ext::JobHandle (*)(Red::VisualController*, unsigned char)>::GetAddress()",
+    "000000000012e610 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2912168594u, RED4ext::JobHandle (*)(Red::VisualController*, unsigned char)>::ResetAddress()",
+    "0000000000458b88 (__DATA,__data) non-external (was a private external) Core::RawFunc<2912168594u, RED4ext::JobHandle (*)(Red::VisualController*, unsigned char)>::address",
+    "0000000000458b80 (__DATA,__data) non-external (was a private external) Core::RawFunc<2912168594u, RED4ext::JobHandle (*)(Red::VisualController*, unsigned char)>::original",
+    "000000000012e5c0 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2912168594u, RED4ext::JobHandle (*)(Red::VisualController*, unsigned char)>::GetPtr() const",
+    "000000000012e59c (__TEXT,__text) non-external (was a private external) Core::RawFunc<2912168594u, RED4ext::JobHandle (*)(Red::VisualController*, unsigned char)>::operator RED4ext::JobHandle (*)(Red::VisualController*, unsigned char)() const"
+   ]
+  },
+  "2987664085": {
+   "signatures": [
+    "bool (*)(RED4ext::world::RuntimeSystemWeather*, unsigned int, RED4ext::CName, float, unsigned int, unsigned int, bool)"
+   ],
+   "services": [],
+   "symbols": [
+    "0000000000342938 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2987664085u, bool (*)(RED4ext::world::RuntimeSystemWeather*, unsigned int, RED4ext::CName, float, unsigned int, unsigned int, bool)>::GetAddress()",
+    "0000000000342968 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2987664085u, bool (*)(RED4ext::world::RuntimeSystemWeather*, unsigned int, RED4ext::CName, float, unsigned int, unsigned int, bool)>::ResetAddress()",
+    "000000000045ee48 (__DATA,__data) non-external (was a private external) Core::RawFunc<2987664085u, bool (*)(RED4ext::world::RuntimeSystemWeather*, unsigned int, RED4ext::CName, float, unsigned int, unsigned int, bool)>::address",
+    "000000000045ee40 (__DATA,__data) non-external (was a private external) Core::RawFunc<2987664085u, bool (*)(RED4ext::world::RuntimeSystemWeather*, unsigned int, RED4ext::CName, float, unsigned int, unsigned int, bool)>::original",
+    "0000000000342918 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2987664085u, bool (*)(RED4ext::world::RuntimeSystemWeather*, unsigned int, RED4ext::CName, float, unsigned int, unsigned int, bool)>::GetPtr() const",
+    "0000000000342608 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2987664085u, bool (*)(RED4ext::world::RuntimeSystemWeather*, unsigned int, RED4ext::CName, float, unsigned int, unsigned int, bool)>::operator bool (*)(RED4ext::world::RuntimeSystemWeather*, unsigned int, RED4ext::CName, float, unsigned int, unsigned int, bool)() const"
+   ]
+  },
+  "2996308699": {
+   "signatures": [
+    "void (*)(Red::RenderData*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021f494 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<2996308699u>()",
+    "00000000001318e8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2996308699u, void (*)(Red::RenderData*)>::GetAddress()",
+    "0000000000131918 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2996308699u, void (*)(Red::RenderData*)>::ResetAddress()",
+    "0000000000458c18 (__DATA,__data) non-external (was a private external) Core::RawFunc<2996308699u, void (*)(Red::RenderData*)>::address",
+    "0000000000458c10 (__DATA,__data) non-external (was a private external) Core::RawFunc<2996308699u, void (*)(Red::RenderData*)>::original",
+    "00000000001318c8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<2996308699u, void (*)(Red::RenderData*)>::GetPtr() const",
+    "000000000013158c (__TEXT,__text) non-external (was a private external) Core::RawFunc<2996308699u, void (*)(Red::RenderData*)>::operator void (*)(Red::RenderData*)() const"
+   ]
+  },
+  "3007126651": {
+   "signatures": [
+    "RED4ext::Handle<RED4ext::mesh::MeshAppearance>& (*)(RED4ext::CMesh*, RED4ext::CName)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021f4cc (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3007126651u>()",
+    "00000000002e6f04 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3007126651u, RED4ext::Handle<RED4ext::mesh::MeshAppearance>& (*)(RED4ext::CMesh*, RED4ext::CName)>::GetAddress()",
+    "00000000002e6f34 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3007126651u, RED4ext::Handle<RED4ext::mesh::MeshAppearance>& (*)(RED4ext::CMesh*, RED4ext::CName)>::ResetAddress()",
+    "000000000045e308 (__DATA,__data) non-external (was a private external) Core::RawFunc<3007126651u, RED4ext::Handle<RED4ext::mesh::MeshAppearance>& (*)(RED4ext::CMesh*, RED4ext::CName)>::address",
+    "000000000045e300 (__DATA,__data) non-external (was a private external) Core::RawFunc<3007126651u, RED4ext::Handle<RED4ext::mesh::MeshAppearance>& (*)(RED4ext::CMesh*, RED4ext::CName)>::original",
+    "00000000002e6ee4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3007126651u, RED4ext::Handle<RED4ext::mesh::MeshAppearance>& (*)(RED4ext::CMesh*, RED4ext::CName)>::GetPtr() const",
+    "00000000002e4d28 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3007126651u, RED4ext::Handle<RED4ext::mesh::MeshAppearance>& (*)(RED4ext::CMesh*, RED4ext::CName)>::operator RED4ext::Handle<RED4ext::mesh::MeshAppearance>& (*)(RED4ext::CMesh*, RED4ext::CName)() const"
+   ]
+  },
+  "3027836941": {
+   "signatures": [
+    "bool (*)(RED4ext::game::VehicleSystem*, RED4ext::vehicle::GarageVehicleID const&, bool)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021f504 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3027836941u>()",
+    "0000000000135688 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3027836941u, bool (*)(RED4ext::game::VehicleSystem*, RED4ext::vehicle::GarageVehicleID const&, bool)>::GetAddress()",
+    "00000000001356b8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3027836941u, bool (*)(RED4ext::game::VehicleSystem*, RED4ext::vehicle::GarageVehicleID const&, bool)>::ResetAddress()",
+    "0000000000458d18 (__DATA,__data) non-external (was a private external) Core::RawFunc<3027836941u, bool (*)(RED4ext::game::VehicleSystem*, RED4ext::vehicle::GarageVehicleID const&, bool)>::address",
+    "0000000000458d10 (__DATA,__data) non-external (was a private external) Core::RawFunc<3027836941u, bool (*)(RED4ext::game::VehicleSystem*, RED4ext::vehicle::GarageVehicleID const&, bool)>::original",
+    "0000000000135668 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3027836941u, bool (*)(RED4ext::game::VehicleSystem*, RED4ext::vehicle::GarageVehicleID const&, bool)>::GetPtr() const",
+    "0000000000135644 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3027836941u, bool (*)(RED4ext::game::VehicleSystem*, RED4ext::vehicle::GarageVehicleID const&, bool)>::operator bool (*)(RED4ext::game::VehicleSystem*, RED4ext::vehicle::GarageVehicleID const&, bool)() const"
+   ]
+  },
+  "3068279668": {
+   "signatures": [
+    "RED4ext::SharedPtr<Red::EntitySpawnerToken> (*)(Red::EntitySpawner*, Red::EntitySpawnerRequest const&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021f574 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3068279668u>()",
+    "0000000000321e8c (__TEXT,__text) non-external (was a private external) Core::RawFunc<3068279668u, RED4ext::SharedPtr<Red::EntitySpawnerToken> (*)(Red::EntitySpawner*, Red::EntitySpawnerRequest const&)>::GetAddress()",
+    "0000000000321ebc (__TEXT,__text) non-external (was a private external) Core::RawFunc<3068279668u, RED4ext::SharedPtr<Red::EntitySpawnerToken> (*)(Red::EntitySpawner*, Red::EntitySpawnerRequest const&)>::ResetAddress()",
+    "000000000045e890 (__DATA,__data) non-external (was a private external) Core::RawFunc<3068279668u, RED4ext::SharedPtr<Red::EntitySpawnerToken> (*)(Red::EntitySpawner*, Red::EntitySpawnerRequest const&)>::address",
+    "000000000045e888 (__DATA,__data) non-external (was a private external) Core::RawFunc<3068279668u, RED4ext::SharedPtr<Red::EntitySpawnerToken> (*)(Red::EntitySpawner*, Red::EntitySpawnerRequest const&)>::original",
+    "0000000000321e6c (__TEXT,__text) non-external (was a private external) Core::RawFunc<3068279668u, RED4ext::SharedPtr<Red::EntitySpawnerToken> (*)(Red::EntitySpawner*, Red::EntitySpawnerRequest const&)>::GetPtr() const",
+    "0000000000321e48 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3068279668u, RED4ext::SharedPtr<Red::EntitySpawnerToken> (*)(Red::EntitySpawner*, Red::EntitySpawnerRequest const&)>::operator RED4ext::SharedPtr<Red::EntitySpawnerToken> (*)(Red::EntitySpawner*, Red::EntitySpawnerRequest const&)() const"
+   ]
+  },
+  "3227858325": {
+   "signatures": [
+    "unsigned char (*)(RED4ext::quest::PhaseInstance*, RED4ext::quest::NodeDefinition*, Red::QuestContext&, Red::QuestNodeSocket const&, RED4ext::DynArray<Red::QuestNodeSocket>&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021f61c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3227858325u>()",
+    "000000000013f45c (__TEXT,__text) non-external (was a private external) Core::RawFunc<3227858325u, unsigned char (*)(RED4ext::quest::PhaseInstance*, RED4ext::quest::NodeDefinition*, Red::QuestContext&, Red::QuestNodeSocket const&, RED4ext::DynArray<Red::QuestNodeSocket>&)>::GetAddress()",
+    "000000000013f48c (__TEXT,__text) non-external (was a private external) Core::RawFunc<3227858325u, unsigned char (*)(RED4ext::quest::PhaseInstance*, RED4ext::quest::NodeDefinition*, Red::QuestContext&, Red::QuestNodeSocket const&, RED4ext::DynArray<Red::QuestNodeSocket>&)>::ResetAddress()",
+    "0000000000458de8 (__DATA,__data) non-external (was a private external) Core::RawFunc<3227858325u, unsigned char (*)(RED4ext::quest::PhaseInstance*, RED4ext::quest::NodeDefinition*, Red::QuestContext&, Red::QuestNodeSocket const&, RED4ext::DynArray<Red::QuestNodeSocket>&)>::address",
+    "0000000000458de0 (__DATA,__data) non-external (was a private external) Core::RawFunc<3227858325u, unsigned char (*)(RED4ext::quest::PhaseInstance*, RED4ext::quest::NodeDefinition*, Red::QuestContext&, Red::QuestNodeSocket const&, RED4ext::DynArray<Red::QuestNodeSocket>&)>::original",
+    "000000000013f43c (__TEXT,__text) non-external (was a private external) Core::RawFunc<3227858325u, unsigned char (*)(RED4ext::quest::PhaseInstance*, RED4ext::quest::NodeDefinition*, Red::QuestContext&, Red::QuestNodeSocket const&, RED4ext::DynArray<Red::QuestNodeSocket>&)>::GetPtr() const",
+    "000000000013d5b8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3227858325u, unsigned char (*)(RED4ext::quest::PhaseInstance*, RED4ext::quest::NodeDefinition*, Red::QuestContext&, Red::QuestNodeSocket const&, RED4ext::DynArray<Red::QuestNodeSocket>&)>::operator unsigned char (*)(RED4ext::quest::PhaseInstance*, RED4ext::quest::NodeDefinition*, Red::QuestContext&, Red::QuestNodeSocket const&, RED4ext::DynArray<Red::QuestNodeSocket>&)() const"
+   ]
+  },
+  "3235774467": {
+   "signatures": [
+    "void (*)(RED4ext::ScriptGameInstance*, RED4ext::GameInstance*)"
+   ],
+   "services": [],
+   "symbols": [
+    "0000000000210244 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3235774467u, void (*)(RED4ext::ScriptGameInstance*, RED4ext::GameInstance*)>::GetAddress()",
+    "0000000000210274 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3235774467u, void (*)(RED4ext::ScriptGameInstance*, RED4ext::GameInstance*)>::ResetAddress()",
+    "000000000045c220 (__DATA,__data) non-external (was a private external) Core::RawFunc<3235774467u, void (*)(RED4ext::ScriptGameInstance*, RED4ext::GameInstance*)>::address",
+    "000000000045c218 (__DATA,__data) non-external (was a private external) Core::RawFunc<3235774467u, void (*)(RED4ext::ScriptGameInstance*, RED4ext::GameInstance*)>::original",
+    "0000000000210224 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3235774467u, void (*)(RED4ext::ScriptGameInstance*, RED4ext::GameInstance*)>::GetPtr() const",
+    "00000000002101e0 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3235774467u, void (*)(RED4ext::ScriptGameInstance*, RED4ext::GameInstance*)>::operator void (*)(RED4ext::ScriptGameInstance*, RED4ext::GameInstance*)() const"
+   ]
+  },
+  "3235774481": {
+   "signatures": [
+    "void* (*)(Red::QuestContext*, int, int, int, int, void*, void*, void*, void*, void*, void*, void*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000013d938 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3235774481u, void* (*)(Red::QuestContext*, int, int, int, int, void*, void*, void*, void*, void*, void*, void*)>::GetAddress()",
+    "000000000013d968 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3235774481u, void* (*)(Red::QuestContext*, int, int, int, int, void*, void*, void*, void*, void*, void*, void*)>::ResetAddress()",
+    "0000000000458db8 (__DATA,__data) non-external (was a private external) Core::RawFunc<3235774481u, void* (*)(Red::QuestContext*, int, int, int, int, void*, void*, void*, void*, void*, void*, void*)>::address",
+    "0000000000458db0 (__DATA,__data) non-external (was a private external) Core::RawFunc<3235774481u, void* (*)(Red::QuestContext*, int, int, int, int, void*, void*, void*, void*, void*, void*, void*)>::original",
+    "000000000013d918 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3235774481u, void* (*)(Red::QuestContext*, int, int, int, int, void*, void*, void*, void*, void*, void*, void*)>::GetPtr() const",
+    "000000000013d8f4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3235774481u, void* (*)(Red::QuestContext*, int, int, int, int, void*, void*, void*, void*, void*, void*, void*)>::operator void* (*)(Red::QuestContext*, int, int, int, int, void*, void*, void*, void*, void*, void*, void*)() const"
+   ]
+  },
+  "3357288308": {
+   "signatures": [
+    "bool (*)(void*, RED4ext::CName, RED4ext::Handle<RED4ext::red::Event>)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021f6c4 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3357288308u>()",
+    "00000000002e27e8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3357288308u, bool (*)(void*, RED4ext::CName, RED4ext::Handle<RED4ext::red::Event>)>::GetAddress()",
+    "00000000002e2818 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3357288308u, bool (*)(void*, RED4ext::CName, RED4ext::Handle<RED4ext::red::Event>)>::ResetAddress()",
+    "000000000045e1e8 (__DATA,__data) non-external (was a private external) Core::RawFunc<3357288308u, bool (*)(void*, RED4ext::CName, RED4ext::Handle<RED4ext::red::Event>)>::address",
+    "000000000045e1e0 (__DATA,__data) non-external (was a private external) Core::RawFunc<3357288308u, bool (*)(void*, RED4ext::CName, RED4ext::Handle<RED4ext::red::Event>)>::original",
+    "00000000002e27c8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3357288308u, bool (*)(void*, RED4ext::CName, RED4ext::Handle<RED4ext::red::Event>)>::GetPtr() const",
+    "00000000002e1390 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3357288308u, bool (*)(void*, RED4ext::CName, RED4ext::Handle<RED4ext::red::Event>)>::operator bool (*)(void*, RED4ext::CName, RED4ext::Handle<RED4ext::red::Event>)() const"
+   ]
+  },
+  "3491172781": {
+   "signatures": [
+    "unsigned long long (*)(char const*, unsigned int, bool)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021f8bc (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3491172781u>()",
+    "00000000001a917c (__TEXT,__text) non-external (was a private external) Core::RawFunc<3491172781u, unsigned long long (*)(char const*, unsigned int, bool)>::GetAddress()",
+    "00000000001a91ac (__TEXT,__text) non-external (was a private external) Core::RawFunc<3491172781u, unsigned long long (*)(char const*, unsigned int, bool)>::ResetAddress()",
+    "000000000045a430 (__DATA,__data) non-external (was a private external) Core::RawFunc<3491172781u, unsigned long long (*)(char const*, unsigned int, bool)>::address",
+    "000000000045a428 (__DATA,__data) non-external (was a private external) Core::RawFunc<3491172781u, unsigned long long (*)(char const*, unsigned int, bool)>::original",
+    "00000000001a915c (__TEXT,__text) non-external (was a private external) Core::RawFunc<3491172781u, unsigned long long (*)(char const*, unsigned int, bool)>::GetPtr() const",
+    "000000000003369c (__TEXT,__text) non-external (was a private external) Core::RawFunc<3491172781u, unsigned long long (*)(char const*, unsigned int, bool)>::operator unsigned long long (*)(char const*, unsigned int, bool)() const"
+   ]
+  },
+  "3589084925": {
+   "signatures": [
+    "void (*)(RED4ext::ink::WidgetLogicController*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021fab8 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3589084925u>()",
+    "0000000000183358 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3589084925u, void (*)(RED4ext::ink::WidgetLogicController*)>::GetAddress()",
+    "0000000000183388 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3589084925u, void (*)(RED4ext::ink::WidgetLogicController*)>::ResetAddress()",
+    "0000000000459c38 (__DATA,__data) non-external (was a private external) Core::RawFunc<3589084925u, void (*)(RED4ext::ink::WidgetLogicController*)>::address",
+    "0000000000459c30 (__DATA,__data) non-external (was a private external) Core::RawFunc<3589084925u, void (*)(RED4ext::ink::WidgetLogicController*)>::original",
+    "0000000000183338 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3589084925u, void (*)(RED4ext::ink::WidgetLogicController*)>::GetPtr() const",
+    "0000000000183314 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3589084925u, void (*)(RED4ext::ink::WidgetLogicController*)>::operator void (*)(RED4ext::ink::WidgetLogicController*)() const"
+   ]
+  },
+  "3878623943": {
+   "signatures": [
+    "void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021fdc8 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<3878623943u>()",
+    "0000000000326154 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3878623943u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::GetAddress()",
+    "0000000000326184 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3878623943u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::ResetAddress()",
+    "000000000045e8a0 (__DATA,__data) non-external (was a private external) Core::RawFunc<3878623943u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::address",
+    "000000000045e898 (__DATA,__data) non-external (was a private external) Core::RawFunc<3878623943u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::original",
+    "0000000000326134 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3878623943u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::GetPtr() const",
+    "000000000031de60 (__TEXT,__text) non-external (was a private external) Core::RawFunc<3878623943u, void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)>::operator void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)() const"
+   ]
+  },
+  "4224523662": {
+   "signatures": [
+    "bool (*)(RED4ext::rtti::IType*, Red::ScriptType*)"
+   ],
+   "services": [],
+   "symbols": [
+    "00000000002200a0 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<4224523662u>()",
+    "0000000000217b78 (__TEXT,__text) non-external (was a private external) Core::RawFunc<4224523662u, bool (*)(RED4ext::rtti::IType*, Red::ScriptType*)>::GetAddress()",
+    "0000000000217ba8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<4224523662u, bool (*)(RED4ext::rtti::IType*, Red::ScriptType*)>::ResetAddress()",
+    "000000000021264c (__TEXT,__text) non-external (was a private external) Core::RawFunc<4224523662u, bool (*)(RED4ext::rtti::IType*, Red::ScriptType*)>::GetOriginalAddress()",
+    "000000000045c370 (__DATA,__data) non-external (was a private external) Core::RawFunc<4224523662u, bool (*)(RED4ext::rtti::IType*, Red::ScriptType*)>::address",
+    "000000000045c368 (__DATA,__data) non-external (was a private external) Core::RawFunc<4224523662u, bool (*)(RED4ext::rtti::IType*, Red::ScriptType*)>::original",
+    "0000000000217b58 (__TEXT,__text) non-external (was a private external) Core::RawFunc<4224523662u, bool (*)(RED4ext::rtti::IType*, Red::ScriptType*)>::GetPtr() const",
+    "0000000000217b34 (__TEXT,__text) non-external (was a private external) Core::RawFunc<4224523662u, bool (*)(RED4ext::rtti::IType*, Red::ScriptType*)>::operator bool (*)(RED4ext::rtti::IType*, Red::ScriptType*)() const"
+   ]
+  },
+  "4792499": {
+   "signatures": [
+    "void (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::IScriptable> const&)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021d1cc (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<4792499u>()",
+    "00000000003b8ab4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<4792499u, void (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::IScriptable> const&)>::GetAddress()",
+    "00000000003b8ae4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<4792499u, void (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::IScriptable> const&)>::ResetAddress()",
+    "0000000000460180 (__DATA,__data) non-external (was a private external) Core::RawFunc<4792499u, void (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::IScriptable> const&)>::address",
+    "0000000000460178 (__DATA,__data) non-external (was a private external) Core::RawFunc<4792499u, void (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::IScriptable> const&)>::original",
+    "00000000003b8a94 (__TEXT,__text) non-external (was a private external) Core::RawFunc<4792499u, void (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::IScriptable> const&)>::GetPtr() const",
+    "00000000003b6ef8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<4792499u, void (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::IScriptable> const&)>::operator void (*)(RED4ext::ink::Layer*, RED4ext::Handle<RED4ext::IScriptable> const&)() const"
+   ]
+  },
+  "525805301": {
+   "signatures": [
+    "unsigned long long (*)(RED4ext::ent::Entity*, RED4ext::population::PopulationSpawnParameter*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021d70c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<525805301u>()",
+    "000000000028a298 (__TEXT,__text) non-external (was a private external) Core::RawFunc<525805301u, unsigned long long (*)(RED4ext::ent::Entity*, RED4ext::population::PopulationSpawnParameter*)>::GetAddress()",
+    "000000000028a2c8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<525805301u, unsigned long long (*)(RED4ext::ent::Entity*, RED4ext::population::PopulationSpawnParameter*)>::ResetAddress()",
+    "000000000045d280 (__DATA,__data) non-external (was a private external) Core::RawFunc<525805301u, unsigned long long (*)(RED4ext::ent::Entity*, RED4ext::population::PopulationSpawnParameter*)>::address",
+    "000000000045d278 (__DATA,__data) non-external (was a private external) Core::RawFunc<525805301u, unsigned long long (*)(RED4ext::ent::Entity*, RED4ext::population::PopulationSpawnParameter*)>::original",
+    "000000000028a278 (__TEXT,__text) non-external (was a private external) Core::RawFunc<525805301u, unsigned long long (*)(RED4ext::ent::Entity*, RED4ext::population::PopulationSpawnParameter*)>::GetPtr() const",
+    "000000000028a1f4 (__TEXT,__text) non-external (was a private external) Core::RawFunc<525805301u, unsigned long long (*)(RED4ext::ent::Entity*, RED4ext::population::PopulationSpawnParameter*)>::operator unsigned long long (*)(RED4ext::ent::Entity*, RED4ext::population::PopulationSpawnParameter*)() const"
+   ]
+  },
+  "552341017": {
+   "signatures": [
+    "void (*)(Red::EntitySpawnerToken*)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021d744 (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<552341017u>()",
+    "00000000000cf9ac (__TEXT,__text) non-external (was a private external) Core::RawFunc<552341017u, void (*)(Red::EntitySpawnerToken*)>::GetAddress()",
+    "00000000000cf9dc (__TEXT,__text) non-external (was a private external) Core::RawFunc<552341017u, void (*)(Red::EntitySpawnerToken*)>::ResetAddress()",
+    "00000000004576e8 (__DATA,__data) non-external (was a private external) Core::RawFunc<552341017u, void (*)(Red::EntitySpawnerToken*)>::address",
+    "00000000004576e0 (__DATA,__data) non-external (was a private external) Core::RawFunc<552341017u, void (*)(Red::EntitySpawnerToken*)>::original",
+    "00000000000cf98c (__TEXT,__text) non-external (was a private external) Core::RawFunc<552341017u, void (*)(Red::EntitySpawnerToken*)>::GetPtr() const",
+    "00000000000cf968 (__TEXT,__text) non-external (was a private external) Core::RawFunc<552341017u, void (*)(Red::EntitySpawnerToken*)>::operator void (*)(Red::EntitySpawnerToken*)() const"
+   ]
+  },
+  "633871992": {
+   "signatures": [
+    "void (*)(RED4ext::ent::IComponent*, RED4ext::CName, RED4ext::CName, float, bool)"
+   ],
+   "services": [],
+   "symbols": [
+    "000000000021d85c (__TEXT,__text) non-external (anonymous namespace)::TrapRet (anonymous namespace)::TrapStub<633871992u>()",
+    "00000000002b2778 (__TEXT,__text) non-external (was a private external) Core::RawFunc<633871992u, void (*)(RED4ext::ent::IComponent*, RED4ext::CName, RED4ext::CName, float, bool)>::GetAddress()",
+    "00000000002b27a8 (__TEXT,__text) non-external (was a private external) Core::RawFunc<633871992u, void (*)(RED4ext::ent::IComponent*, RED4ext::CName, RED4ext::CName, float, bool)>::ResetAddress()",
+    "000000000045d8f8 (__DATA,__data) non-external (was a private external) Core::RawFunc<633871992u, void (*)(RED4ext::ent::IComponent*, RED4ext::CName, RED4ext::CName, float, bool)>::address",
+    "000000000045d8f0 (__DATA,__data) non-external (was a private external) Core::RawFunc<633871992u, void (*)(RED4ext::ent::IComponent*, RED4ext::CName, RED4ext::CName, float, bool)>::original",
+    "00000000002b2758 (__TEXT,__text) non-external (was a private external) Core::RawFunc<633871992u, void (*)(RED4ext::ent::IComponent*, RED4ext::CName, RED4ext::CName, float, bool)>::GetPtr() const",
+    "00000000002b2660 (__TEXT,__text) non-external (was a private external) Core::RawFunc<633871992u, void (*)(RED4ext::ent::IComponent*, RED4ext::CName, RED4ext::CName, float, bool)>::operator void (*)(RED4ext::ent::IComponent*, RED4ext::CName, RED4ext::CName, float, bool)() const"
+   ]
+  }
+ },
+ "gate_items": [
+  {
+   "hash": "837947027",
+   "name": "CClass_ClearScriptedData",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "586028847",
+   "name": "CRTTIScriptReferenceType_Set",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3414823260",
+   "name": "CRTTIScriptReferenceType_ctor",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2487884020",
+   "name": "IScriptable_CheckClass",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1797004238",
+   "name": "IScriptable_CheckExactClass",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2601784524",
+   "name": "ISerializable_Clone",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::Handle<RED4ext::ISerializable> const*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "3689484881",
+   "name": "ISerializable_sub_C0",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": false
+  },
+  {
+   "hash": "3993832650",
+   "name": "ScriptBundle_dtor",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(Red::ScriptBundle*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2439126103",
+   "name": "ScriptOpCodes_Handlers_Cast",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2669615409",
+   "name": "ScriptOpCodes_Handlers_New",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1156189659",
+   "name": "ScriptValidator_CompareTypeName",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2508272872",
+   "name": "Allocator_CreateResource",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3410956665",
+   "name": "BasePackageReader_ReadHeader",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3151104823",
+   "name": "EngineTime_Frequency",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1576079097",
+   "name": "JobHandle_Wait",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3628731410",
+   "name": "ObjectPackageReader_ctor",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1944983789",
+   "name": "ObjectSerializer_Prepare",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void* (*)(void*, Red::ObjectSerializerParams*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "125247621",
+   "name": "ObjectSerializer_ReadFromStrean",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "RED4ext::Handle<RED4ext::ISerializable> (*)(RED4ext::BaseStream*, RED4ext::CClass*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2646156567",
+   "name": "ObjectSerializer_WriteToBuffer",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "RED4ext::DataBuffer (*)(RED4ext::Handle<RED4ext::ISerializable> const*, unsigned int, unsigned int)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2996308699",
+   "name": "RenderData_Release",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(Red::RenderData*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2288918343",
+   "name": "ResourceBank_ForgetResource",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "RED4ext::Handle<RED4ext::CResource> (*)(unsigned long, RED4ext::ResourcePath)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "3063747982",
+   "name": "ResourceReference_Fetch",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "15404457",
+   "name": "ResourceReference_Load",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "587736171",
+   "name": "ResourceReference_Reset",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1147149338",
+   "name": "ResourceSerializer_OnResourceReady",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1350901460",
+   "name": "ResourceSerializer_PostLoad",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3599579551",
+   "name": "ResourceSerializer_SchedulePostLoadJobs",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2508398574",
+   "name": "ResourceToken_DestructUnk38",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2349406410",
+   "name": "ResourceToken_Fetch",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2589919757",
+   "name": "ResourceToken_dtor",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2890273101",
+   "name": "InkSpawner_ControllerInjectionEnabled",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "4097515464",
+   "name": "InkSpawner_FinishAsyncSpawn",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "bool (*)(Red::InkSpawningContext&, RED4ext::Handle<RED4ext::ink::WidgetLibraryItemInstance>&)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "225197914",
+   "name": "InkWidgetLibrary_AsyncSpawnFromExternal",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::ResourcePath, RED4ext::CName, bool)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2342073570",
+   "name": "InkWidgetLibrary_AsyncSpawnFromLocal",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "bool (*)(RED4ext::ink::WidgetLibraryResource&, Red::InkSpawningInfo&, RED4ext::CName, bool)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2050111212",
+   "name": "PlayerSystem_OnPlayerSpawned",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void* (*)(void*, void*, void*, void*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "1559565515",
+   "name": "CommunitySystem_Update",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::game::ICommunitySystem*, bool)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "525805301",
+   "name": "Entity_ResolveRecordID",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "unsigned long long (*)(RED4ext::ent::Entity*, RED4ext::population::PopulationSpawnParameter*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "3491172781",
+   "name": "NodeRef_Create",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "unsigned long long (*)(char const*, unsigned int, bool)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "803085170",
+   "name": "PointOfInterestMappin_SetPhase",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "bool (*)(void*, RED4ext::game::data::MappinPhase)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "1567104722",
+   "name": "QuestLoader_PhasePreloadCheck",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "779107884",
+   "name": "QuestPhaseInstance_ExecuteGraph",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3227858325",
+   "name": "QuestPhaseInstance_ExecuteNode",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "unsigned char (*)(RED4ext::quest::PhaseInstance*, RED4ext::quest::NodeDefinition*, Red::QuestContext&, Red::QuestNodeSocket const&, RED4ext::DynArray<Red::QuestNodeSocket>&)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "3423879019",
+   "name": "QuestPhaseInstance_Initialize",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3144298192",
+   "name": "QuestsSystem_CreateContext",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2840271332",
+   "name": "RuntimeEntityRegistry_RegisterEntity",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "3878623943",
+   "name": "RuntimeEntityRegistry_UnregisterEntity",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::world::RuntimeEntityRegistry*, RED4ext::ent::Entity*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "3800374702",
+   "name": "RuntimeScene_AttachEntity",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1732384813",
+   "name": "RuntimeScene_DetachEntity",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1576214475",
+   "name": "RuntimeSystemEntity_AttachEntity",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::world::RuntimeSystemEntity*, Red::RuntimeSystemEntityAttachRequest const&)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2597397686",
+   "name": "RuntimeSystemEntity_DetachEntity",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::world::RuntimeSystemEntity*, RED4ext::Handle<RED4ext::ent::Entity> const&, unsigned short)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "1239092911",
+   "name": "TagSystem_AssignTag",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "1875775378",
+   "name": "TagSystem_UnassignTag",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::red::TagSystem*, RED4ext::ent::EntityID, RED4ext::CName)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "1679234269",
+   "name": "MeshAppearance_ReleaseReference",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2814122829",
+   "name": "CommandListContext_AddPendingBarrier",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1163138096",
+   "name": "CommandListContext_Close",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2786924000",
+   "name": "CommandListContext_FlushPendingBarriers",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "4228123904",
+   "name": "CommandListContext_dtor",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1926836641",
+   "name": "GetFreeCommandList",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "302583262",
+   "name": "IRenderProxy_sub_00",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3505328647",
+   "name": "IRenderProxy_sub_08",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2756580845",
+   "name": "IRenderProxy_sub_18",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2462126272",
+   "name": "IRenderProxy_sub_58",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3491501770",
+   "name": "IRenderProxy_sub_60",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2542474580",
+   "name": "IRenderProxy_sub_78",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "510274732",
+   "name": "IRenderProxy_sub_80",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3724941976",
+   "name": "IRenderProxy_sub_88",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1894391003",
+   "name": "IRenderProxy_sub_90",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3516862860",
+   "name": "IRenderProxy_sub_98",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "4096926792",
+   "name": "IRenderProxy_sub_A8",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1468405902",
+   "name": "IRenderProxy_sub_B0",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1093803822",
+   "name": "RenderProxy_SetHighlightParams",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "429336746",
+   "name": "RenderProxy_SetMaterialOverride",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2838044016",
+   "name": "RenderProxy_SetScanningState",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1790971865",
+   "name": "RenderProxy_SetVisibility",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2124419179",
+   "name": "RenderProxy_UpdateVisibility",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3961524856",
+   "name": "SoundBankManager_ReadSoundBanksJson",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "bool (*)(void*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "1518151849",
+   "name": "CBaseFunction_Handlers",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": false
+  },
+  {
+   "hash": "1745688837",
+   "name": "CBaseStack_ResolveContext",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void* (*)(RED4ext::Handle<RED4ext::ISerializable>&, RED4ext::Handle<RED4ext::ISerializable> const&)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2694518184",
+   "name": "CBitfield_FromString",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1411585028",
+   "name": "CBitfield_ToString",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2794985748",
+   "name": "CBitfield_Unserialize",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1239944840",
+   "name": "CRenderGlobal_InstanceOffset",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": false
+  },
+  {
+   "hash": "1459046115",
+   "name": "DeferredDataBuffer_LoadRefAsync",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "3121353053",
+   "name": "Handle_ctor",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1828854026",
+   "name": "IPlacedComponent_SetTransform",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::ent::IPlacedComponent*, RED4ext::WorldTransform const&)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "677908004",
+   "name": "LaunchParameters",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": false
+  },
+  {
+   "hash": "3578730042",
+   "name": "Memory_PoolStorage_OOM",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "458427884",
+   "name": "Memory_Vault",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": false
+  },
+  {
+   "hash": "2418676960",
+   "name": "Memory_Vault_Alloc",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1365841885",
+   "name": "Memory_Vault_AllocAligned",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "859968306",
+   "name": "Memory_Vault_Free",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1997150124",
+   "name": "Memory_Vault_Realloc",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "1452677801",
+   "name": "Memory_Vault_ReallocAligned",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "434901863",
+   "name": "Memory_Vault_Unk1",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "633871992",
+   "name": "MorphTargetManager_ApplyMorphTarget",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::ent::IComponent*, RED4ext::CName, RED4ext::CName, float, bool)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "3442350580",
+   "name": "PersistentObject_InitializeState",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(Red::PersistentObject*, Red::PersistentStateParams*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2394822845",
+   "name": "PhysicsTraceResult_GetHitObject",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "RED4ext::Handle<RED4ext::ISerializable> (*)(unsigned int, unsigned int)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "1471948702",
+   "name": "RuntimeSystemWeather_GetEnvironmentDefinition",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "RED4ext::Handle<RED4ext::world::EnvironmentDefinition> (*)(RED4ext::world::RuntimeSystemWeather*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2679119876",
+   "name": "RuntimeSystemWeather_GetWeatherState",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "RED4ext::Handle<RED4ext::world::WeatherState> (*)(RED4ext::world::RuntimeSystemWeather*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2987664085",
+   "name": "RuntimeSystemWeather_SetWeatherByIndex",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "bool (*)(RED4ext::world::RuntimeSystemWeather*, unsigned int, RED4ext::CName, float, unsigned int, unsigned int, bool)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2334794340",
+   "name": "RuntimeSystemWeather_SetWeatherByName",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "bool (*)(RED4ext::world::RuntimeSystemWeather*, RED4ext::CName, RED4ext::CName, float, unsigned int, unsigned int)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "422530722",
+   "name": "UpdateRegistrar_RegisterBucketUpdate",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "427642532",
+   "name": "UpdateRegistrar_RegisterBucketUpdate",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": false
+  },
+  {
+   "hash": "4254156293",
+   "name": "UpdateRegistrar_RegisterGroupUpdate",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "4259268103",
+   "name": "UpdateRegistrar_RegisterGroupUpdate",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": false
+  },
+  {
+   "hash": "1883248814",
+   "name": "VehicleController_ToggleAuxLights",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::vehicle::Controller*, bool, RED4ext::vehicle::ELightType)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "1159928678",
+   "name": "VehicleGarageComponent_LoadSummonSetup",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "void (*)(RED4ext::vehicle::GarageComponent*)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "3027836941",
+   "name": "VehicleSystem_ToggleGarageVehicle",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "bool (*)(RED4ext::game::VehicleSystem*, RED4ext::vehicle::GarageVehicleID const&, bool)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "1070077985",
+   "name": "VisionModeSystem_SetBraindanceMode",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  },
+  {
+   "hash": "2912168594",
+   "name": "VisualController_LoadDependencies",
+   "kind": "function_hook",
+   "spec_signatures": [
+    "RED4ext::JobHandle (*)(Red::VisualController*, unsigned char)"
+   ],
+   "in_symbols": true
+  },
+  {
+   "hash": "2234523611",
+   "name": "WorkspotSystem_GetWorkspotInstance",
+   "kind": "data_global",
+   "spec_signatures": [],
+   "in_symbols": true
+  }
+ ],
+ "constants_analysis": {
+  "absent_but_needed": 8791,
+  "present_unverified": 111
+ }
+}

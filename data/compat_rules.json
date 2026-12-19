@@ -1,0 +1,192 @@
+{
+ "about": "Evidence-gated compatibility rules for the staged macOS mod set. Every rule carries a status, citations re-read from disk, and a why. Actionable rules refuse when their `expect` guard is exceeded; check-only rules report invariant violations and never mutate. Modelled on data/db_corrections.json: open rules act, declined rules stay on the record with a reason.",
+ "rules": [
+  {
+   "id": "rtti-property-alias.attachmentSlot",
+   "class": "yaml_property_alias",
+   "status": "declined",
+   "reason": "Superseded after a boot test. RTTI declares weaponAttachmentSlotID on the runtime class WeaponSlotHitPrereqCondition, but TweakXL validates the appended TweakDB record against its reflection (ExtraFlats/InheritanceMap), which does not know that field: renaming produced 4 `[ERROR] Unknown property weaponAttachmentSlotID`. The working fix is the TweakXL escape hatch `$props: AutoFlats` plus an explicit `TweakDBID(...)` value on the real flat `attachmentSlot`; verified 0 ERROR / 0 WARN at boot. Do not re-enable this rename.",
+   "applies_when": {
+    "kind": "yaml_key",
+    "key": "attachmentSlot"
+   },
+   "action": {
+    "rename_key_to": "weaponAttachmentSlotID"
+   },
+   "scan_globs": [
+    "r6/tweaks/**/*.yaml",
+    "r6/tweaks/**/*.yml"
+   ],
+   "evidence": [
+    "data/compat_rules.json"
+   ],
+   "why": "Kept on the record as declined so a future reconcile cannot re-break the staged YAML with the RTTI field name.",
+   "expect": {
+    "max_occurrences": 4
+   }
+  },
+  {
+   "id": "archive-pairing.xl-has-base",
+   "class": "archive_pairing",
+   "status": "declined",
+   "reason": "False premise: ArchiveXL does not pair .xl files to .archive files by filename. ExtensionLoader.cpp:81-88 loads every file whose extension is .xl from each config dir by content (entry.is_regular_file() && entry.path().extension() == m_customConfigExt, then AddConfig), and ArchiveService.cpp:102-108 independently loads every .archive (entry.path().extension() == L\".archive\"). The Dark Future payload proves it on Windows: darkfuture.archive.xl vs \"Dark Future.archive\", darkfuture_localization.archive.xl vs \"Dark Future Localization.archive\", darkfuture_module_relaxaction_localization.archive.xl vs \"Dark Future Module - Relax Action Localization.archive\", and darkfuture_module_consumable_anims.archive.xl has no same-stem base anywhere (names from the 16300 3.0.0 zip, archive/pc/mod/). All four work, so a stem mismatch is not a defect.",
+   "applies_when": {
+    "kind": "invariant",
+    "invariant": "every *.archive.xl under archive/Mac/mod has its base *.archive present"
+   },
+   "action": {
+    "kind": "check-only"
+   },
+   "scan_globs": [
+    "archive/Mac/mod/**/*.archive.xl"
+   ],
+   "evidence": [
+    "upstream/archivexl-fentz26/src/App/Extensions/ExtensionLoader.cpp:81",
+    "upstream/archivexl-fentz26/src/App/Archives/ArchiveService.cpp:102"
+   ],
+   "why": "Kept on the record as declined: the pair-by-stem assumption never held, so stem matching must not be applied. A future check should be content-based (inspect the .xl resource paths and the archives that actually provide them), not stem-based.",
+   "expect": {
+    "min_pairs": 0
+   }
+  },
+  {
+   "id": "script-staging.single-root",
+   "class": "script_staging",
+   "status": "open",
+   "applies_when": {
+    "kind": "invariant",
+    "invariant": "no duplicate r6/scripts/zz_epic_tweakxl staging dir; every .reds lives under r6/scripts"
+   },
+   "action": {
+    "kind": "check-only"
+   },
+   "scan_globs": [
+    "r6/scripts/**/*.reds",
+    "r6/**/*.reds"
+   ],
+   "evidence": [],
+   "why": "The documented cleanup removes r6/scripts/zz_epic_tweakxl because a duplicate staging root makes scc compile the wrong tree; and the single compile step only sees r6/scripts. Reporting the offending path is safer than deleting a directory.",
+   "expect": {
+    "duplicate_dirs": 0
+   }
+  },
+  {
+   "id": "input-fragments.merged-cache-current",
+   "class": "input_fragments",
+   "status": "open",
+   "applies_when": {
+    "kind": "invariant",
+    "invariant": "if r6/input/*.xml exist, the merged r6/cache inputs and mac input_loader.ini are newer"
+   },
+   "action": {
+    "kind": "check-only"
+   },
+   "scan_globs": [
+    "r6/input/**/*.xml"
+   ],
+   "evidence": [],
+   "why": "Input Loader is plugin-less on macOS: fragments in r6/input are only live after tools/input_loader_mac.py --install rewrites r6/cache/inputContexts.xml, r6/cache/inputUserMappings.xml and engine/config/platform/mac/input_loader.ini. A stale or missing cache means the documented merge was not run.",
+   "check": {
+    "outputs": [
+     "r6/cache/inputContexts.xml",
+     "r6/cache/inputUserMappings.xml",
+     "engine/config/platform/mac/input_loader.ini"
+    ],
+    "command": "python3 tools/input_loader_mac.py --install"
+   },
+   "expect": {
+    "max_stale_fragments": 0
+   }
+  },
+  {
+   "id": "quarantine.absent-from-mod-archives",
+   "class": "quarantine",
+   "status": "open",
+   "applies_when": {
+    "kind": "invariant",
+    "invariant": "files listed in quarantine_files are absent from archive/Mac/mod"
+   },
+   "action": {
+    "kind": "check-only"
+   },
+   "quarantine_files": [
+    "RealisticMap4K.archive"
+   ],
+   "scan_globs": [
+    "archive/Mac/mod/RealisticMap4K.archive"
+   ],
+   "evidence": [],
+   "why": "Realistic Map 4K causes map flicker/stutter on this Mac renderer and is deliberately not installed; the 16K variant is not a fix. The rule keeps the quarantine visible without deleting anything.",
+   "expect": {
+    "max_present": 0
+   }
+  },
+  {
+   "id": "yaml-flat-escape.extraiconics-attachmentSlot",
+   "class": "yaml_flat_escape",
+   "status": "open",
+   "applies_when": {
+    "kind": "yaml_key",
+    "key": "attachmentSlot"
+   },
+   "action": {
+    "kind": "flat_escape",
+    "props": "AutoFlats",
+    "wrap": "TweakDBID"
+   },
+   "scan_globs": [
+    "r6/tweaks/SeijaxIconics/ScyllaAndCharybdis.yaml"
+   ],
+   "evidence": [
+    "data/compat_rules.json#rtti-property-alias.attachmentSlot",
+    "porting/extraiconics/README.md",
+    "Extra Iconics 15889 2.3.2 2026-11-05T23-09Z 4rpqrKQlI.zip"
+   ],
+   "why": "Extra Iconics ships its own 4 `Prereqs.WeaponSlotHitPrereqCondition` `!append` nodes with a bare `attachmentSlot: AttachmentSlots.WeaponLeft/Right`, and TweakXL validates the appended record against ExtraFlats/InheritanceMap, which does not know that field on the runtime class (0 ERROR / 0 WARN only once the node carries `$props: AutoFlats` and an explicit `TweakDBID(...)` value). The rename to `weaponAttachmentSlotID` is declined (`rtti-property-alias.attachmentSlot`: 4 `[ERROR] Unknown property` at boot). Applying this as a rule keeps the mod unmodified in the zip and makes a re-admit re-apply the escape instead of reverting a hand edit.",
+   "expect": {
+    "max_occurrences": 4
+   }
+  },
+  {
+   "id": "file-edit.immersivetimeskip-replace-timeskip",
+   "class": "file_edit",
+   "status": "open",
+   "applies_when": {
+    "kind": "line_regex",
+    "regex": "^[ \\t]*public static func ReplaceIngameTimeskip\\(\\) -> Bool = false[ \\t]*$"
+   },
+   "action": {
+    "kind": "replace_line",
+    "replacement": "  public static func ReplaceIngameTimeskip() -> Bool = true"
+   },
+   "scan_globs": [
+    "r6/scripts/ImmersiveTimeskip/Config.reds"
+   ],
+   "evidence": [
+    "porting/immersivetimeskip/README.md"
+   ],
+   "why": "The mod author's switch in r6/scripts/ImmersiveTimeskip/Config.reds turns the hub-menu Wait/Skip Time button into Immersive Timeskip's own menu, which is what makes the mod usable on macOS without a pad hotkey (a pad button cannot be captured by Mod Settings' KeyBindingEvent, and every pad button/D-pad/combo is already taken in Exploration and VehicleDrive). One anchored line replacement, so the mod's comment line and every other byte of Config.reds survive; the rule matches nothing once the line is `true`, so re-admit is idempotent.",
+   "expect": {
+    "max_occurrences": 1
+   }
+  },
+  {
+   "id": "archive-pairing.arm64-native",
+   "class": "native_dll_port",
+   "status": "declined",
+   "reason": "A Windows PE .dll cannot be staged into red4ext/plugins on macOS until it is rebuilt as an arm64 dylib; there is no automatic rewrite, so this stays a manual porting task instead of a rule action.",
+   "applies_when": {
+    "kind": "manual",
+    "invariant": "no native Windows .dll is staged"
+   },
+   "action": {
+    "kind": "check-only"
+   },
+   "scan_globs": [
+    "red4ext/plugins/**/*.dll"
+   ],
+   "evidence": [],
+   "why": "Immersive First Person ships ImmersiveFirstPerson.dll (PE32+) and must stay out of red4ext/plugins until an arm64 RED4ext dylib exists. macwall_admit.py refuses .dll staging directly, so no compat rule needs to act."
+  }
+ ]
+}

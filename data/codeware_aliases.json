@@ -1,0 +1,17 @@
+{
+ "225197914": {
+  "name": "InkWidgetLibrary_AsyncSpawnFromExternal",
+  "offset": "1:0x4cfbf50",
+  "why": "same name as an anchored hash"
+ },
+ "2342073570": {
+  "name": "InkWidgetLibrary_AsyncSpawnFromLocal",
+  "offset": "1:0x4cfbd84",
+  "why": "same name as an anchored hash"
+ },
+ "4097515464": {
+  "name": "InkSpawner_FinishAsyncSpawn",
+  "offset": "1:0x4aee2c0",
+  "why": "same name as an anchored hash"
+ }
+}

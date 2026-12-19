@@ -1,0 +1,14 @@
+{
+  "about": "Installed framework versions on the Epic 2.5.0 macOS install. Single source for NIGHTKIT's compatibility classifier and framework panel; update when a framework is rebuilt or bumped.",
+  "updated": "2026-12-18",
+  "loader": { "key": "RED4ext", "label": "RED4ext", "version": "1.29.1", "dir": "red4ext" },
+  "frameworks": [
+    { "key": "TweakXL", "label": "TweakXL", "version": "1.11.4", "dir": "TweakXL" },
+    { "key": "ArchiveXL", "label": "ArchiveXL", "version": "1.27.4", "dir": "ArchiveXL" },
+    { "key": "Codeware", "label": "Codeware", "version": "1.21.2", "dir": "Codeware" },
+    { "key": "CET", "label": "Cyber Engine Tweaks", "version": "1.38.1", "dir": "cyber_engine_tweaks" },
+    { "key": "Mod Settings", "label": "Mod Settings", "version": "0.2.30", "dir": "mod_settings" },
+    { "key": "MacWall Gateway", "label": "MacWall Gateway", "version": "1.5.1", "dir": "macwall_gateway" }
+  ],
+  "expected_plugins": ["TweakXL", "ArchiveXL", "Codeware", "cyber_engine_tweaks", "mod_settings", "macwall_gateway"]
+}
