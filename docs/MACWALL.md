@@ -1,0 +1,506 @@
+# MACWALL — MacWall Gateway and the terminal console
+
+**MacWall Gateway is the macOS compatibility gateway for Windows-authored mods on the Epic 2.5
+build of Cyberpunk 2077.** It exists so that adding a mod to this install is a **data + guard**
+operation, not a new fork of the mod or of the frameworks. This file is the reference for both
+parts of MacWall:
+
+- **MacWall Gateway** — the RED4ext plugin `red4ext/plugins/macwall_gateway/macwall_gateway.dylib`
+  (`porting/macwall_gateway/`): a native guard host, an inter-plugin broker and the host of the
+  macOS-only crash repairs.
+- **MACWALL** — the terminal console (`tui/`, binary `macwall`): a front end that both displays and
+  drives `mods.yaml`, the address DB, the boot verdicts and the admission/removal/Nexus tools.
+
+Naming note: the console app is **MACWALL**. The plugin remains **MacWall Gateway**. The console
+does not rename the plugin.
+
+Windows mods stay as shipped (`.reds`, `.archive`/`.xl`, YAML, CET Lua). MacWall supplies only the
+adapters, native guards and declared compatibility fixes that macOS needs.
+
+## The four jobs
+
+| Job | What it does | Where |
+|---|---|---|
+| **1. Native guard host** | Owns macOS-only crash repairs as modular guards (guard #1–#3, below). A new crash becomes one guard: RVA + ABI + predicate. Guards are gated by the game Mach-O UUID (`C2BDBD51…`) and configurable via `macwall.ini`. | `porting/macwall_gateway/src/Main.cpp` |
+| **2. Inter-plugin broker** | Chains a hook another plugin owns and routes the data to the plugin that needs it. Current use: Codeware owns `CScriptedDataEnvironment::~`; MacWall chains onto Codeware's cooperative chain and calls Mod Settings' `modsettings_process_script_data`. This is the seam for plugins not written to cooperate on macOS. | `Main.cpp` (`BrokerScriptDataDtor`) |
+| **3. Compatibility rule engine** | One evidence-gated mechanism, applied to **all matching mods** and backfilled to existing ones. No per-mod code. Examples: `$props: AutoFlats` + `TweakDBID(...)` for RTTI-less TweakDB flats, `.xl` pairing, input-fragment merge, quarantine. | `data/compat_rules.json`, `tools/macwall_rules.py`, `tools/macwall_reconcile.py` |
+| **4. Admission gateway** | Takes any Windows mod zip through one gated pipeline: path translation (`archive/pc/mod → archive/Mac/mod`, CET Lua → plugin mods), atomic staging, rules, `tweak_lint`, input merge, `scc`, `preflight`, snapshot, boot, verbatim report. | `mods.yaml`, `tools/macwall_admit.py` |
+
+## MacWall Gateway (plugin)
+
+The plugin is a minimal RED4ext v1 host (`Main`, `Query`, `Supports`; no SDK address table, no
+hidden vault symbols): it uses only the loader's v1 hooking API and a registry of raw game RVAs.
+Before attaching anything it reads the game image's `LC_UUID` and refuses to attach any guard when
+the UUID is not the expected Epic 2.5.0 build (`C2BDBD51-5F20-3C93-BBC2-8A0A3C7D36D6`) — a
+raw-RVA guard can never land on an unexpected build. Plugin version: **1.5.1**.
+
+### Guards
+
+All three guards are registered as `{name, rva, detour, original, enabled}` entries and share the
+same detour ABI shape, `void (void*, void*)`.
+
+| # | name | target | purpose |
+|---|---|---|---|
+| 1 | `layerproxy-cleanup` | `1:0x4c7829c` | Wardrobe-exit crash: the ink teardown helper releases two independent weak-handle pairs. |
+| 2 | `attach-controller-lock` | `1:0x4c68084` (`Raw::inkLayer::RegisterListener`, hash 4792499) | Cross-thread ink byte-lock deadlock → bounded acquire, skip the attach and log. |
+| 3 | `layerproxy-dispatch` | `1:0x4c77f04` | Event dispatch to the same two LayerProxy weak-handle pairs; stale pairs are redirected or dropped instead of crashing. |
+
+**Guard #1 `layerproxy-cleanup` — the wardrobe-exit fix.** The helper releases two independent
+16-byte weak-handle pairs: pair A `{+0x38 ptr, +0x40 control}` and pair B `{+0x48 ptr, +0x50
+control}`. The real ABI takes two arguments (`x0` = layer proxy, `x1` = handle); a one-argument
+detour clobbers `x1` and SIGBUSes at startup. Each pair is validated separately (`PairSound`: a
+null control is sound and skipped by the original itself; a control or target that is tiny,
+misaligned or unreadable is unsound), so one stale pair never skips the other pair's valid
+deregistration. Both sound → call the original. One sound → call the original on a stack shim
+(0x58 B) carrying only the sound pair. Both unsound → skip. Skipping the whole helper leaves no
+lock held and no refcount unbalanced: a skip is a listener-registration leak, not a deadlock. The
+detour therefore fixes the crash for every mod that reaches this path.
+
+**Guard #2 `attach-controller-lock` — deadlock → skip + log.** `1:0x4c68084` takes the ink
+layer's byte spinlock at `x0+0x108` as its first action. The observed freeze was cross-thread: the
+main thread in `JobHandle_Wait` waiting for a job worker that spun forever on that lock. The game
+takes the lock as `0x80` and releases it with `ldclralb` clearing bit 7 only when the byte is
+exactly `0x80`. The detour:
+
+- validates `x0` and the lock byte (`ProbeReadable`; a garbage pointer is a skip, not a fault);
+- skips instantly when the byte is neither `0` nor `0x80` — a dead lock that can never be released
+  or acquired (observed in the wild: `0xb0`);
+- otherwise acquires the byte with a bounded budget (default 500 ms, `attach_timeout_ms`), released
+  before calling the original so the original's own acquire is uncontended; on timeout the attach
+  is skipped (the original returns void and both callers ignore `x0` afterwards), and the job
+  completes;
+- logs rate-limited (first 8 skips, then every 64th) through the plugin logger and on stdout.
+
+**Guard #3 `layerproxy-dispatch`.** Same pair validation for the unguarded dispatch sibling
+reached from `inkLogicController::QueueEvent`. Both pairs sound → call the original untouched (the
+hot path). One pair stale → run the original on a stack copy with the stale pair zeroed so it
+delivers to the sound one. Both stale → if the object is not a proxy at all but is exactly a layer
+class the proxy forwards to (its vtable is a known pair-A or pair-B target), deliver the event to
+it directly through the same connector (`1:0x4c6da9c` for pair A, `1:0x4c68064` for pair B); else
+drop the event. `dispatch_redirect = off` in `macwall.ini` restores plain dropping. A guard that
+drops events is containment, not a fix: Virtual Atelier stayed blank until the root cause (a wrong
+`AttachWidgetTree` clone in the address DB, see `docs/RE_NOTES.md`) was corrected; skips then fell
+to zero.
+
+A retired fourth guard (`controller-dispatch`, a read-only dispatch census) was diagnostic only
+and was removed once the investigation closed.
+
+### Inter-plugin broker: the script-data destructor
+
+`CScriptedDataEnvironment::~` (hash `3993832650`, `1:0x1a51374`) is owned by Codeware through its
+cooperative hook chain, so a direct hook from another plugin is bypassed. The gateway therefore
+chains onto the hook owner instead:
+
+1. A detached thread waits up to 5 s (5 ms polls) for a peer symbol:
+   `codeware_mac_hook_chain_attach`, then `archivexl_mac_hook_chain_attach`.
+2. It attaches `ScriptDataDtorDetour` to the destructor's address through that chain (exactly
+   once — a second successful chain cannot overwrite the original with a pointer back into this
+   plugin).
+3. The detour calls `modsettings_process_script_data(void*)` — resolved late with
+   `dlsym(RTLD_DEFAULT, …)` in case Mod Settings was not loaded yet — swallows its exceptions,
+   and **always forwards** to the chain original so the game's own destructor still runs.
+4. No peer symbol → it fails closed and logs exactly why (`Codeware is required for Mod
+   Settings`).
+
+Mod Settings' own macOS destructor hook is Windows-only (`porting/modsettings/README.md`);
+re-enabling it would process the environment twice.
+
+### Process-state helpers: no-nap and the watchdog
+
+- **App Nap prevention:** one process-lifetime `NSProcessInfo` activity
+  (`NSActivityUserInitiatedAllowingIdleSystemSleep`) started at load, so a backgrounded game is
+  not throttled into silence. Disable with `disable = no-nap`.
+- **Watchdog:** a detached thread prints one `[mw] alive …` line to stdout every 5 s:
+  `t=` seconds, guard #1 `hits`/`skips`/`partial`, `last_hit_ago_ms`/`last_skip_ago_ms`,
+  `frontmost=<0|1>` (from `NSRunningApplication.isActive`), guard #2 `attach_hits`/`attach_timeouts`,
+  guard #3 `dispatch_hits`/`dispatch_skips`/`dispatch_redirects`. `frontmost=0` is what
+  distinguishes a real hang from a backgrounded, throttled game: never diagnose a freeze from a
+  sample taken while unfocused.
+
+### `macwall.ini`
+
+Optional; read from the plugin directory (next to the dylib) at load. `#` starts a comment;
+blank or absent file leaves every guard enabled. Keys are case-insensitive.
+
+| key | values | effect |
+|---|---|---|
+| `enabled` | `false`/`0`/`no`/`off` | disables all guards (every guard becomes a pass-through). |
+| `disable` | `<guard-name>` | disables one guard: `layerproxy-cleanup`, `attach-controller-lock`, `layerproxy-dispatch`. |
+| `disable` | `no-nap` | opts out of the App Nap prevention activity. |
+| `dispatch_redirect` | `false`/`0`/`no`/`off` | guard #3 drops stale-pair events instead of redirecting them to the layer target. |
+| `attach_timeout_ms` | integer 0–60000 | guard #2's lock-acquire budget in ms (default 500). `0` does not hook guard #2 at all (always calls the original); unparsable values keep the 500 ms default and are logged. |
+
+### State and evidence
+
+- Per-guard counters (`hits`, `skips`, `partial`, `full`, `timeouts`, redirects) are reported in
+  the unload log line, in every `[mw] alive` watchdog line and in the loader's
+  `red4ext/logs/hookstats.json` (installed / image offset / hit counts per hook).
+- The plugin logs to the RED4ext log (`macwall: …`, `InfoF`/`ErrorF`) at load, config read,
+  guard attach, timeouts/skips (rate-limited) and unload.
+- Guard skip/redirect diagnostics on stdout carry the stale control pointer, both weak-handle
+  pairs, the released pair, and — for guard #3 — the target vtable, event class hash and, for
+  the first two skips, the target's first 0x60 bytes.
+
+### Build and install
+
+```bash
+cmake -S porting/macwall_gateway -B <build-dir> -G Ninja -DCMAKE_BUILD_TYPE=Release
+codesign --force --sign - <build-dir>/macwall_gateway.dylib
+```
+
+The CMake project builds an arm64 `.dylib` (macOS deployment target 15.5), links only AppKit
+(the ObjC++ process-state helpers) and includes the macOS RED4ext SDK headers; engine symbols
+resolve at runtime (`-undefined dynamic_lookup`). `scripts/install_epic.sh` installs the built
+`macwall_gateway.dylib` to `<game>/red4ext/plugins/macwall_gateway/` (ad-hoc signed) and moves
+any legacy `inkguard` plugin out of `plugins/` so only MacWall Gateway hooks the helper.
+`scripts/verify.sh` expects the full six-plugin set, `macwall_gateway` included.
+
+### Honest limits
+
+- A raw-RVA guard is version-locked; the UUID precheck refuses a different game build. Each guard
+  needs its own derivation + boot verification.
+- Some gaps are framework-internal and out of reach: CET `AddToInventory`/`GetSingleton`/Oodle
+  names/`GameOptions`, `scripts->Add`, direct `ArchiveXL::RegisterArchive`, the two fail-closed
+  audio rows. Those need CET/Codeware rebuilds or stay documented gaps.
+- If a packed UI widget must use a different controller class, the archive must be repacked
+  (MacWall does not rewrite packed assets). The Bool selector is the worked example: the packed
+  widget uses the game's `SettingsSelectorControllerBool`, so the fix lives in a `@wrapMethod`.
+- A rule that cannot be grounded is `declined` with a reason rather than guessed.
+- The root cause of stale ink objects (garbage-field layer proxies that reach guards #1–#3)
+  remains unknown; the guards contain the consequence, not the cause.
+
+### Extending the gateway
+
+- **Add a mod:** one `mods.yaml` entry (zip, paths, `inputs`, `scc`, in-game gate) → run
+  `python3 tools/macwall_admit.py --apply <id>`. No repo code changes.
+- **Add a macOS-only crash repair:** one guard in the registry (RVA, ABI, predicate) → one boot to
+  verify. It automatically covers every mod that reaches that function.
+- **Add a compatibility mechanism:** one rule class + applicability predicate in
+  `data/compat_rules.json` → `macwall_reconcile.py --check` finds every affected mod, `--apply`
+  backfills them with evidence and an `expect` guard.
+- **Bridge two plugins:** chain the owner's hook (e.g. `codeware_mac_hook_chain_attach`) and route
+  the data; expose/consume a stable C symbol (`modsettings_process_script_data` is the first).
+
+### Design principles
+
+1. **Data over code.** Manifests declare; rules act; tools check. No `if mod == X`.
+2. **Evidence gates.** A rule applies only on grounded evidence (RTTI/TweakDB lookup, exact
+   `expect` match); unknown stays unknown or `declined` with a reason.
+3. **Fail closed.** `SKIP:reason` is never `PASS`; a broker that cannot chain logs the exact
+   failure and does not silently attach.
+4. **One mechanism for all mods.** A fix added for one mod must be expressible as a rule/guard and
+   swept across the rest.
+5. **Windows mods untouched.** Only adapters/guards/declared fixes are ours.
+6. **Reversible.** Snapshot before every change; `restore.sh --snapshot`; quarantined artifacts.
+7. **Honest limits.** MacWall does not reimplement an engine and cannot fix CET-internal gaps.
+
+See § 0 of `docs/WINDOWS_TO_MACOS_PORTING.md` for the layering rationale behind these rules.
+
+## The MACWALL console (TUI)
+
+`macwall` is a single Rust binary (ratatui + crossterm) that reads the repo's real state files and
+drives the existing tools — it does not re-implement staging, preflight or launching. Clean,
+information-first terminal UI on the terminal default background: soft white/grey text hierarchy,
+thin single-line borders, and one CP2077 yellow `#fcee0a` accent reserved for the wordmark, the
+active nav label + underline, the selected-row marker, the primary launch button and footer keys.
+
+```bash
+./scripts/macwall.sh
+```
+
+The wrapper builds `tui/target/release/macwall` when missing or stale, then runs it from the repo
+root. Direct binary: `./tui/target/release/macwall [--repo DIR] [--game DIR]`.
+
+**Everything is clickable** (mouse capture is enabled): header nav labels, the `esc ‹ hero` link,
+hero cards, launch buttons, status/filter/sort chips, search inputs, list rows, attention rows,
+detail links, action bars, modal rows, buttons and footer keycaps all hover and respond to a
+click. On MODS / NEXUS the wheel routes by pointer position (list card vs detail card). Keyboard
+works identically, and `1`–`3` jump straight to a section.
+
+### Layout
+
+Content sits in a centred page container (max width 128, 1-row top/bottom padding at ≥28 rows).
+Below 70 columns or 24 rows the app shows a centred `terminal too small · need 70x24` state.
+
+Pages 1–3 (OVERVIEW, MODS, NEXUS) open with a hero-style **header block**: a big letterspaced
+centred title, a thin centred rule, a blank gap row, and a centred nav line
+`1 OVERVIEW   2 MODS   3 NEXUS` (active section yellow, bold, with a `─` underline row of exactly
+the label width; every label is clickable). At the left edge of the nav row, `esc ‹ hero` jumps
+directly to the HERO screen; at the right edge a faint status microline shows
+`● 6/6 plugins · <anchors> anchors · HH:MM` and, while a game session is tracked, appends
+`· ● MODDED <elapsed>s`. On short terminal pages the header compresses: title, short rule and
+subtitle share one row, with the nav row below.
+
+Cards keep the thin single-line border with the title on the border and 1 column of inner
+padding; 2-column/row gaps separate them. Rows right-align numbers, versions and ages. Lists use a
+yellow gutter marker for the selected row and `›` for the hovered row; detail cards keep a fixed
+bottom action bar with a thin rule above it.
+
+The **footer** is a centred keycap dock on every screen. MODS and NEXUS keep only the global keys
+there (`[esc] hero`, `[?] help`, `[q] quit`) — every page action lives in that page's right-pane
+action bar. On narrow terminals hints drop in priority order. While a background job runs, the
+dock shows a centred spinner, the job title, its last output line and a clickable `[c] console`.
+Toasts float at the bottom-right of the body as a one-line coloured pill.
+
+**Popups** (confirm, help, console, report, versions, category filter) share one content-sized
+centred frame: thin single-line border on the default background, 2-column inner padding, a
+centred border title that truncates with `…` if needed, and computed centring on both axes. Each
+popup derives its width from its widest real line (capped at 100 columns with a 2-column screen
+margin) and its height from its content (capped and scrollable where needed, 18 rows for the
+console and report). Action rows (`[y] confirm` / `[n] cancel`) are centred; the help table keeps
+one stable key/column grid.
+
+### 0 HERO — landing + launch
+
+- Wordmark `M A C W A L L` (wide-tracked caps, yellow) with a thin dim rule and the faint tagline
+  `epic 2.5 — macos toolkit`, each line placed by computed centring.
+- Three destination cards — OVERVIEW, MODS, NEXUS — with a glyph, name and dim descriptor
+  (`system dossier`, `manifest + admission`, `discovery`); focus/hover gets a yellow border
+  and `▸` marker; click or `enter` opens.
+- Launch strip: `[ ▶ launch modded ]` (yellow primary) and `[ ▶ launch vanilla ]`, both behind a
+  confirm modal. Optional rows appear when the terminal has room: `args` (value + `[ e ] edit`),
+  the command preview for both scripts, a readiness line (`✓ game`, `✓ plugins`, `✓ scripts`,
+  `✓ inputs`, plus `● MODDED <elapsed>s` while running), then `recent runs`: up to four aligned
+  rows mixing checked-boot verdicts with entries synthesized from the per-session launch logs
+  (status glyph, tag, right-aligned duration, plugin count, relative time).
+- Launching is detached and tracked by the spawned pid. The live session is re-validated on a 2 s
+  tick and again when a launch button is pressed (reaping the spawned child, with a
+  `pgrep -x Cyberpunk2077` fallback for launches made outside the TUI), so quitting the game
+  clears the `● MODDED <elapsed>s` pulse/microline and allows a relaunch without restarting
+  MACWALL. Each launch writes its own per-session log (`macwall-launch-YYYYMMDD-HHMMSS.log`, newest
+  20 kept — a previous session's log is never truncated) and the launch toast names the file.
+- Keys: arrows / `h j k l` focus cards · `enter` opens · `m` / `n` launch with confirm · `e` edit
+  args · `?` help · `q` quits (`esc` on HERO also quits) · `1`–`3` jump straight to a section.
+
+### 1 OVERVIEW — system dossier
+
+- Dossier card: MACWALL + tagline left; right side shows the game build
+  (`CYBERPUNK 2077   EPIC 2.5.0 · macOS arm64`), plugin status with `✓ LAST BOOT  menu 8.0s`,
+  anchors (`354 verified of 831`) with the game-DB sync state, the install path, and the latest
+  verdict line (hero launches included).
+- Four stat tiles: **PLUGINS** (`6/6 all loaded` + scripts-cache state), **ADDRESSES**
+  (`354 of 831` + game-DB sync), **MOD SET** (count + status counts), **LAST BOOT** (verdict +
+  duration, and the pass ratio over every run).
+- Three cards: **MOD SET** (status counts; clickable **ATTENTION** list of deferred/quarantined/
+  other mods that jumps to the mod; **RUNTIME CACHE** rows for script cache, input fragments and
+  address DB), **FRAMEWORKS** (RED4ext + the six plugins with versions or `MISSING`; repo health:
+  preflight, compat rules, admit reports with ages/counts), **RECENT BOOTS** (boot verdicts plus
+  hero-launch entries synthesized from the per-session launch logs, newest first with durations
+  and ages; latest admit reports).
+- Below 92 content columns the grid drops to two cards (MOD SET + FRAMEWORKS; boots live on the
+  hero).
+- Keys: `m` / `n` launch with confirm · `p` preflight · `v` verify · `r` reload state.
+
+### 2 MODS — the manifest
+
+- Slim centred clickable 4-group status row `● N · ◇ M · ✕ K · ○ O` (installed → deferred →
+  quarantined → other; each chip sets that status filter; `f` cycles, `all` clears via the
+  toolbar chip).
+- Toolbar: live search box (`[/] filter mods…`) and the `[f] status: <filter>` chip.
+- 50/50 split. Left card: `mods.yaml` grouped into fixed sections `installed` → `deferred` →
+  `quarantined` → `other` (a legacy raw `status: staged` entry parses and presents as installed
+  while the raw manifest is untouched), each non-empty group preceded by a faint rule header and
+  rows sorted alphabetically. Columns: gutter marker, status glyph (word only on wider cards),
+  mod name, right-aligned version and batch (`FW`/`SP`).
+- Right card: detail with title + status tag, meta line (id/batch/tags left, version right),
+  optional `installed_version` (`installed 1.5.6 · tracked candidate 1.7.0`) with a `HELD UPGRADE`
+  block showing per-framework `needs ≥ <floor> · have <installed>` when the tracked candidate's
+  requirements exceed the installed stack (checked against `data/frameworks.json`), in-game gates,
+  exclusions, notes, source archive and report availability. A clickable `[x] on nexus` line
+  switches to NEXUS and prefills its search with the mod's normalized name.
+- Fixed bottom action bar: `[a] add · next boot`, `[r] remove · next boot`, `[v] versions`,
+  `[x] on nexus` (labels compact as the card narrows; never clipped). The bar is load-state
+  aware: `[a] add` is greyed when the mod is already loaded for the next boot (a held-upgrade
+  entry with `installed_version` counts as loaded), `[r] remove` is greyed when it is not loaded,
+  `[v] versions` is greyed when no catalog candidate resolves.
+- Actions:
+  - `a` add — the admit pipeline (`macwall_admit.py --apply <id>` behind its confirm modal,
+    streamed in the console): targeted snapshot by default (`--full-snapshot` keeps the whole
+    tree); on PASS the manifest status is flipped atomically to `staged` (deferred/pending →
+    staged; an already `installed` entry stays `installed`; blocked statuses and failed applies
+    leave the manifest untouched).
+  - `r` remove — `tools/macwall_remove.py`: targeted snapshot of the recorded destinations + mod
+    dirs to prune, delete the files the admit report recorded, prune emptied mod dirs, recompile
+    the script cache with the game's `scc` when the removal set holds `r6/scripts/` paths, then
+    flip the entry to `deferred`. A compile failure exits 4 with the files deleted, manifest
+    untouched and an explicit inconsistent-state report.
+  - `v` versions — resolve the mod's catalog candidate (`nexus:` alias first, then name matching),
+    switch to NEXUS on that row and open the read-only versions overlay (probing once when
+    nothing is cached).
+  - `x` cross-link to NEXUS (search prefilled with the normalized name).
+
+### 3 NEXUS — explorer
+
+NEXUS is **read-only discovery/exploration**: it reads the local Nexus cache and classifies every
+mod locally — zero API calls for browsing, filtering, searching, sorting and re-classifying.
+There is no load, download, multi-select or add-from-Nexus flow.
+
+- **Tier strip:** centred clickable chips `[all N]` and one per tier (below); counts respect the
+  current non-tier filters (search, category, content, scope) and ignore the active tier filter;
+  chips wrap onto extra centred rows on narrow terminals.
+- **Metadata line:** `N fresh · {shown}/{cached} detailed · source · fetched Xh ago`, plus a
+  right-aligned quota line (`hourly … left · daily … left`, or `catalog <total>`); an amber
+  `X unparsed lines` tag when malformed JSONL lines were skipped.
+- **Freshness:** mods not updated in the last 3 years are hidden by default — **1095 days**
+  (`updated_at`, falling back to `created_at`; missing/unparseable dates are stale). Override with
+  `MACWALL_NEXUS_MAX_AGE_DAYS`. Mods matched from `mods.yaml` (normalized exact name or a
+  `nexus: <modId>` alias) are **exempt** in the TUI, and `tools/nexus_index.py` applies the same
+  default (`--max-age-days`) while keeping stale manifest entries (`--ensure-manifest` backfills
+  missing alias ids).
+- **List card (55/45 split):** title `CATALOG · N` (or `CATALOG · shown/total` when filtered);
+  search row (`/`, matches name, id, author, summary, category, tags) and clickable sort chip
+  (`[s] sort: endorsements → downloads → updated → name`); filter bar chips `[g] category`,
+  `[a] content` (`all` / `hide 18+` / `18+ only`), `[m] scope` (`all` / `frameworks` / `my mods` /
+  `other mods`); an active filter chip is highlighted. Rows are sectioned and the filtered order
+  is section-grouped (ported frameworks → my mods → other mods, sort order kept inside) so arrows
+  and the scrollbar traverse linearly:
+  - `── ported frameworks · N ──` (`Tier::PortedStack`, badge `◆ framework`; Windows builds of
+    already-ported frameworks, cannot be installed from NEXUS);
+  - `── my mods · N ──` (matches a `mods.yaml` entry; `● installed` incl. legacy `staged` /
+    held-upgrade, `◇ deferred`, `✕ quarantined`, `○ other`);
+  - `── other mods · N ──` (state `—`).
+  Columns: focus gutter, tier glyph, MOD, STATE, right-aligned ENDORSE, DOWNLOADS.
+- **Manifest matching:** normalized names matched **exact-only**; explicit `nexus: <modId>`
+  aliases cover renamed installed mods (e.g. Dark Future 16300, Immersive First Person 2675,
+  Immersive Third Person 32203, Preem Scopes 10021, Realistic Map 4K 17811,
+  ResetAttributesAlwaysAvailable 9240, NCA Lite 10395). Prefix/containment matching was removed,
+  so suffix/parenthetical collisions like `TweakXL` vs `Unlocked Attachments (TweakXL)` do not
+  match. The reverse lookup for MODS `[v] versions` uses the same rule.
+- **Derived views are cached**: one pass builds the filtered grouped order, display rows, tier
+  counts, category counts and fresh count, keyed by query/filters/sort/catalog/manifest and the
+  current day, invalidated on reclassify.
+- **Detail card:** identity (name + `↗` opening the mod page in the browser, tier tag, hint line
+  `[enter] versions · [o] browser · [g] category · [a] content`, author · #id, latest version,
+  updated date, category + amber `18+`, tags, endorsements/downloads); counterpart block only
+  when the candidate matches a manifest entry — **INSTALLED COUNTERPART** when the entry's
+  effective status is installed, else **MANIFEST COUNTERPART** — with manifest name/status,
+  `tracked v<manifest> · latest v<catalog>`, framework-floor comparison and clickable
+  `[x] open in mods`; **VERSIONS** (`[enter] probe versions · 1 API call`, or a newest-first
+  cached table capped at 5 rows with `▶` on the newest and a green `●` on the installed row,
+  `+N older`, `[R] reprobe`); classification reasons; **SOFT FLAGS** (including
+  `targets game 2.51 — unverified on this build (2.5.0)`); requirements against the installed stack; DLC;
+  styled **SUMMARY** and **DESCRIPTION** (cleaned BBCode/HTML). Detail scrolls with `[ ]` /
+  PgUp PgDn / wheel.
+- **Bottom action bar:** `[o] open`, `[enter] versions`, `[x] mods` (`[x] mods` greyed when there
+  is no installed counterpart); labels compact step by step as the card narrows.
+- **Overlays:** the read-only versions overlay (`VERSIONS #<id> <mod name>`, newest first,
+  `version · size · category · date`; the date column drops when absent; marks the installed
+  counterpart row with a green `●` and a `● installed vX` summary line; probes once first when
+  nothing is cached; closes on `esc`/`q`/`enter`/outside click); the **CATEGORY FILTER** modal
+  (runtime category list with counts, `all categories · N` first, arrows/click move, `enter`
+  applies); confirm, help, console and report overlays.
+- **`r` refresh** asks to confirm and runs
+  `python3 tools/nexus_index.py --refresh --limit 500 --detail-limit 500 --max-requests 60 --delay 0.8`
+  as a background job (`--limit`/`--detail-limit` follow `MACWALL_NEXUS_LIMIT`/`NIGHTKIT_NEXUS_LIMIT`,
+  default 500; 45 mods/page, 0.8 s paced, one validate call for quota, resumable offset, stops on
+  429/5xx or low quota) and reloads/reclassifies on success.
+- **Empty state:** `NO CATALOG YET` with a readiness checklist (API key, cache path, refresh
+  budget, freshness window), the classification legend, and a centred clickable
+  `[ r ] build explorer index` button that runs the same index refresh; guidance points at
+  `tools/nexus_index.py --refresh --limit 500`, not the legacy `nexus_catalog.py`.
+- `esc` order on NEXUS: clear the search query → clear active filters (tier/category/content/
+  scope) → return to HERO.
+
+### Tiers (metadata only)
+
+| tier | glyph | meaning |
+|---|---|---|
+| DROP-IN | ▲ green | no unmet requirement, no native/known-issue signal (metadata-only screen, not a guarantee) |
+| PORTED STACK | ◉ cyan | framework already ported into this stack at a pinned version — the Nexus download is a Windows build, never a drop-in |
+| NEEDS DEP | ◇ violet | requires a Nexus mod that is not installed (`mods.yaml` entries count as present) |
+| viable @ older | ▼ amber | latest version needs a newer stack, but the probed files cache has an older version — viable compromise, floors unverified until plan |
+| NEEDS BUMP | ◆ amber | description states a framework floor above the installed stack (BBCode tags tolerated) |
+| KNOWN ISSUE | ! red | hi-res map retexture, conflict warning near an installed mod name, stale 1.x claim |
+| NEEDS PORT | ■ magenta | native Windows plugin signals (`.dll`, `.asi`, `red4ext/plugins`, REDmod, Windows `.exe`, RED4ext-only requirement) |
+| UNKNOWN | ? dim | no requirements and no file-type signal — verify the zip |
+
+Metadata cannot see file manifests, unstated version floors or redscript shims. A DROP-IN tier
+means "no metadata red flag" — never auto-admit on it; `macwall_admit.py` (tweak_lint, scc, boot)
+stays the gate.
+
+## Global keys
+
+`1`–`3` switch sections directly · `tab` / `shift-tab` cycle · `esc` / `backspace` return to HERO
+(on NEXUS `esc` first clears the search query, then active filters, then returns to HERO; `esc` on
+HERO quits) · `↑↓` / `j k` move · `/` search · `c` console · `?` help overlay · `q` quits.
+MODS: `a` add · `r` remove · `v` versions · `x` on nexus · `f` status filter. NEXUS: `f` tier ·
+`s` sort · `/` search · `g` category picker · `a` content filter · `m` scope · `o` open browser ·
+`enter` / `v` versions · `R` reprobe focused · `x` open in MODS · `r` refresh index. OVERVIEW:
+`m` / `n` launch · `p` preflight · `v` verify · `r` reload.
+
+## State files
+
+Read-only except the MODS `[a]`/`[r]` write paths and the local Nexus cache:
+
+- Repo state: `mods.yaml`, `data/frameworks.json`, `data/epic25_db.json`,
+  `data/compat_rules.json`.
+- Local run artifacts (gitignored): boot verdict JSONs written by `tools/classify_boot.py`,
+  the preflight output of `tools/preflight.py`, the admit/remove reports written by
+  `tools/macwall_admit.py` / `tools/macwall_remove.py`, and per-session launch logs
+  `macwall-launch-YYYYMMDD-HHMMSS.log` (newest 20 kept).
+- Game dir: `red4ext/plugins/*/*.dylib`, `red4ext/RED4ext.dylib`,
+  `red4ext/bin/x64/cyberpunk2077_addresses.json`, `r6/cache/modded/final.redscripts`,
+  `r6/input/*.xml`, `r6/cache/inputContexts.xml`.
+- Local Nexus cache (gitignored; load order `index.jsonl` → `catalog.jsonl` → a `sample.jsonl`
+  fixture when present): `state.json` (resumable fetch offset), `files/<modId>.json` (per-mod
+  file lists, only on explicit probe), `classifications.jsonl` (compact classification rows
+  written by `tools/nexus_index.py` for `tools/nexus_media.py`), `images/<modId>/*` and
+  `images/manifest.jsonl` (image cache written by `tools/nexus_media.py`).
+
+## Nexus API key
+
+`tools/nexus_catalog.py`, `tools/nexus_probe.py` and `tools/nexus_index.py` read `NEXUS_API_KEY`
+from the environment, the repo-local `.nexus.env` (gitignored, mode 600), or `~/.config/nexus.env`.
+The key is never printed; the REST validate response echoes it, so only non-secret fields are
+kept. Observed quotas: hourly 2000, daily 20000; the GraphQL endpoint does not return `x-rl-*`
+headers, so the REST validate call is made once per fetch batch to read them.
+
+## Developer commands
+
+```bash
+cd tui && cargo build --release
+cargo test --release                 # render, click-dispatch, popup + classifier tests
+./tui/target/release/macwall --dump --tab hero --width 120 --height 40
+./tui/target/release/macwall --dump --tab overview --width 120 --height 40
+./tui/target/release/macwall --dump --tab nexus --ansi | less -R
+./tui/target/release/macwall --explain   # tier census + every cached mod: tier, id, name, manifest tag, first reason
+python3 tools/nexus_index.py --stats     # compact explorer index summary (no network)
+python3 tools/nexus_index.py --refresh --limit 500   # metadata + batched priority detail upgrades
+python3 tools/nexus_index.py --ensure-manifest       # fetch manifest alias ids missing from the index
+python3 tools/nexus_index.py --self-test # offline temp-dir checks
+python3 tools/nexus_media.py --stats     # image pool/selection/cache summary (no network)
+python3 tools/nexus_media.py --self-test # offline temp-dir checks
+python3 tools/nexus_files.py --stats     # per-mod files cache summary (no network)
+python3 tools/nexus_files.py --mod-id <id>   # probe one mod's versions (1 API call, explicit only)
+python3 tools/macwall_admit.py --self-test   # temp-dir status-rewrite + snapshot-plan checks
+python3 tools/macwall_remove.py --help       # remove a mod from the next boot
+python3 tools/macwall_remove.py --id <id> --dry-run   # list what would go, touch nothing
+python3 tools/macwall_remove.py --self-test  # temp-dir refusal/dry-run/apply checks
+python3 tools/nexus_catalog.py --stats       # legacy raw catalog cache summary
+python3 tools/nexus_catalog.py --validate    # legacy raw catalog key + quota check
+```
+
+`tools/nexus_index.py` writes the compact explorer index in two stages — Stage A lightweight
+metadata pages (fresh rows only, default 1095-day window via `--max-age-days`), Stage B priority
+detail upgrade for fresh non-framework rows merged into index lines — and migrates an existing
+`catalog.jsonl` without network access. Stage B batches detail fetches through aliased single-mod
+GraphQL lookups (30 per HTTP request: `gameId: "3333"` + `modId` String `EQUALS`, because the
+live `ModsFilter` rejects `IN` lists), falling back to per-id `EQUALS` queries; detailed rows are
+skipped on later runs and merges are atomic. Flags: `--refresh`, `--ensure-manifest`, `--limit`,
+`--max-age-days`, `--detail-limit`, `--page-size`, `--delay`, `--max-requests`, `--stats`,
+`--validate`, `--reset`, `--self-test`. `tools/nexus_media.py` prefetches/lazily caches mod
+images (likely-work fresh pool `DropIn`/`FitOld`/`NeedsDep`, ranked tier → endorsements →
+downloads; flags `--prefetch-good`, `--prefetch-good-adult`, `--max-age-days`, `--lazy MODID`,
+`--stats`, `--dry-run`, `--reset-manifest`, `--self-test`). `tools/nexus_index.py` uses the live
+media fields (`pictureUrl`, `thumbnailUrl`, `thumbnailLargeUrl`) and can backfill image URLs into
+existing rows with `--refresh-media`. Tile/image rendering is not part of the TUI; the image cache
+stays a standalone CLI tool.
+
+`--tab` accepts `hero` (or `0`, the default), `overview`/`1`, `mods`/`2`, `nexus`/`3` (`4` is
+accepted for the old numbering); unknown names fall back to `hero`. Environment overrides:
+`MACWALL_REPO` (repo root), `MACWALL_NEXUS_LIMIT` (fetch/detail cap for the NEXUS `[r]` refresh,
+default 500) and `MACWALL_NEXUS_MAX_AGE_DAYS` (freshness window in days, default 1095); legacy
+`NIGHTKIT_*` spellings are still honored.
+
+Visual test hook: `--dump` renders one frame through ratatui's `TestBackend` (no TTY needed), with
+`--ansi` for 24-bit colour or plain text for layout checks.

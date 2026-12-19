@@ -1,0 +1,386 @@
+# LESSONS — porting the Cyberpunk 2077 mod stack to macOS (Epic 2.5.0)
+
+> **START HERE.** This is the complete, distilled record of one macOS port: **loader addressing → SDK/ABI → six RED4ext plugins → 23 mods → static tooling → native guard host → a terminal console**. It is written to be self-contained: a human or a coding assistant with no prior context should be able to act from this file alone. Terms are defined in **Glossary**; every rule is a short imperative; command names are exact.
+>
+> **Canonical files (these win over this summary on detail):** `mods.yaml` (the mod manifest — single source of truth), `data/compat_rules.json` and `data/db_corrections.json` (what was fixed, and what was **declined** and why), `docs/MACWALL.md` (MacWall Gateway + console), `docs/JOURNEY.md`, `docs/WINDOWS_TO_MACOS_PORTING.md`, `docs/RE_NOTES.md`, `docs/ANCHORS.md`.
+>
+> **Golden rules.** **MUST** snapshot before every write (`scripts/snapshot.sh --path P …`) and **NEVER** edit while the game runs. **MUST** run the static gates before any boot — a boot verifies, it never discovers. **MUST** re-sign after any byte patch (`codesign --force --sign -`). **MUST NOT** launch with `CODEWARE_MAC_DIAG=1`. **NEVER** call bare `sample`; use `/usr/bin/sample`. **NEVER** hand-edit `data/epic25_db.json`; use `tools/db_fix.py`. "Installed" is not "fired" — **PREFER** `red4ext/logs/hookstats.json` hit counts over attach lines. **MUST** read `data/compat_rules.json` before re-trying a rejected fix. Only an **in-game gate** (observed behaviour) closes a mod. **MUST** fail closed: `SKIP`/`UNKNOWN` is worth more than a guess.
+>
+> **Target.** Cyberpunk 2077 **2.5.0**, Epic Games Store build, macOS arm64, `CFBundleVersion 5814786`, Mach-O UUID `C2BDBD51-5F20-3C93-BBC2-8A0A3C7D36D6`, `__TEXT` base `0x100000000`. Game tree: `/Users/Shared/Epic Games/Cyberpunk2077`. Address convention everywhere: `1:0x…` = `__TEXT` image offset, `2:` = `__DATA_CONST`, `3:` = `__DATA`.
+
+---
+
+## Glossary
+
+| term | meaning in this repo |
+|---|---|
+| **anchor** | A verified `hash → segment:offset` entry for the Epic 2.5.0 game binary. The **address DB** is `data/epic25_db.json` (831 entries, 354 verified); the installed copy the loader reads is `<game>/red4ext/bin/x64/cyberpunk2077_addresses.json`. |
+| **hash** | A 32-bit FNV-1a-style game function ID. Plugins resolve it to an address (through the DB or their own baked tables). |
+| **loader** | `RED4ext.dylib` (v1.29.1) — loads plugins, runs the DB gate, resolves hooks. **Plugin** = one Mach-O `.dylib` under `<game>/red4ext/plugins/<name>/`. |
+| **DLL vs dylib** | A Windows `.dll` is PE32+ x86-64 and cannot load on arm64 macOS. macOS plugins are signed arm64 **`.dylib`** files. |
+| **hook / detour** | Patching a function's first instructions to jump to the replacement code and back. A **guard** is a MacWall-hosted detour that prevents a native crash. |
+| **redscript / `.reds`** | The game's scripting language and source files. Compiled by the game-bundled **`scc`** into a **script blob** (`r6/cache/modded/final.redscripts`). Vanilla blob `r6/cache/final.redscripts` is never overwritten; pass the modded one with `--scriptsBlobPath`. |
+| **tweak** | TweakXL YAML under `r6/tweaks/` that edits game data. A **flat** is one TweakDB record property (e.g. `attachmentSlot`). **RTTI** is the game's runtime type reflection; **ExtraFlats** is TweakXL's own schema addition. |
+| **archive / `.xl`** | `.archive` = packed game data (RDAR container, Oodle-Kraken-compressed). `.xl` = ArchiveXL config (resource patches, localization links) loaded **by file extension**, not by stem. Staged archives go to `<game>/archive/Mac/mod/`. |
+| **ink** | The game's UI framework (widgets, controllers, layers, `LayerProxy`). **CName** = hashed name; `CName::ToString` needs the name in the pool. |
+| **CET** | Cyber Engine Tweaks: Lua modding plugin + ImGui overlay. **Lua mod** = `.lua` files under `red4ext/plugins/cyber_engine_tweaks/mods/`. |
+| **manifest** | `mods.yaml` — every mod's id, zip, destinations, status, requirements, flags, in-game gate, notes. The only source of truth for what is installed. |
+| **gate** | A required check. **Admission pipeline**: `admit → lint → stage → boot → verdict`. **In-game gate** = the observable behaviour a human confirms in game. |
+| **status** | `installed` (gate confirmed in game or verified), `staged` (admitted, boot-verified, gate open — legacy), `deferred` (not installed for the next boot), `quarantined` (deliberately absent). Only `installed` is closed. |
+| **snapshot** | Tarball of game-side state written by `scripts/snapshot.sh`. Full tree ≈ 1.4 GB; targeted (`--path`) ≈ 7.5 MB. |
+| **evidence level** | How a claim is grounded — see the next section. |
+
+### Evidence levels (every claim in the record should carry one)
+
+| level | meaning | example evidence |
+|---|---|---|
+| **hypothesis** | reasoned, not tested | "the stale controller's `+0x50` owner is a layer" (later refuted) |
+| **tool-verified** | a static gate passed | `table_lint` 0 FAIL, `plugin_loadcheck` layer 1 PASS |
+| **boot-verified** | a launch reached the declared stage with no crash markers | `classify_boot` PASS: `rc=143`, 6 plugins, 0 attach failures |
+| **in-game confirmed** | a human saw the mod's behaviour | "VA store list, search and Results all work" — recorded in `mods.yaml` |
+
+Never promote a level by wording: a hook that is *installed* is not a hook that *fired*; a boot that *passed* is not a mod that *works*.
+
+---
+
+## Working rules
+
+1. **Read the manifest and the docs first**: `mods.yaml`, then the doc for the area you touch (`docs/MACWALL.md`, the playbook (§ 0 covers which layer to fix in), a `porting/*/README.md`). Do not re-derive what `docs/`, `data/` or `porting/` already record.
+2. **One writer per file.** Parallelise reading; serialise edits to the same file.
+3. **Snapshot before every write**: `./scripts/snapshot.sh --path <game-relative path> …` (or `--paths-file`). Never edit files under `<game>/` while the game is running.
+4. **Never launch the game** except as an explicit verification step: static gates first, **one boot per milestone**, snapshot before it, an explicit expected outcome.
+5. **Never launch with `CODEWARE_MAC_DIAG=1`** — its R21 weather self-test crashes at the main menu (`Codeware.dylib+0x122c74`).
+6. **Never hand-edit** `data/epic25_db.json`, `data/anchors.json`, `data/db_corrections.json` outcomes or `data/compat_rules.json` reasons. DB changes go through `tools/db_fix.py` (`data/db_corrections.json`); compatibility rules go through `data/compat_rules.json` + `tools/macwall_reconcile.py`.
+7. **Check `data/compat_rules.json` and `data/db_corrections.json` before re-trying a fix.** A `declined` entry with a reason exists so the next person does not re-break the tree.
+8. **Admit through the manifest, not by hand**: edit `mods.yaml` (one entry, data only), then `python3 tools/macwall_admit.py --plan <id>` → `--apply <id>`. `macwall_admit` snapshots, stages atomically, applies rules, lints tweaks, merges input, compiles with `scc` when declared, runs `preflight`, writes an admit report to the repo's local, gitignored artifact directory, and only on PASS rewrites the status.
+9. **Run these exact commands** (from the repo root unless noted):
+
+```bash
+GAME="/Users/Shared/Epic Games/Cyberpunk2077"
+./scripts/verify.sh "$GAME"                              # 6 plugins + codesign + DB stats
+python3 tools/db_fix.py                                  # dry run; must say nothing to change
+python3 tools/preflight.py --dylib <build>/Codeware.dylib    # triage+lint+hook preflight+loadcheck+golden
+python3 tools/tweak_lint.py                              # TweakXL YAML gate (0 FAIL)
+python3 tools/macwall_reconcile.py --check               # compat-rule invariants
+python3 tools/macwall_admit.py --plan <id>               # then: --apply <id>
+python3 tools/macwall_remove.py --id <id> --dry-run      # then without --dry-run
+python3 tools/input_loader_mac.py --install              # after adding r6/input/*.xml
+(cd "$GAME" && engine/tools/scc -compile r6/scripts \
+    -outputCacheFile r6/cache/modded/final.redscripts)   # look for "Output successfully saved"
+python3 tools/launch_check.py --tag <name>               # PASS only when the menu stage is reached
+python3 tools/classify_boot.py --tag <name> --rc $rc \
+    --expected-plugins 6 --require-plugin "MacWall Gateway"
+python3 tools/gen_mac_names.py --kraken <libkraken.dylib>   # after adding any mod with an archive
+bash tools/freeze_sampler.sh <launch-log-file>           # sample a stall (uses /usr/bin/sample)
+codesign --force --sign - <dylib>                        # after any byte patch
+```
+
+10. **Use `/usr/bin/sample`, never bare `sample`** (a broken conda shim can shadow it on PATH).
+11. **Keep claims at their evidence level** (above). Write "not verified" explicitly when it is true.
+12. **Record in-game gate verdicts** in the `mods.yaml` entry (`# in game YYYY-MM-DD: …` + `status`). Never mark a mod `installed` on inference alone.
+13. **Do not widen scope.** A one-line row fix stays a row fix; a diagnostic probe is removed when its gate closes.
+14. **Batch verification**: `cargo check` while editing TUI code, one full `cargo test --release` at the end — per-edit full release test loops caused a timeout.
+15. **Reports are claims, not evidence.** Re-run the acceptance command, read the artifact, look for what the report omits. Paste acceptance output verbatim, including failures.
+16. **Fail closed.** No trap stubs, no faked `verified`, no `SKIP` counted as PASS.
+
+---
+
+## 1. Executive summary
+
+**What was ported.** Cyberpunk 2077 2.5.0 (Epic, macOS arm64) now runs a full modded stack: RED4ext loader 1.29.1 plus an Epic address database (831 entries, 354 verified anchors), **TweakXL 1.11.4**, **ArchiveXL 1.27.4**, **Codeware 1.21.2**, **CET 1.38.1**, **Mod Settings 0.2.30** and **MacWall Gateway 1.5.1** — six plugins, 0 attach failures, main menu in ~8 s. On top of it: 23 manifest entries — 18 mods installed (all in-game confirmed), 4 deferred (two held framework-bump upgrades, one native-payload port, one framework-bump mod), 1 quarantined — plus a plugin-less Input Loader port, a Rust terminal console (`macwall`) with a read-only Nexus browser, and a static toolchain that catches most classes of failure without launching the game.
+
+**What it took, in one sentence.** It took replacing every embedded Steam RVA across three independent address spaces with Epic equivalents derived statically and proven at boot, fixing Windows-declared ABI shapes at the call boundary (structs vs. `(ptr, len)`, arg counts, virtual vs. hardcoded offsets), building a manifest-gated admission pipeline that demands positive boot evidence for every change, and a native guard host (MacWall Gateway) that contains macOS-only ink crashes plus a watchdog to tell a hang from a backgrounded game.
+
+**Headline numbers:** 14 distinct crash→cause→fix cycles for the Codeware+CET campaign alone, across ~25–30 game launches at 60–100 s each (`docs/JOURNEY.md`); address rows corrected across the DB and the plugin-baked tables (`data/db_corrections.json`, the plugin READMEs) — `CRTTISystem_Get`, `Handle_ctor`, `CScriptedDataEnvironment::~`, `FactoryIndex_LoadFactoryAsync`, `ISerializable_sub_C0`, `TTypedClass_IsEqual`, `TweakDB_Init`, `AsyncSpawnFromLocal` ×2, `AttachWidgetTree`, `AppearanceChangeSystem_ChangeAppearance2`, CET `ScriptBinderLoad`, `OpcodeHandlers` — with two DB candidates and two compat rules **declined** with evidence on the record; 26 SDK audio/ink rows found unpatched in both working plugins (24 derived, 2 fail-closed); 3 MacWall ink guards (a 4th diagnostic guard retired); 23 manifest entries (18 installed, 4 deferred, 1 quarantined).
+
+---
+
+## 2. Stack layers and what each layer costs
+
+| layer | what tends to break on macOS | how it was caught |
+|---|---|---|
+| **Loader** (RED4ext 1.29.1) | DB UUID/version gate; `UsesLoaderAddresses` semantics (DB-present-unverified counts, absent-from-DB passes but resolves 0); stale installed DB after a repo rebuild; legacy `inkguard` double-detour | `verify.sh`, `red4ext_plugin_check`, `classify_boot` (`plugins ≥ 6`, attach failures 0), `hookstats.json` |
+| **Address DB** (`data/epic25_db.json`) | Steam RVAs left in place; "exact function start" that is the wrong function; unverified-but-used rows; forgetting to copy the rebuilt DB into the game | `table_lint` (steam-residual / not-a-function-start), `hook_preflight`, `db_fix.py` dry run, `verify.sh` entry/verified counts |
+| **SDK / ABI headers** | Windows-declared signatures (`const CString&`, `IType::FromString` taking `(ptr, len)` on macOS); wrong enum ordinals; missing `ClassDefinition` instantiations; `__declspec`-style assumptions | compile-time + `plugin_loadcheck` layer 1; runtime: symbolized crash + `launch_check --sample-after` sampling |
+| **Script compiler** (`scc`) + blob | duplicate staging roots; stale cache; cross-file `@wrapMethod` of a mod-added method; forgetting a recompile after removing a script mod | `scc` output ("Output successfully saved"), `tweak_lint`, blobs grepped for the mod's symbols |
+| **Frameworks** (TweakXL, ArchiveXL, Codeware, CET, Mod Settings) | baked Steam tables in each plugin; framework-specific ABI; provisioning differences (scripts must be compiled, not `scripts->Add`ed); feature gaps (CET natives, `GameOptions`) | `table_lint` per dylib, `plugin_triage`, `preflight`, boot logs with per-plugin markers, in-game probes |
+| **Mods** (23 entries) | archive-only = zero risk; redscript hangs on missing methods; YAML schema mismatches; native `.dll` payloads that cannot load; behavioural overlaps | `macwall_admit` gates; `tweak_lint`; static scan of `@wrapMethod`/`@replaceMethod` collisions; in-game gates in `mods.yaml` |
+| **Tooling** | tools that cannot see the failure (prologue coverage 0/217, `dlopen` layer 2, biased holdout); tools that lie by omitting their own failures | mutation tests (`table_lint` 1 injected row → exactly 1 FAIL), blind re-derivation, `--self-test`, re-running acceptance commands |
+| **Native guard host** (MacWall Gateway) | guard ABI wrong → startup SIGBUS; guard too eager → drops events; guard bug in diagnostics → SIGABRT; stale-object root cause unknown | `hookstats.json` (`installed`, `hits`, `skips`), `[mw]` stdout lines, heartbeat/watchdog line, `freeze_sampler.sh` |
+| **Console / UI** (`macwall`) | stale launch state; truncated launch logs; tests pinning volatile fixture values | live process revalidation, per-session logs, tests that derive from rendered rows |
+| **OS** | App Nap / background throttling; Game Mode; synchronous CGEventTap; keyboard remappers; hijacked keys (F11) | WindowServer unified log, `NSProcessInfo` activity assertion, `frontmost=` in the watchdog line, third-party tap checkers |
+
+---
+
+## 3. Framework-by-framework learnings
+
+### 3.1 RED4ext loader, SDK, address DB
+
+- **The "111 anchors" premise was false and cost the first third of the campaign.** The plan said standard Codeware needed 111 DB anchors verified to pass a loader gate. `nm`/`strings` on the dylib showed **no** reference to `RED4ext_ResolveAddress` or the addresses file; the vendored loader's `PluginRequirements::UsesLoaderAddresses` skips the DB check for such plugins. The gate rule (read from loader source): only **DB-present, unverified** hashes count; a hash absent from the DB passes the gate but resolves to `0`. Codeware carries its own 139-row `MacRows` table, the SDK `macOSAddressTable` (107 rows), `MacSupport.cpp` `g_pools` (20 rows), `OpcodeHandlers`, `CStack_vtbl`, `ResourceDepot`, `Memory_Vault` constants. **Rule: read the loader source and `nm` the plugin before building a plan.**
+- **Three address spaces, three mechanisms.** (1) the loader DB (`seg:offset`, verified-gated); (2) plugin-baked `MacGameBase + SteamRVA` tables; (3) CET's overlay/`MacVault`. Fixing one does nothing for the others — enumerate all tables for every plugin.
+- **Every failure was a Steam RVA left in place, and each surfaced only at runtime.** 14 cycles; representative anchors: `CRTTISystem_Get = 1:0x19ea214` (not the containing `0x10b3b18`/`0x10b3cac`), `Handle_ctor = 1:0x195e724`, `CScriptedDataEnvironment::~ = 1:0x1a51374`, `FactoryIndex_LoadFactoryAsync = 1:0x3ac8044`, `ISerializable_sub_C0 = 1:0x19e70ac`, CET `ScriptBinderLoad = 0x1A484E4`, `OpcodeHandlers = 0x9A66A10`.
+- **"Exact `LC_FUNCTION_STARTS` start" ≠ "right function".** Twice a row pointed at a valid start that was the wrong twin: `InkWidgetLibrary_AsyncSpawnFromLocal` (rows 118698863 / 2342073570) at `1:0x4cfbd84` — an identical lookup with **no callers** — instead of the live `1:0x4cfbc58`; and `InkLayer_AttachWidgetTree` (2050958960) at `1:0x4c69904` instead of `1:0x4c6e798`. Detection: enumerate callers and count hits; two byte-identical 1688-byte functions differed in **one instruction** (`+0x70` animationProcessor vs `+0x90` layerProxy as the controller owner).
+- **Corrections go through `tools/db_fix.py` + `data/db_corrections.json`**: refuses a moved value, evidence-checked, declined items stay on the record (`InkSpawner_FinishAsyncSpawn 2698985195` still points at the never-called twin `0x4aee2c0`, declined because repointing it hooks a live function and needs its own boot test; `Memory_PoolScript_vtbl 2:0x581b78` declined as an unverified hypothesis).
+- **Sync the installed DB.** `db_fix.py --install` only copies when it applies a change; when nothing is left to correct, copy `data/epic25_db.json` to `<game>/red4ext/bin/x64/cyberpunk2077_addresses.json` by hand. Forgetting the copy cost two boots; not syncing left ArchiveXL hooked to the dead twin next to Codeware.
+- **Derivation pipeline (no Steam binary exists here):** unique string → ADRP/ADD xref → exact function start; call graph; RTTI/vtable slots; per-cluster deltas; validate exact `LC_FUNCTION_STARTS` size ≥ 16 (the procedure and its static-tool limits are in `docs/WINDOWS_TO_MACOS_PORTING.md`; verified anchors in `docs/ANCHORS.md`). Also: `1:0x…` and `3:0x…` rows are different segments — don't store `__DATA` as code.
+- **Boot verification:** `classify_boot.py` PASS = `rc==143` ∧ plugins ≥ expected (6) ∧ `could not be attached` failures == 0 ∧ no crash markers ∧ no fatal exception in the `.ips` ∧ required plugins present. The old fixed 60–70 s kill harness is **not** a pass criterion (`launch_check.py` passes only when the requested stage is reached; the main menu is proven by CET's "LuaVM: initialization finished!"). `rc=133` = SIGTRAP/assert, `rc=134` = SIGABRT.
+- **Never overwrite the vanilla script blob.** Launch scripts pass `--scriptsBlobPath=r6/cache/modded/final.redscripts`. `r6/scripts/zz_nightcity_plugins/{ArchiveXL,Codeware,TweakXL}` is where the framework scripts compiled into the blob live — **no repo tool writes it; never delete it.**
+- **Staging hygiene:** a duplicate `r6/scripts/zz_epic_tweakxl` makes `scc` compile the wrong tree. `compat_rules.json` `script-staging.single-root` reports it.
+
+### 3.2 TweakXL
+
+- **`attachmentSlot` must NOT be renamed to `weaponAttachmentSlotID`.** RTTI declares `weaponAttachmentSlotID` on `WeaponSlotHitPrereqCondition`, but TweakXL validates an appended record against **its own** reflection (`ExtraFlats`/`InheritanceMap`), which rejects that field: 4 `[ERROR] Unknown property weaponAttachmentSlotID`. Working fix: `$props: AutoFlats` on the `!append` node and `attachmentSlot: TweakDBID("AttachmentSlots.…")`; verified **0 ERROR / 0 WARN**. The rule is preserved as `declined` in `data/compat_rules.json` so a future reconcile cannot re-break the YAML.
+- **`tweak_lint.py` reads TweakXL's own `ExtraFlats.yaml`.** The 51 property FAILs that once reverted a Dark Future trial were a checker gap, not mod errors (0 after the read was added). Run `tweak_lint` **before** staging; require TweakXL 0 ERROR / 0 WARN after boot.
+- TweakXL is the provider for cross-mod refs: Extra Iconics' 7 unresolved refs are supplied only by Trigger Mode Control 3.0.4 → **stage TMC first**.
+
+### 3.3 ArchiveXL
+
+- **`.xl` is loaded by file extension from the config dirs, by content — never paired to an `.archive` by stem** (`ExtensionLoader.cpp:81-88`, `ArchiveService.cpp:102-108`). The `.xl`-has-base rule is **declined** in `compat_rules.json`; Dark Future's Windows payload proves it (four `.xl` files with no same-stem `.archive`). Do not "fix" stem mismatches.
+- Archives + `.xl` go to `<game>/archive/Mac/mod/`. Calling `ArchiveXL::RegisterArchive` directly during post-load traps on 2.5 → macOS does not call it; archives load from the folder.
+- ArchiveXL resolves hashes from the installed DB: after the `AsyncSpawnFromLocal` row was fixed in the repo, ArchiveXL still hooked the dead twin until the DB was synced.
+- **Wrong-arity target (new-game customization crash).** Hash `386815609` (`AppearanceChangeSystem_ChangeAppearance2`) pointed at its internal 3-argument helper `1:0x3b4add0` instead of the public 8-argument `1:0x3b4a654`, so ArchiveXL installed its 8-arg `OnChangeAppearances` observer on a 3-arg function; `x3`/`x4` leftovers were read as descriptor ranges and the first descriptor was null → SIGSEGV at `0x0` during new-game character creation. **A signature mismatch can install cleanly and only fault on one code path.**
+- Upstream kit features **skipped** here and worth revisiting: `WorldWidgetLimitPatch` (an arm64 one-instruction code patch done with `VM_PROT_COPY`).
+
+### 3.4 Codeware
+
+- Rebuilt from source (1.21.2) with every Epic row; the standard build does **not** use the loader DB.
+- **Raw input: read the buffer through its virtual `GetInputs()` (vtable `+0x10`), not the hardcoded `buffer+8` DynArray.** The hook (`InkSystem_ProcessInputEvents`, `0x4c13cb8`) was installed and fired 8860 times, and the key-activity flag was set — the break was downstream (dispatch). Upstream's macOS diff had the same `GetInputs()` fix with the comment "use it instead of assuming the array's offset in the buffer object". After the fix, `Input/Key` callbacks fire on keyboard (`IK_T`) and pad (`IK_Pad_DigitDown`) — confirmed in game with a temporary probe, then the probe was removed.
+- **Spawn path:** the game's `:Controller`-split handling (`Item:Controller` spawn syntax) is behind flag `0x9af3888`, always 0 in 2.5.0. Codeware splits names itself — which requires `CName::ToString` text (see next bullet).
+- **Resource-baked widget names have no text on macOS.** CNames that come from resource files are not in the name pool, so `AtelierStoreItem:…` etc. never split. Fix: `Data/MacNames.txt` + `EnsureMacNames()` registers each name via `CNamePool::Add` before the first spawn; `tools/gen_mac_names.py` scans installed `.archive`s (needs a Kraken library, e.g. NightCity Console.app's `libkraken.dylib`). Boot proof: "13 name(s) from MacNames.txt, 7 had no text before, 13 resolve now". **Re-run `gen_mac_names.py` after admitting any mod with an archive.**
+- **Async spawn controller carry-over** was implemented on a hypothesis (the request loses the stripped controller suffix), then the trace showed requests keep the full name and the real bug was the dead-twin row — so the carry-over map was **removed** unused. Lesson: build the probe, prove or kill the hypothesis, delete the dead code.
+- **`inkComponent` root-handle resync** (upstream RefCnt A/B double-count fix) was evaluated in the Codeware port and **never fired on this build** — it was dropped rather than shipped inert. A plausible, upstream-proven fix can be inert on your build: check for its log line before claiming victory.
+- Upstream `inkWorldLayer` is `0x1B0` on macOS vs SDK `0x1B8` — `inkSystem.GetWorldWidgets` is disabled upstream; no installed mod calls it. Upstream `TriggerEvent` was verified fine on Epic 2.5 (`1:0x4b0532c` is a real out-of-line function).
+
+### 3.5 CET (Cyber Engine Tweaks)
+
+- Built from source. Fix every Steam constant: `MacAddresses.hpp` `ScriptBinderLoad 0x1113E44 → 0x1A484E4` (Epic skipped it, so `LuaVM::Initialize` never ran → `lua_checkstack(NULL)`), `MacVault.cpp` `g_pools` (35 rows), `OpcodeHandlers 0x9A5C940 → 0x9A66A10`, `CStack_vtbl`, `ResourceDepot`, `CGameEngine` data rows.
+- **Version strings matter.** A placeholder `v1.0.0` made Immersive First Person pick the pre-1.14 `Observe` argument order (free look silently broke) and would make `requireCET("1.38.1")` fail. Source was `v1.38.1 + 11 commits`; retagged `v1.38.1` and rebuilt. After a rebuild, verify `IFP logs CET=v1.38.1`.
+- **Rebuild trap:** `cmake <dir>` (reconfigure) regenerates `sdk-overlay/RED4ext/Relocation-inl.hpp` with **Steam rows**. Always rewrite the generated overlay with the Epic rows (expects "30 rows rewritten") before `cmake --build`. Skipping it produced 12 `Attach failed error=-2` and SIGBUS at 3 s. A plain `cmake --build` without reconfigure does not need it.
+- **Metal overlay gaps:** the ImGui Metal backend had no `GetClipboardTextFn`/`SetClipboardTextFn` and never set `ConfigMacOSXBehaviors`, so Cmd+V/C/X/A did nothing. Fixed with NSPasteboard callbacks (`porting/cet/clipboard.patch`). The overlay key is backtick (`VK_OEM_3`); the shipped F11 value had been corrupted by a 15-significant-digit JSON truncation.
+- **Lua API gaps (documented, do not work around blindly):** `Game.AddToInventory` no-ops (its native path resolves through the macOS-unreliable `CGameEngine::Get()->framework->gameInstance`); use `Game.GetTransactionSystem():GiveItemByTDBID(Game.GetPlayer(), TweakDBID("Items.X"), 1)` and `:GiveMoney(Game.GetPlayer(), amount, "money")`. `GetSingleton("PlayerSystem")` is the wrong name (`gamePlayerSystem`/`cpPlayerSystem`). TweakDBID names stay hash-only (no Oodle); `GameOptions` is inert (`CPatches_OptionsInit` gap).
+- **Tracing:** CET `Log`/`LogChannel` hooks install but never receive script calls; plugin `sdk->logger` output never reaches `red4ext/logs`. Script-visible tracing came from Mod Settings' `MacTrace` (`[ms] …` on stdout) and `ModSettings.MacLog(text)`.
+
+### 3.6 Mod Settings
+
+The port's full notes (Windows→macOS substitutions, reconstructed headers, address tables, pad-capture mechanism, deployment) are in `porting/modsettings/README.md`. The cross-cutting lessons:
+
+- **Link blocker:** nine `_tweakxl_*` flat-namespace imports; no installed image exports them; compiled in via `macos/MacVault.cpp` with its own vault id band (`0x7FFB0000`, CET uses `0x7FFA0000`).
+- **Native RTTI needs explicit instantiation.** `RTTI_DEFINE_CLASS` / `RTTI_EXPAND_CLASS` only *describe* a type; without `template struct Red::ClassDefinition<T>;` / `Red::ClassExpansion<T>;` no static registrar is emitted and redscript traps on load. Plus a RedLib portability patch for `CClass::IsEqual(const void*, const void*, uint32_t)` / `Assign(void*, const void*)` on the macOS SDK. The plugin's `RuntimeSettingsVar` must model the game's standalone impl (`userSettings::Var`, vtable `2:0x19fb68`), not the 0x48 script wrapper.
+- **`IType::FromString` ABI mismatch caused a ~95 s first tick.** The SDK declared the Windows `(void* inst, const CString&)`; the game's vtable+0x78 method on macOS takes `(void* inst, const char* text, uint32_t len)`. `x3` was garbage, so the game's FNV-1a loop hashed gigabytes. Fix at the call boundary (`MacTypeFromString.hpp`), used by every FromString call site. First tick 90–99 s → **3.1–3.5 s**; menu ~8 s.
+- **Never call `prop->FromString` for an enum.** `EInputKey::FromString` SIGBUSes (and every mod-added enum did too). Resolve by `GetEnumByScriptName` → int32 if in `valueList`, else `EnumValueByName` (hashList/aliasList), else keep the script default.
+- **`EConfigVarType` off-by-one:** an extra `String=3` shifted `Name` to 4; every keybinding was reported as `IntList` and spawned the wrong selector. Game order: `Bool=0, Int=1, Float=2, Name=3, IntList=4`.
+- **macOS provisioning is not the Windows one.** RED4ext 1.29.1 does not run `scripts->Add`: stage all 16 `.reds` under `r6/scripts/mod_settings` and compile with `scc`. **Never put `packed.reds` in the plugin folder** — its presence makes the plugin delete `r6/scripts/mod_settings`. Archive + `.xl` go to `archive/Mac/mod`.
+- **`Module.reds` generation matters to other mods.** Mods gate listener registration on `@if(ModuleExists("ModSettingsModule"))`. The staged `Module.reds` must be generated from `Module.reds.in`; without it Dark Future, TMC and TWR compiled their "not installed" branch and settings never reached them at runtime. **Every staging of Mod Settings' scripts must include `Module.reds`.**
+- **Script-data dtor:** hash `3993832650` pointed at `1:0x3389d28` (a different virtual dtor) → `1:0x1a51374`. Codeware owns that hash through its cooperative chain, so **MacWall Gateway brokers it** (see `docs/MACWALL.md`). Mod Settings' own macOS dtor hook is **Windows-only** — re-enabling it processes the environment twice.
+- **Bool toggles flipped 10–20 times per click** because on macOS one mouse release reaches `OnRelease` once per input action bound to the button (~20 actions: click, select, use_item, buy_perk, equip_item, world_map_menu_fast_travel …). Fix: `if !e.IsAction(n"click") { return false; }` plus unregister-before-register. Broken toggles had saved `mainSystemEnabled = false`, which is why Dark Future looked dead on an old save.
+- **The packed `settingsSelectorBool` widget uses the game's `SettingsSelectorControllerBool`** — `ModStngsSelectorControllerBool` is dead code. The live fix is `@wrapMethod(SettingsSelectorControllerBool)` (`ModStngsSelectorControllerBoolWrap.reds`).
+- **`updatePolicy`:** `IRuntimeVariable.cpp:70,104` defaults to `ConfirmationRequired`. Planned change to `Immediately` was **dropped** — Apply works and the policy is fine. Don't re-open it.
+- **Pad keybinding capture.** The vanilla capture closure (`1:0x4b91e50`, hash `3729004759`) rewrites pad keys 136–141 to `IK_Escape` (cancel — the row silently reverts) and drops 142–155. A **gated** detour stores the pad key in `g_pendingPadKey`, swaps `*key = IK_Escape` / `*type = 2` so the vanilla carrier delivers, and exposes `ModSettings.ArmPadCapture()` / `TakePendingCaptureKey()`. **Queued delivery:** the first deploy lost the key because the detour cleared it before the closure returned — delivery is a mutex-guarded `DynArray::push_back` (queued, not a direct script call), so pending must survive until `TakePendingCaptureKey()` consumes it. Verified in game: D-pad, triggers, analog stick and face buttons all bind and save (`porting/modsettings/README.md` has the mechanism in full).
+
+### 3.7 MacWall Gateway (the compatibility layer)
+
+The gateway's reference (guards, broker, `macwall.ini`, state files, design principles) is `docs/MACWALL.md`; the layering rationale is § 0 of `docs/WINDOWS_TO_MACOS_PORTING.md`. The hard-won lessons:
+
+- **Why a plugin was needed:** the wardrobe crash is native ink teardown (`InkLogicController_OnUninitialize` releasing a stale `ink::LayerProxy`). Guard/reorder, no-widget-teardown and skip-super **redscript** variants all still crashed. Only a native guard stops it — and one guard covers every mod that hits that path.
+- **Guard ABI:** guard #1's real ABI is two arguments; **a one-argument detour clobbers `x1` and SIGBUSes at startup.** Skipping the whole helper leaves no lock held and no refcount unbalanced (statically proven) — a skip is a listener-registration leak, not a deadlock.
+- **Guard #2's deadlock:** the TWR tab freeze was **cross-thread** — the main thread in `JobHandle_Wait` (`1:0x4aee9b0 → 1:0x4af2618`) waiting for a job that spins on the ink layer's byte lock at `x0+0x108` (`0x80` = taken; observed `0xb0`, 5139/5166 samples in the `wfe` loop). The bounded acquire plus the dead-byte fast path (a byte that is neither `0` nor `0x80` can never be released) turned a freeze into a ~0.5 s stall and then into no stall at all.
+- **A guard that drops events is containment, not a fix:** Virtual Atelier stayed blank until the **root cause** (`AttachWidgetTree` wrong clone → controllers owned by the animation processor) was fixed in the DB; then skips fell to 0.
+- **A guard bug of its own:** a new 12-qword dump called `ProbeReadable(base, 0x60)` into a 16-byte scratch (`mach_vm_read_overwrite` writes `aSize` bytes) → stack overflow, SIGABRT in `__stack_chk_fail`. Fixed with a 256-byte scratch and a size cap. **Diagnostics can crash harder than the bug they investigate.**
+- **Watchdog + App Nap.** A reported "freeze" was not a bug in this toolkit: WindowServer's unified log showed keyboard focus moving to another app; the game backgrounded, its logging stopped, and the `usleep` sample was the unfocused-window throttle. Fix: an `NSProcessInfo` activity assertion held for process lifetime (`disable = no-nap` in `macwall.ini`). **The `frontmost` field is what distinguishes a real hang from a backgrounded game** — never diagnose a freeze from a sample taken while unfocused.
+- **macOS-level input interference is real:** a synchronous KeyDown `CGEventTap` at ~45 ms — the exact profile the upstream `cp2077-macos-input-fix` documents as delaying/dropping input under Game Mode — delays or drops input; a keyboard remapper mapping backtick to a chord collides with the CET overlay key.
+- The reported lag fits the "stale ink object" family (guards #1+#2 reached on objects with garbage fields). The underlying *why* is still unknown.
+
+---
+
+## 4. Mod-by-mod lessons, by failure class
+
+| class | mods (manifest id) | what it taught |
+|---|---|---|
+| **Archive-only** | `preem_scopes`, `skip_intro_logos`, `level_80_cap` (YAML-only) | Zero cost: the mod is an archive (no `.xl` needed) or YAML only. `level_80_cap` was the Batch-1 smoke test; TweakXL's own log was empty on that run, the next run listed the file — absence of a log line is not absence of effect. |
+| **Redscript-only / mixed** | `reset_attributes_always_available`, `all_vanilla_clothes_atelier`, `virtual_atelier`, `immersive_timeskip`, `nca_lite`, `trigger_mode_control`, `dark_future`, `they_will_remember`, `inventory_adjustments_hub`, `always_first_equip`, `extra_iconics` | Single scripts cost nothing. Ordering matters: `virtual_atelier` before its store mods; `trigger_mode_control` before `extra_iconics` (it supplies 7 refs). `immersive_timeskip` uses its author's `ReplaceIngameTimeskip` switch so the hub's Skip Time button opens ITS (Mod Settings could not capture a pad key at the time). `dark_future` needed **no Mac start patch** — it starts from `@wrapMethod(RadialWheelController) OnLateInit`; the earlier `DFMacStartService` / `DFMainSystem` workarounds were removed once the `FromString` ABI bug was fixed. |
+| **TweakXL tweaks** | `level_80_cap`, `extra_iconics`, `combined_cyberware_tweaks`, `unlocked_attachments` | `extra_iconics`: the `attachmentSlot` fix needs `$props: AutoFlats`; a TweakXL error can be **cross-mod**, not 2.5 drift (missing provider = TMC). June-2026 tweaks predating the toolkit are kept and hashed into the manifest. `unlocked_attachments` slots appear on iconics; the physical attach step is an open cosmetic eyeball. |
+| **CET Lua** | `immersive_first_person`, `immersive_third_person`, `native_interactions` (deferred) | IFP was the **first CET Lua mod on this setup** — its overlay window appeared (confirmed in game). Both IFP and ITP ship Windows `.dll`s: listed in `exclude:`; the Lua `pcall`s every native call and degrades to "RED4ext native plugin unavailable". ITP's own `pluginMissingNotice` names the losses (near-camera head fade stays, sprint only toward the camera, Pickup range inert). |
+| **Native DLL = the mod** | `in_world_navigation` | Deferred as a separate port (MIT source, same stack as Mod Settings; MEDIUM ≈ 0.5–1 day static/build + 1–2 boots and in-game gates). Its only live hook hash (`3770693656`, `MinimapContainerController.UpdateGPSPath`) is absent from the DB — must be derived first. |
+| **Compile shims** | `always_first_equip` | Line 1023 calls `TryConsumeNeedFirstEquipDualWield`, defined nowhere and not on `EquipmentBaseTransition` in 2.5.0. `porting/alwaysfirstequip/AlwaysFirstEquipShim.reds` adds it returning `false`, declared as `stage_files` on the manifest entry and staged by `macwall_admit` at `r6/scripts/zz_modkit_compat/` (see `porting/alwaysfirstequip/README.md`). Cost: no forced first-equip when a dual-wield pair forms. |
+| **Root-caused exclusion** | `inventory_adjustments_hub` → `exclude: [r6/scripts/InventoryAdjustmentsHub/modules/darkFutureSupport.reds]` | It wraps `UpdateAllBarsAppearance`, which Dark Future only `@addMethod`s to `BackpackMainGameController` in **another file**. The game-bundled `scc` cannot resolve a `@wrapMethod` of a mod-added method (control probe: wrapping a game-native method on the same class resolves; wrapping any DF-added method fails; declaring the wrapper in DF's module does not help; the `@if(ModuleExists)` guard is not the cause). Cost: backpack needs-bar colour tinting only — DF's own bars still update. |
+| **Quarantine** | `realistic_map_4k` | Map flicker/stutter on this renderer; vanilla is smooth. A 16K replacement is **not** a fix — it increases streaming pressure. Kept out of `archive/Mac/mod`, guarded by a `compat_rules.json` invariant. |
+| **Overlaps, not conflicts** | `nca_lite`, `dark_future`, `they_will_remember`, `immersive_timeskip`, `cyberware_ex`, `equipment_ex` | Static collision scan distinguishes `@replaceMethod` (a real clash) from `@wrapMethod` (compiles; the wrap runs around the replacement — e.g. Always First Equip replaces `HandleWeaponEquip` which TMC only wraps). **Behavioural** overlap is not a file conflict (NCA Lite / DF / TWR all touch ambient AI; TWR tuning overlaps DF and NCA). |
+| **Requirement parsing** | all | Minimum framework versions come from a mod zip's own `r6/config/redsUserHints/*.toml` (`TWEAKXL_12101` = 1.12.1, `CODEWARE_12103` = 1.21.3, `ARCHIVEXL_12808` = 1.28.8) and from CET Lua's `requireCET(...)`. Note EquipmentEx's toml names 1.28.7 for a ref and 1.28.8 for a method → effective min 1.28.8. `requires: null` means **no metadata**, not "no dependency". |
+| **Deferred framework bump** | `cyberware_ex` 1.7.0 (installed 1.5.6), `equipment_ex` 1.3.1 (installed 1.2.9), `native_interactions` 1.1.5 | All-or-nothing campaign: Cyberware-EX needs TweakXL 1.12.1 + Codeware 1.21.3; Equipment-EX needs ArchiveXL 1.28.8 + TweakXL 1.12.2 + Codeware 1.21.4; Native Interactions needs Codeware 1.21.0 + ArchiveXL 1.28.0 + CET 1.38.1 (CET is already there). They also overwrite the same script trees as the installed versions — stage nothing alone. **Never bump a framework mid-batch.** |
+
+---
+
+## 5. Recurring bug classes (the pattern catalog)
+
+### 5.1 ABI shape mismatches on Windows-declared signatures
+Windows SDK headers declare types that do not exist on arm64 macOS. `IType::FromString`: SDK `(void*, const CString&)` vs game `(void*, const char*, uint32_t len)` — a garbage length argument. `EInputKey::FromString` and every mod-added enum `FromString` SIGBUS. Entry-point APIs use `RED4EXT_C_EXPORT`/`RED4EXT_CALL`, not `__declspec`/`WINAPI`. **Detect:** sample the stall or symbolize the fault frame; read the game's *own* call sites (disassembly) for the real shape. **Fix:** a boundary shim (`MacTypeFromString.hpp`) used by every call site — never patch each caller ad hoc. **Never trust a signature without a boot proof.**
+
+### 5.2 Vtable / hard-coded offset errors, and virtual-call fixes
+The raw-input hook read `buffer+8` while the game reads the buffer through virtual `GetInputs()` (`vt+0x10`). `inkWorldLayer` is `0x1B0` on macOS vs SDK `0x1B8`. `GetInputs()` was the single-line fix that made Codeware `Input/Key` fire after the hook had been installed and firing for 8860 calls. **Detect:** compare against the game's own neighbouring code; the hook's hits say whether the entry point is right, not whether the field offsets are. **Fix:** call the accessor the game calls.
+
+### 5.3 Wrong twin / clone functions
+Two byte-identical functions; one has no callers. `AsyncSpawnFromLocal`: rows pointed at `0x4cfbd84` (dead) instead of `0x4cfbc58` (live, called by the ink-layer spawning twins). `AttachWidgetTree`: `0x4c69904` gave every controller the layer's animation processor as owner (`+0x70`) instead of the proxy (`+0x90`). Both were valid `LC_FUNCTION_STARTS` starts and passed `table_lint`. **Detect:** enumerate all callers of the address; a hook with 0 hits despite a live feature path is a twin. **Fix:** `db_fix.py` from `data/db_corrections.json`, then rebuild and resync the installed DB.
+
+### 5.4 RTTI vs ExtraFlats vs runtime schema mismatches
+Three "truths" exist for a TweakDB property: the game's RTTI, TweakXL's `ExtraFlats`/`InheritanceMap`, and the runtime record. `weaponAttachmentSlotID` exists in RTTI only. **Detect:** `tweak_lint.py` (reads all three, reports `UNKNOWN` with a reason, never PASS). **Fix:** `$props: AutoFlats` + explicit `TweakDBID(...)` on the real flat. **Keep a decline log** (`data/compat_rules.json`) with the boot evidence in the reason.
+
+### 5.5 Async and queued delivery assumptions
+"Call returns → handler ran" is false twice: (a) `InkLayer_RegisterListener`/`QueueEvent` dispatch goes through a listener list and events can be dropped by an owner mismatch; (b) the key-binding closure's delivery at `1:0x104b59a58` is a mutex-guarded `DynArray::push_back` — queued. Clearing the hand-off slot in the detour lost the key; the pending value must survive until the consumer takes it. **Rule:** never zero handed-off state at the producer; add an explicit take/clear step at the consumer and disarm there.
+
+### 5.6 Multi-fire input on macOS
+One physical mouse release reaches `OnRelease` once per input action bound to the button (~20 actions). Toggles flipped 10–20 times per click; the last write won at random and persisted `false`. **Fix:** `if !e.IsAction(n"click") { return false; }` plus unregister-before-register. Also relevant to reruns: ITP and Mod Settings both wrap `SettingsSelectorControllerKeyBinding.OnRelease`. **Detect:** trace the handler's action name.
+
+### 5.7 Deadlock classes
+- **Cross-thread:** main thread in `JobHandle::Wait` on a job worker spinning on a byte lock (the TWR tab freeze). **Design of a lock guard:** bounded acquire in ms-napped bursts; on timeout **skip** the operation and let the job finish; make a fresh dead-lock check (byte ∉ {0, 0x80}) skip instantly instead of waiting; log rate-limited; give it an `ini` off-switch.
+- **The lock byte is not a mutex:** the game's release only clears when the byte is exactly `0x80`; anything else is stale/dead forever.
+- **Never conclude a deadlock from a sample alone** — an unfocused game sleeps in `usleep`. Check the watchdog `frontmost=` and the WindowServer log first.
+- **Skip = leak, not lock:** a static full disassembly proved the LayerProxy helper leaves no lock held and no refcount unbalanced when skipped.
+- Upstream precedent worth reading: ArchiveXL's `ExtensionGuard` documents five deadlock-free rules; Codeware's `WidgetBuildingService` ABI hunks (return-vs-outparam `GetLayer`, `SyncComponentHandle`) are an optional deeper fix for the stale-object family.
+
+### 5.8 Engine-only code paths and unsupported gaps
+The game's `Item:Controller` splitting exists behind flag `0x9af3888`, always 0 in 2.5.0 (sync `0x4b06630`, async `0x4b06e7c`, finish `0x4b06a70`). `scripts->Add` is not run by RED4ext 1.29.1. Direct `ArchiveXL::RegisterArchive` traps. CET `AddToInventory`/`GetSingleton`/`GameOptions`/Oodle names are documented gaps, not bugs to hack around. **Rule:** state the gap, use the working path, leave a note.
+
+### 5.9 "Deliberate design of the mod" vs bug
+TMC's swap key appeared inert. Cause: test procedure + config — BurstFix weapons are single-mode **by design**; `overrideTech`/`overrideOthers` had been toggled off; the key shown in Mod Settings is the live `user.ini` value. Confirmed with a `ManualTriggerSwap`-tagged weapon (`Items.SJ_Desert_Snake`). **Rule:** test with the right weapon; check the mod's own design notes before filing a bug; read the live config, not the displayed default.
+
+### 5.10 Cross-file script-compiler limits
+The game-bundled `scc` cannot resolve a `@wrapMethod` of a method that another file `@addMethod`s. It cannot be worked around from redscript without touching the provider mod. **Fix:** declare an `exclude:` in the manifest (the pipeline honours it in `--plan` and deletes a previously staged copy on re-apply) and record the cost. Detect early with a 10-line throwaway wrap probe before a full admission.
+
+### 5.11 OS-level interference
+- **App Nap** after focus loss stopped game logs and looked like a hang → `NSProcessInfo` activity assertion + `frontmost=` in the watchdog.
+- **Game Mode / CGEventTap:** a synchronous KeyDown tap at ~45 ms delays or drops keyboard input. Quit such apps before an input test.
+- **Keyboard remappers** mapping the overlay key (backtick) to a chord; F11 hijacked by macOS.
+- **A boot with the window opening unfocused** (`frontmost=0`) never draws → a test fails for OS reasons, not code; relaunch focused.
+- **Write scripts defensively:** a killed checker can leave the game running; never wrap launch checks in an external `timeout`.
+
+---
+
+## 6. Verification and evidence methodology
+
+### 6.1 Positive evidence rules
+- **A hook installed is not a hook fired.** Count both: `red4ext/logs/hookstats.json` records `installed`, `image_offset`, `hits`; diagnostics print first-hit lines (`[cw] input first non-empty`, `[cw] dispatch …`, `[ms] capture pad key=… generic`). Upstream's `archive-loader` treats "installed but no callbacks" as a distinct outcome — copy that.
+- **A plugin loading is not a feature working.** Require the plugin's own work to appear in its log (hooks attached, natives registered, macros, archive registered, factory loaded, `ProcessScriptData` classes count).
+- **`red4ext_plugin_check` OK only means flags are set**, not that offsets are right. **`HookAttach` is logged before the call.**
+- **A boot is verification, never discovery.** Static gates first; one boot per milestone; an explicit written expectation before each boot.
+- **A tool that says `UNKNOWN`/`SKIP` is worth more than one that guesses.** Never weaken a check to make it pass; a failed acceptance check reported honestly is a valid result.
+
+### 6.2 Tools and what they can and cannot prove
+
+The static gates (`table_lint`, `hook_preflight`, `plugin_loadcheck`, `plugin_triage`, `golden_oracle`,
+`preflight`, `score_candidates`/`sig_scan`) and their exact proof limits are tabulated in
+`docs/WINDOWS_TO_MACOS_PORTING.md` ("Static tooling: what it proves and what it cannot"). The ones
+that concern the mod/admission layer:
+
+| tool | proves | cannot prove |
+|---|---|---|
+| `tools/tweak_lint.py` | YAML refs/properties against game + `ExtraFlats` + zips; `UNKNOWN` with reason | runtime acceptance |
+| `tools/db_fix.py` | correction is evidence-checked, reversible, `expect`-guarded | whether the new address is right (that is the boot's job) |
+| `tools/macwall_admit.py`, `macwall_remove.py` | the whole admission/removal pipeline, verbatim report, status rewrite only on PASS | in-game behaviour |
+| `tools/launch_check.py` | stage reached (`loader → plugins → scripts → window → menu`), timings, sample on a silent load | gameplay |
+| `tools/classify_boot.py` | boot verdict from logs + `.ips` | gameplay |
+
+**Scorer policy:** `score_candidates.py` / `sig_scan.py` are a candidate ranker with tiers for
+review, never an auto-accept path. The 60.8 % leave-one-out is inflated by circularity; a biased
+holdout recovered 4/24; a blind 15-anchor re-derivation got 4 derived, 11 failed and 2
+disagreements (both resolved in the DB's favour).
+
+### 6.3 Sampling, logs, and reading crashes
+- **`/usr/bin/sample <pid> <secs> -file …`**, never bare `sample`.
+- `launch_check.py --sample-after N` samples the main thread while the load is silent — that is how `IType::FromString` was found.
+- `tools/freeze_sampler.sh <launch-log-file>` watches the MacWall watchdog line and samples when `last_hit_ago_ms > 45000`. **It needs the game frontmost to be meaningful** (the whole point of the `frontmost=` field).
+- Read the newest `red4ext/logs/red4ext-*.log`, the plugin logs, and the two-line `.ips` crash report macOS writes — symbolize every frame before theorising.
+- `r6/cache/last_compile.log` can be a stale failed compile; the current log is `r6/logs/redscript_rCURRENT.log`.
+- **Timestamped sessions beat a single log.** A single shared launch log used to be truncated on every launch and lost the lag evidence; now each launch writes its own `macwall-launch-YYYYMMDD-HHMMSS.log` (newest 20 kept). Until a tool is fixed, `| tee <unique-file>` when evidence matters.
+- **A stage-time log is a diagnosis tool:** loader → plugins → scripts → window → menu with seconds since launch tells a slow load from a hang.
+
+### 6.4 Snapshots, rollback, and tool honesty
+- Snapshot before every write; **targeted** by default (`scripts/snapshot.sh --path P …` / `--paths-file`, ~7.5 MB vs ~1.4 GB).
+- **`scripts/restore.sh --snapshot FILE` merges** — delete newly staged files before restoring, or they survive.
+- **Removal must recompile.** The first real `macwall_remove` deleted a `.reds` and flipped the status but never recompiled the blob, so the mod stayed live in game. Now any removal touching `r6/scripts/` recompiles with `scc`; status flips **only after** a successful compile; compile failure = exit 4 + "Inconsistent state" report and a manual recovery recipe.
+- **Admit must write the status it claims.** `macwall_admit` now rewrites `deferred → staged` on PASS only (installed kept, blocked untouched), via the same atomic rewrite module as remove.
+- **Tests must not pin volatile fixtures.** TUI tests derive counts/ratios from rendered rows instead of hard-coding values that change with every run. Offline `--self-test` for every tool that edits the tree.
+- **TUI launch state revalidates against the live process** (`try_wait` + `pgrep` fallback) so quitting the game frees the controls without a restart.
+- **Every report is a claim.** Real misses caught by re-checking: a preflight run claimed 0 FAIL while its own output listed 26; a linter's "40 problems" was one hash in 40 copies of the table; a holdout derivation's premise was false.
+
+---
+
+## 7. Symptom -> first check
+
+| symptom | likely class | first check | fix pattern |
+|---|---|---|---|
+| `SIGKILL (Code Signature Invalid)`, fault in `MacRows`/`memcpy` | patched signed `__TEXT` page | `codesign --verify --strict <dylib>` | `codesign --force --sign - <dylib>` |
+| Startup SIGBUS right after adding a hook/guard | ABI shape (wrong arg count / clobbered register) | disassemble the target's full ABI, count args | match the exact signature (`void(x0,x1)` etc.) |
+| SIGBUS in RTTI/type init, `ldr x9,[x8+0x88]` | wrong DB row / Steam residual | `table_lint` + `hook_preflight`; `image_index.py funcstart` | `db_fix.py` from `data/db_corrections.json` |
+| `SIGSEGV` with `vtable+0xC8 = 0` after a rebuild | old script cache under new plugin / trap stub | check plugin version inside `r6/cache/modded/final.redscripts` | map the real anchor; recompile with `scc` |
+| Plugin won't load: `dlerror` / `Attach failed error=-2` | unresolved symbols, or SDK overlay regenerated with Steam rows | `plugin_loadcheck.py` layer 1; for CET re-check `Relocation-inl.hpp` | compile stand-ins in (`MacVault.cpp`); re-run `patch_cet_overlay.py` before build |
+| Feature silently absent, no crash | hook on dead twin/wrong clone; wrong virtual offset; event dropped by guard | `hookstats.json` hits, caller census, `[cw]`/`[mw]` lines | point the row at the live function; use the virtual accessor |
+| Empty UI list/grid, page loads but no rows | resource-baked `Item:Controller` names have no text; owner mismatch | grep `mac names` line; check `Data/MacNames.txt`; dispatch census | `gen_mac_names.py`; `AttachWidgetTree` row fix |
+| First tick ~95 s, then menu | `IType::FromString` ABI | `launch_check --sample-after`, sample main thread | `MacTypeFromString.hpp` at every call site |
+| Game hangs, process alive, watchdog kills at ~120 s | deadlock vs App Nap | watchdog `frontmost=` + WindowServer log; `freeze_sampler.sh` | if frontmost=0 → App Nap assertion; if frontmost=1 → inspect threads/job wait |
+| Toggle flips many times per click | multi-fire input | trace handler's action name | `IsAction(n"click")` guard + unregister-before-register |
+| Input/Key callbacks never fire though hook fires | buffer read through hardcoded offset | `hookstats` + first non-empty buffer line | virtual `GetInputs()` |
+| Pad keybinding reverts / not captured | vanilla capture closure rewrites/drops pad keys | `[ms] capture pad key=` trace | gated detour + pending key survives until consumed |
+| `[ERROR] Unknown property X` from TweakXL | RTTI vs ExtraFlats schema | `tweak_lint.py`; `compat_rules.json` | `$props: AutoFlats` + `TweakDBID(...)`, not a rename |
+| `scc` `UNRESOLVED_METHOD` on a `@wrapMethod` | cross-file wrap of a mod-added method | grep which file `@addMethod`s it | manifest `exclude:` (or a shim for a missing callee) |
+| `UNRESOLVED_METHOD` for a helper no mod defines | broken compile (mod port bug) | grep the mod + 2.5.0 scripts | `r6/scripts/zz_modkit_compat/` shim; record the cost |
+| Mod still active after removal | script cache not recompiled | grep blob for the mod's symbols | `scc` recompile; status only after success |
+| Every check FAILs only when the window was unfocused | OS: `frontmost=0` | launch log | relaunch focused; no code change |
+| Crash inside a diagnostic probe | buffer/size bug in the probe | read the probe's `ProbeReadable` call vs scratch size | enlarge scratch, cap `aSize` |
+| Game starts, then "attach failures" appear | DB UUID/version mismatch or DB-present unverified rows | `verify.sh`; `red4ext_plugin_check` | match UUID `C2BDBD51…` / 2.5.0; resolve or remove unverified rows; never fake `verified` |
+| One anchor verified-but-wrong crashes a boot | wrong twin / containing function | callers, prologue, vtable slot, RTTI name | revert to honest count; `db_fix.py` with evidence |
+
+---
+
+## 8. Process maxims for the next port
+
+1. **Read the record first; verify the premise before optimising it.** The "111 anchors" plan targeted a gate that did not matter; reading the loader source and `nm`-ing the dylib would have saved a third of the effort. Write the one-sentence premise and prove or disprove it first.
+2. **Runtime is the only oracle; make the loop cheap.** Classify, symbolize every frame, keep a trap-restoring harness, and record symptom → cause → fix for every boot. Static-first, one boot per milestone.
+3. **Snapshot before every write; know your rollback.** Targeted snapshots for small changes; delete newly staged files before restoring a merge; re-sign after any byte patch.
+4. **Admit → lint → stage → boot → verdict.** Every gate has an explicit, written in-game checklist. **An in-game confirmation is the only closed state**; write "not verified" when it is true.
+5. **Keep the manifest the single source of truth** (`mods.yaml`), and make tools write what they claim (admit/remove rewrite status atomically, only after the success condition). Adding a mod should be data, not code.
+6. **Measure first, mod second.** Compute was never the bottleneck; runtime-only feedback and hypothesis count were. 14 crash→cause→fix cycles × 60–100 s per boot is the real cost model.
+7. **Keep a decline log.** `data/compat_rules.json` and `data/db_corrections.json` hold the declined fixes *with their evidence and reason* so nobody re-breaks the tree. A considered non-change is a result.
+8. **Fail closed; refuse the bandaid.** No trap stub (it would have "worked" while silently disabling 8 real hooks), no snap to a containing function, no faked `verified`. An `UNKNOWN` with a reason beats a guess.
+9. **Do not widen a small fix into a big one.** A one-row address fix is one row; a probe is deleted when its gate closes (all the Virtual Atelier diagnostics were retired once VA worked). Dead code that no longer serves an open gate goes away.
+10. **Test with the right weapon / procedure.** TMC "failed" because BurstFix weapons are single-mode by design and two config switches were off. Confirm the test can ever pass before concluding the mod is broken.
+11. **Treat silent failure as a first-class outcome.** Split "hook never installed" from "installed but not firing" in every instrument, and log the first hit so the difference is visible.
+12. **One writer per file; verify every report.** Re-run acceptance, read the artifacts, check what the report omitted; paste failures verbatim. Timebox approaches (2 attempts) and return findings rather than grinding.
+13. **Batch verification.** For code: `cargo check` while editing, one full `cargo test --release` at the end; per-edit full builds caused a timeout. For the game: one boot settles one milestone, not three.
+14. **Record what is not verified** in the same place as what is (the `mods.yaml` notes and the open-items list below). The next reader's trust depends on the record never overstating.
+15. **Prefer platform mechanisms to forks.** Input Loader was ported plugin-less (it merges files; the engine already reads them) instead of reimplementing a DLL. MacWall's guards/rules/broker are one mechanism per class, applied to every mod.
+16. **Write commit messages plain:** what broke, why, what the fix does, what is still open.
+
+---
+
+## 9. Open unknowns and deferred items
+
+- **The lag case (cold-case built, not profiled).** Onset in the dense Kabuki market crowd, persisted across locations, cleared only by restart. Ranked: (1) NCA Lite + They Will Remember crowd-aggression cascade (NCA raises aggression/attitudes, not spawn counts); (2) engine crowd/AI pool saturation via induced mass combat; (3) mod-state leak (TWR's O(n) `NPCDataTable`, no cleanup on `SensorDevice.OnDetach`). Ruled out: thermal, memory pressure/jetsam, App Nap during play, guards. Measurement kit: `/usr/bin/sample` + `powermetrics` + RSS trace + fast-travel-away-while-degraded test; CET fps logger feasible. TweakXL remedy targets: `AIGeneralSettings.ReactionSystem.*`, `PreventionSystem.setup.maxCountPolice*`.
+- **Stale ink objects — root cause unknown.** Guards #1/#2/#3 contain garbage-field ink objects (values like `0x6`, `0xd`, lock byte `0xb0`); why layer objects circulate in that state is open. Optional deeper fixes: upstream Codeware `WidgetBuildingService` ABI hunks (`GetLayer` return-vs-outparam, `SyncComponentHandle`); upstream `App::Destruct` teardown unsoundness (documented on the same RED4ext macOS port, fix disabled upstream because the offset is unproven on 2.5.0).
+- **Framework-bump campaign** (held): Cyberware-EX 1.7.0, Equipment-EX 1.3.1, Native Interactions 1.1.5 — needs TweakXL 1.12.2, ArchiveXL 1.28.8, Codeware 1.21.4 macOS builds verified.
+- **In-World Navigation** native port (MEDIUM) — deferred; its hook hash must be derived.
+- **Unproven / declined rows left on the record:** `InkSpawner_FinishAsyncSpawn 2698985195` (points at never-called twin `0x4aee2c0`), `Memory_PoolScript_vtbl 2:0x581b78` (hypothesis); two fail-closed `0x0` audio rows (`audio::PlayDialogLine`, `SoundComponent::OnStopDialogLine`) in all three plugins; CET's 3 pre-existing code-immediate Steam residuals (`TweakDB_Load` ×2, `PlayerSystem_OnPlayerSpawned`).
+- **Upstream features not ported yet:** ArchiveXL `WorldWidgetLimitPatch`; NTFS-order file sorting; IesRaceFix (startup race); gpuguard FreezeWatch; `hook_preflight` prologue coverage (0/217, 0/157) — no wrong-function detector exists statically.
+- **Mod-level open eyeballs:** `unlocked_attachments` physical scope/muzzle attach; the Options → Controls single-click rebind check (ITP + Mod Settings both wrap `OnRelease`); Mod Settings' `GetVars` C++ return type vs the script's `array<ref<ConfigVar>>`.
+- **Console deferred:** TUI live image rendering / tile view; checked boot not reachable from the UI; media schema mapping beyond `mediaUrls`/`thumbnailUrl`; versions date column (fixture-only, the live `modFile` schema lacks dates).
+- **Environment hazards still present:** synchronous CGEventTaps, a keyboard remap of the overlay key (backtick), the macOS F11 hijack.
+
+---
+
+## 10. Sources and further reading
+
+| topic | file | what it gives you |
+|---|---|---|
+| The Codeware + CET campaign | `docs/JOURNEY.md` | 14 crash→cause→fix cycles (Appendix A), the false 111-anchor premise (§ 2), the cost model (§ 10), tool inventory |
+| Reusable procedure for **any** Windows→macOS plugin | `docs/WINDOWS_TO_MACOS_PORTING.md` | the four plugin classes, the gate rule, three address spaces, build translation, mandatory loop, static-tool limits, pitfalls catalogue (§ 10), port checklist + definition of done (§ 11) |
+| Which layer to fix in (and the case studies) | `docs/WINDOWS_TO_MACOS_PORTING.md` § 0 | layer 0 guards → layer 1 framework ports → layer 1.5 declarative rules → layer 2 the mod; the generic-only rule for guards; five worked cases |
+| MacWall Gateway + the MACWALL console | `docs/MACWALL.md` | guards #1–#3, the script-data broker, `macwall.ini`, watchdog/no-nap, rule engine, admission pipeline, TUI screens, state files, dev commands |
+| Clone-pair analyses | `docs/RE_NOTES.md` | the `AsyncSpawnFromLocal` dead twin and the `AttachWidgetTree` clone: one-instruction difference and caller enumerations |
+| Addresses | `docs/ANCHORS.md` (+ `data/anchors.json`, `data/epic25_db.json`) | every verified anchor with notes; segment convention |
+| Mod Settings port | `porting/modsettings/README.md` | Windows→macOS substitutions, reconstructed headers, address tables, correctness fixes, `Module.reds`, pad-capture mechanism in full |
+| Per-port notes | `porting/codeware/README.md`, `porting/cet/README.md`, `porting/alwaysfirstequip/README.md`, `porting/extraiconics/README.md`, `porting/immersivetimeskip/README.md`, `porting/virtualatelier/README.md` | what each tracked diff/overlay/rule does and how to rebuild or re-apply it |
+| The mod set | `mods.yaml` | per-mod zip, destinations, requirements, flags, `exclude:`, `stage_files:`, in-game gate, notes with the full history; `data/frameworks.json` = installed versions |
+| Compatibility memory | `data/compat_rules.json` | rules, declined rules with evidence, invariants; `tools/macwall_rules.py`, `macwall_reconcile.py` |
+| DB correction memory | `data/db_corrections.json` | audited corrections and declined candidates; `tools/db_fix.py` |
+| Ported source | `porting/codeware/` (+ `codeware-epic25-mac.diff`), `porting/modsettings/`, `porting/cet/clipboard.patch`, `porting/macwall_gateway/`, `porting/alwaysfirstequip/`, `porting/extraiconics/`, `porting/virtualatelier/`, `porting/immersivetimeskip/` | the tracked diffs and overlays that reproduce every build |
+| Scripts | `scripts/verify.sh`, `snapshot.sh`, `restore.sh`, `install_epic.sh`, `boot_test.sh`, `build_modsettings.sh`, `macwall.sh` | the gated entry points |
+| Tools | `tools/` (each docstring encodes its contract and limits) | static gates, admission, navigation, Nexus index/media |
