@@ -44,7 +44,6 @@ live in [data/frameworks.json](data/frameworks.json):
 | Cyber Engine Tweaks | 1.38.1 | [porting/cet/](porting/cet/README.md) — build notes and clipboard patch |
 | Mod Settings | 0.2.30 | [porting/modsettings/](porting/modsettings/README.md) — full macOS port sources, built by `scripts/build_modsettings.sh` |
 | MacWall Gateway | 1.5.1 | [porting/macwall_gateway/](porting/macwall_gateway/) — built from this repo |
-
 | Input Loader | — | no plugin: [tools/input_loader_mac.py](tools/input_loader_mac.py) merges `r6/input/*.xml` fragments into the game's input configs statically |
 
 **Tooling.**
