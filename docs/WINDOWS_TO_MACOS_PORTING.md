@@ -264,10 +264,8 @@ with blue/cyan → soft lavender-white, Active*/accent keys → purple. Unpainta
 literal-colour `buttons_pause_menu.inkstyle` and `common_button.inkstyle`;
 `base_buttons.inkwidget`'s keyboard indicator binds nonexistent `MainColors.MindBlue`.
 
-**Open items:** release bundle rebuild
-(`out/macwall-frameworks-epic25-v0.1.0.zip` is stale: it predates the ArchiveXL port and the
-Codeware R23 build, and RedData/RedFileSystem are not in it); CET `SharedTargetOwner` 2.3.1 RVAs
-and `Query` reporting 1.38.0; dense-crowd lag case; In-World Navigation arm64 DLL port;
+**Open items:** CET `SharedTargetOwner` 2.3.1 RVAs and `Query` reporting 1.38.0; dense-crowd lag case;
+In-World Navigation arm64 DLL port;
 framework-bump campaign (TweakXL 1.12.x / ArchiveXL 1.28.x / Codeware 1.21.4) for Cyberware-EX
 1.7.0, Equipment-EX 1.3.1 and Native Interactions; `RegisterSpots`/`QuestPhase` 2.5 layout
 validation; guard #2 (`attach-controller-lock`) attach path unverified in the latest boots (0

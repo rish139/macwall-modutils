@@ -60,9 +60,15 @@ pinned revisions above, and the local modifications are tracked in this reposito
 `porting/`. Cyber Engine Tweaks is GPL-3.0 and is offered with complete corresponding source — a
 source archive of the patched tree, plus the patches and build notes in `porting/cet/`.
 
-**Release status:** the current bundle `out/macwall-frameworks-epic25-v0.1.0.zip` is stale — it
-predates the ArchiveXL port and the Codeware R23 build, and RedData and RedFileSystem are not in
-it. It must be rebuilt before release.
+**Release status:** the current bundle is `out/macwall-frameworks-epic25-v0.2.0.zip` (GitHub release
+`v0.2.0-frameworks`, built 2026-12-20 from the framework stack installed and verified in game; zip
+sha256 `d2855060743aa81a16afcba935d065d08ca88f02be3517aafb3be238a7f4fc44`). One wrapper folder
+`frameworks-epic25-v0.2.0/`, 74 files including `README.txt` and `SHA256SUMS`: RED4ext 1.29.1
+loader + Epic address database, and the eight frameworks TweakXL 1.11.4, ArchiveXL 1.27.4 (the
+macOS port build), Codeware 1.21.2 (the R23 build), CET 1.38.1, Mod Settings 0.2.30, MacWall
+Gateway 1.5.1, RedData 0.11.1 and RedFileSystem 0.16.1, each framework's licence next to its
+binary. It never ships logs, backups, per-user state or user configs; v0.1.0 is superseded. CET is
+unchanged, so its corresponding-source asset `cet-macos-source-v0.1.0.tar.gz` stays valid as-is.
 
 ## Third-party mods
 

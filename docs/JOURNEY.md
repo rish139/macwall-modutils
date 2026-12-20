@@ -569,14 +569,14 @@ verified anchors: TweakXL 1.11.4, ArchiveXL 1.27.4 (`porting/archivexl/`), Codew
   mods, 36 run with their own files untouched (13 no fixes, 20 framework/port fixes, 3
   installer-side handling only); 6 are changed: `always_first_equip`, `extra_iconics`,
   `immersive_timeskip`, `immersive_first_person`, `immersive_third_person` and
-  `inventory_adjustments_hub` (reasons in README). The release bundle
-  `out/macwall-frameworks-epic25-v0.1.0.zip` is **stale** (predates the ArchiveXL port and the
-  Codeware R23 build; RedData/RedFileSystem are not in it) and must be rebuilt before release.
+  `inventory_adjustments_hub` (reasons in README). The current release bundle
+  `out/macwall-frameworks-epic25-v0.2.0.zip` (built 2026-12-20; RED4ext 1.29.1 with the Epic
+  address database plus the eight frameworks, each licence next to its binary) supersedes v0.1.0.
 
-- **Open items** — release bundle rebuild; CET `SharedTargetOwner` 2.3.1 RVAs and `Query` reporting
-  1.38.0; dense-crowd lag case; In-World Navigation arm64 DLL port; framework-bump campaign (TweakXL
-  1.12.x / ArchiveXL 1.28.x / Codeware 1.21.4) unlocking Cyberware-EX 1.7.0, Equipment-EX 1.3.1 and
-  Native Interactions; `RegisterSpots`/`QuestPhase` 2.5 layout validation; guard #2
+- **Open items** — CET `SharedTargetOwner` 2.3.1 RVAs and `Query` reporting 1.38.0; dense-crowd lag
+  case; In-World Navigation arm64 DLL port; framework-bump campaign (TweakXL 1.12.x / ArchiveXL
+  1.28.x / Codeware 1.21.4) unlocking Cyberware-EX 1.7.0, Equipment-EX 1.3.1 and Native
+  Interactions; `RegisterSpots`/`QuestPhase` 2.5 layout validation; guard #2
   (`attach-controller-lock`) attach path unverified in the latest boots (0 hits/timeouts) — verify
   on a TWR-tab repro (`docs/MACWALL.md`).
 

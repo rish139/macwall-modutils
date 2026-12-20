@@ -7,21 +7,25 @@
 #
 # Bundle layout (zip or directory): red4ext/RED4ext.dylib,
 # red4ext/bin/x64/cyberpunk2077_addresses.json, and red4ext/plugins/<name>/ trees for
-# TweakXL, ArchiveXL, Codeware, cyber_engine_tweaks, mod_settings and macwall_gateway.
+# TweakXL, ArchiveXL, Codeware, cyber_engine_tweaks, mod_settings, macwall_gateway, RedData and
+# RedFileSystem. A SHA256SUMS file at the bundle root, when present, is checked before anything is
+# installed (scripts/build_bundle.sh writes one).
 #
 # Steps: detect game (scripts/detect_epic.sh), gate on CFBundleVersion, fetch the bundle with
 # `gh release download` unless --bundle is given, install the red4ext/ payload with every replaced
 # file backed up under $GAME/_modkit_backup/frameworks-<stamp>/, codesign --verify each installed
 # dylib (ad-hoc FAIL is a warning), and print the framework-stack status block. NEVER touches
-# $GAME/r6/, $GAME/Mods, the launcher or config.ini (install_epic.sh owns those) and never
-# overwrites mod_settings/user.ini. --verify-only does the gate, codesign and status checks only.
+# $GAME/r6/, $GAME/Mods, the launcher or config.ini (install_epic.sh owns those), never installs
+# per-user state (Codeware/Persistent/, cyber_engine_tweaks/mods/) and never overwrites an existing
+# user config (mod_settings/user.ini; CET config.json, bindings.json, layout.ini, persistent.json).
+# --verify-only does the gate, codesign and status checks only.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 EXPECTED_VERSION="5814786"
 BUNDLE_PATTERN="macwall-frameworks-epic25-*.zip"
-BUNDLE_PLUGINS=( TweakXL ArchiveXL Codeware cyber_engine_tweaks mod_settings macwall_gateway )
+BUNDLE_PLUGINS=( TweakXL ArchiveXL Codeware cyber_engine_tweaks mod_settings macwall_gateway RedData RedFileSystem )
 BUNDLE_HINT="download $BUNDLE_PATTERN from the macwall-modutils GitHub Releases page and pass --bundle <path>"
 
 die() {
@@ -150,7 +154,7 @@ else
   fi
 
 
-  # A single wrapper directory inside the bundle (e.g. "frameworks-epic25-v0.1.0/") is unwrapped.
+  # A single wrapper directory inside the bundle (e.g. "frameworks-epic25-v0.2.0/") is unwrapped.
   if [[ ! -d "$PAYLOAD/red4ext" ]]; then
     wrapper=""
     wrapper="$(find "$PAYLOAD" -mindepth 1 -maxdepth 1 -type d | head -1 || true)"
@@ -168,6 +172,15 @@ else
   done
   [[ -z "$missing" ]] || die "bundle layout incomplete (missing:$missing)"
 
+  # --- integrity: bundles from scripts/build_bundle.sh carry SHA256SUMS at the root ---
+  if [[ -f "$PAYLOAD/SHA256SUMS" ]]; then
+    (cd "$PAYLOAD" && shasum -a 256 -c --quiet SHA256SUMS) \
+      || die "bundle checksum mismatch (SHA256SUMS); re-download the bundle"
+    echo "checksums: OK (SHA256SUMS)"
+  else
+    echo "checksums: none in bundle (older bundle); layout checked only"
+  fi
+
   # --- install: backup replaced files, then write the payload under $GAME/red4ext ---
   backed_up=0
   installed=0
@@ -184,11 +197,21 @@ else
       echo "skipped (owned by install_epic.sh): $rel"
       continue
     fi
+    case "$rel" in
+      red4ext/plugins/Codeware/Persistent/*|red4ext/plugins/cyber_engine_tweaks/mods/*)
+        echo "skipped (per-user state, never installed from a bundle): $rel"
+        continue ;;
+    esac
     dst="$GAME/$rel"
-    if [[ "$rel" == "red4ext/plugins/mod_settings/user.ini" && -e "$dst" ]]; then
-      echo "kept (user config, never overwritten): $dst"
-      continue
-    fi
+    case "$rel" in
+      red4ext/plugins/mod_settings/user.ini|red4ext/plugins/cyber_engine_tweaks/config.json|\
+      red4ext/plugins/cyber_engine_tweaks/bindings.json|red4ext/plugins/cyber_engine_tweaks/layout.ini|\
+      red4ext/plugins/cyber_engine_tweaks/persistent.json)
+        if [[ -e "$dst" ]]; then
+          echo "kept (user config, never overwritten): $dst"
+          continue
+        fi ;;
+    esac
     if [[ -e "$dst" ]]; then
       mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
       cp -p "$dst" "$BACKUP_DIR/$rel"

@@ -820,9 +820,9 @@ mods:
       --require-plugin RedFileSystem`: VERDICT PASS (out/launch-hp_activate-verdict.json; menu
       9.0 s, first tick 3.4 s, 38 services, 0 attach failures, no crash markers), no [crash]
       lines. User's r6/storages/HUDPainter/JOK.json kept (user data); DEFAULT.json intact.
-      CONSEQUENCE: the installed Codeware now differs from the release bundle
-      out/macwall-frameworks-epic25-v0.1.0.zip (built from the pre-fix source); the bundle must
-      be rebuilt to carry the fix. CONFIRMED IN GAME 2026-12-19: the user retried activating the
+      CONSEQUENCE: the current release bundle out/macwall-frameworks-epic25-v0.2.0.zip (built
+      2026-12-20) carries the Codeware R23 fix; v0.1.0 is superseded. CONFIRMED IN GAME
+      2026-12-19: the user retried activating the
       saved preset "JOK" and custom HUD colours applied ("ok that works too now with custom hud
       colors!"); JOK.json also survived a full game restart; status flipped staged -> installed.
 

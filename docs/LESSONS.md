@@ -273,8 +273,9 @@ HUD Painter 1.4.1 (`hud_painter`, Nexus 14935) is the first mod to exercise the 
   guard/rule/mod patch; a throwaway probe driving `HudPainterStorage.Get()` →
   `SaveActivePresetName("JOK")` → `PatchCurrentInkStyleResource()` logged
   `[HPActivateProbe] PatchCurrentInkStyleResource returned; active=JOK` in boot `hp_activate`
-  (PASS, 8 frameworks, no crash), probe removed and cache recompiled; the installed Codeware now
-  differs from the release bundle until it is rebuilt — the bundle `out/macwall-frameworks-epic25-v0.1.0.zip` is stale (predates the 2026-12-19 ArchiveXL port and the Codeware R23 build; RedData/RedFileSystem are not in it) and must be rebuilt before release. The user retried the preset activation
+  (PASS, 8 frameworks, no crash), probe removed and cache recompiled; the current release bundle
+  `out/macwall-frameworks-epic25-v0.2.0.zip` (built 2026-12-20) carries the Codeware R23 build,
+  the ArchiveXL port and RedData/RedFileSystem, superseding v0.1.0. The user retried the preset activation
   afterwards and it worked — the saved `JOK` preset applied custom HUD colours in game — confirming
   the fix; the status flipped `staged → installed`.
 - **In-game gate confirmed 2026-12-19 (user):** the HUD Painter entry on the main menu opens; the
@@ -533,7 +534,6 @@ disagreements (both resolved in the DB's favour).
 - **Stale ink objects — root cause unknown.** Guards #1/#2/#3 contain garbage-field ink objects (values like `0x6`, `0xd`, lock byte `0xb0`); why layer objects circulate in that state is open. Optional deeper fixes: upstream Codeware `WidgetBuildingService` ABI hunks (`GetLayer` return-vs-outparam, `SyncComponentHandle`); upstream `App::Destruct` teardown unsoundness (documented on the same RED4ext macOS port, fix disabled upstream because the offset is unproven on 2.5.0).
 - **Framework-bump campaign** (held): TweakXL 1.12.x / ArchiveXL 1.28.x / Codeware 1.21.4 unlocks Cyberware-EX 1.7.0, Equipment-EX 1.3.1, Native Interactions 1.1.5.
 - **In-World Navigation** DLL port (MEDIUM) — deferred; its hook hash must be derived.
-- **Release bundle rebuild:** `out/macwall-frameworks-epic25-v0.1.0.zip` is stale — it predates the 2026-12-19 ArchiveXL port and the Codeware R23 build, and RedData/RedFileSystem are not in it.
 - **CET:** `SharedTargetOwner` 2.3.1 RVAs; `Query` reports 1.38.0.
 - **RegisterSpots / QuestPhase 2.5 layout validation** remains open (both fail-closed off on Apple).
 - **Unproven / declined rows left on the record:** `InkSpawner_FinishAsyncSpawn 2698985195` (points at never-called twin `0x4aee2c0`), `Memory_PoolScript_vtbl 2:0x581b78` (hypothesis); two fail-closed `0x0` audio rows (`audio::PlayDialogLine`, `SoundComponent::OnStopDialogLine`) in all three plugins; CET's 3 pre-existing code-immediate Steam residuals (`TweakDB_Load` ×2, `PlayerSystem_OnPlayerSpawned`).
