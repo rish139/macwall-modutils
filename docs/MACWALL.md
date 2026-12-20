@@ -273,7 +273,7 @@ one stable key/column grid.
 
 ### 0 HERO — landing + launch
 
-- Wordmark `M A C W A L L  –  T U I` (wide-tracked caps, yellow) with a thin dim rule and the faint
+- Wordmark `M A C W A L L` (wide-tracked caps, yellow) with a thin dim rule and the faint
   tagline `epic 2.5 — macos toolkit`, each line placed by computed centring.
 - Three destination cards — OVERVIEW, MODS, NEXUS — with a glyph, name and dim descriptor
   (`system dossier`, `manifest + admission`, `discovery`); focus/hover gets a yellow border

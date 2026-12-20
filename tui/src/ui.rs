@@ -643,7 +643,7 @@ fn draw_hero_screen(f: &mut Frame, app: &App, area: Rect) {
         page.x,
         top,
         page.width,
-        vec![s("M A C W A L L  –  T U I", bold(YELLOW))],
+        vec![s("M A C W A L L", bold(YELLOW))],
     );
     draw_centered_line(
         f,
@@ -5645,7 +5645,7 @@ mod tests {
         let mut app = app_for_repo();
         app.tab = Tab::Hero;
         let text = render(&app, 120, 44).join("\n");
-        assert!(text.contains("M A C W A L L  –  T U I"), "missing hero wordmark");
+        assert!(text.contains("M A C W A L L"), "missing hero wordmark");
         assert!(text.contains("epic 2.5 — macos toolkit"), "missing tagline");
         for label in ["OVERVIEW", "MODS", "NEXUS"] {
             assert!(text.contains(label), "missing card {label}");
@@ -5681,7 +5681,7 @@ mod tests {
             let lines = render_raw(&app, w, h);
             let word = lines
                 .iter()
-                .find(|l| l.contains("M A C W A L L  –  T U I"))
+                .find(|l| l.contains("M A C W A L L"))
                 .unwrap_or_else(|| panic!("{w}x{h}: hero wordmark missing"));
             assert_centered(word, &format!("hero wordmark {w}x{h}"));
             let tag = lines

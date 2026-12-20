@@ -1,49 +1,201 @@
-# MACWALL
+<p align="center">
+  <img src="docs/assets/macwall/banner.svg" alt="MACWALL: epic 2.5 macOS toolkit, 8 frameworks, 42 mods, 36 untouched, 0 attach failures" width="100%">
+</p>
 
-*The macwall-modutils repository — a macOS modding toolkit for Cyberpunk 2077 on the Epic Games Store 2.5.0 build.*
+<p align="center">
+  <a href="#requirements"><img src="https://img.shields.io/badge/macOS-Apple%20Silicon-FCEE0A?style=for-the-badge&logo=apple&logoColor=white&labelColor=0A0C10" alt="macOS on Apple Silicon"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/Cyberpunk%202077-2.5.0%20%C2%B7%20Epic-FCEE0A?style=for-the-badge&labelColor=0A0C10" alt="Cyberpunk 2077 2.5.0, Epic Games Store"></a>
+  <a href="#framework-stack"><img src="https://img.shields.io/badge/frameworks-8%20ported-51E2EA?style=for-the-badge&labelColor=0A0C10" alt="8 frameworks ported"></a>
+  <a href="#mods"><img src="https://img.shields.io/badge/mods-42%20running-85EE9F?style=for-the-badge&labelColor=0A0C10" alt="42 mods running"></a>
+  <a href="https://github.com/rish139/macwall-modutils/releases"><img src="https://img.shields.io/github/v/release/rish139/macwall-modutils?style=for-the-badge&label=bundle&color=AE90E3&labelColor=0A0C10" alt="Latest framework bundle"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-969AA4?style=for-the-badge&labelColor=0A0C10" alt="MIT licence"></a>
+</p>
 
-Built for macOS on Apple Silicon, it ships a native guard plugin (**MacWall Gateway**), framework port sources and patches (ArchiveXL, Mod
-Settings, Codeware, Cyber Engine Tweaks, RedData, RedFileSystem, a plugin-less Input Loader), evidence-gated declarative
-compatibility rules, a manifest-driven admission and verification pipeline, an Epic-specific address
-database with the reverse-engineering tooling that produced it. The repo also includes **MACWALL-TUI**,
-a terminal console over the same state. The core idea is that **Windows mods stay exactly as their
-authors ship them; macOS fixes live in the platform layers below the mod** — guards, framework ports
-and declarative rules ([docs/WINDOWS_TO_MACOS_PORTING.md](docs/WINDOWS_TO_MACOS_PORTING.md) § 0).
+<p align="center">
+  <b>A macOS modding toolkit for Cyberpunk 2077 on the Epic Games Store 2.5.0 build — Apple Silicon.</b><br>
+  <sub>The only public option for the Epic build: every other macOS kit is Steam- or GOG-locked.</sub>
+</p>
 
-## Screenshots
+<p align="center">
+  <a href="#screens">Screens</a> ·
+  <a href="#at-a-glance">At a glance</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#whats-inside">What's inside</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#mods">Mods</a> ·
+  <a href="#documentation">Docs</a>
+</p>
 
-MACWALL-TUI — hero launcher and system overview:
+> [!TIP]
+> **The core idea: Windows mods stay exactly as their authors ship them.** macOS fixes live in the
+> platform layers below the mod — guards, framework ports and declarative rules — never in the mod's
+> own files ([porting philosophy, § 0](docs/WINDOWS_TO_MACOS_PORTING.md)).
 
-| Hero — launch and health checks | Overview — system dossier |
-|---|---|
-| ![MACWALL-TUI hero screen](docs/assets/macwall/macwall-hero.png) | ![MACWALL-TUI overview screen](docs/assets/macwall/macwall-overview.png) |
+MACWALL is the macwall-modutils repository: a native guard plugin (**MacWall Gateway**), framework
+port sources and patches (ArchiveXL, Mod Settings, Codeware, Cyber Engine Tweaks, RedData,
+RedFileSystem and a plugin-less Input Loader), evidence-gated declarative compatibility rules, a
+manifest-driven admission and verification pipeline, and an Epic-specific address database together
+with the reverse-engineering tooling that produced it. On top sits **MACWALL-TUI**, a terminal
+console over the same state.
 
-See [docs/MACWALL.md](docs/MACWALL.md) for every screen, keybinding and developer command.
+## Screens
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/macwall/macwall-hero.png" alt="MACWALL hero page">
+      <p align="center"><b>Hero</b> · launch and health checks</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/macwall/macwall-overview.png" alt="MACWALL overview page">
+      <p align="center"><b>Overview</b> · system dossier, frameworks, recent boots</p>
+    </td>
+  </tr>
+</table>
+
+Every screen, keybinding and developer command is in [docs/MACWALL.md](docs/MACWALL.md).
+
+## At a glance
+
+<table>
+  <tr>
+    <td align="center" width="16%"><h3>8</h3><sub>frameworks<br>ported to arm64</sub></td>
+    <td align="center" width="16%"><h3>42</h3><sub>mods installed<br>and running</sub></td>
+    <td align="center" width="16%"><h3>36</h3><sub>of them untouched,<br>byte for byte</sub></td>
+    <td align="center" width="16%"><h3>0</h3><sub>framework<br>attach failures</sub></td>
+    <td align="center" width="16%"><h3>~8 s</h3><sub>boot to the<br>main menu</sub></td>
+    <td align="center" width="16%"><h3>354</h3><sub>verified anchors<br>of 831 DB entries</sub></td>
+  </tr>
+</table>
+
+## How it works
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'ui-monospace, SFMono-Regular, Menlo, monospace','fontSize':'14px','primaryColor':'#14171D','primaryTextColor':'#E6E8EE','primaryBorderColor':'#FCEE0A','lineColor':'#969AA4','clusterBkg':'#0F1218','clusterBorder':'#464A54','titleColor':'#FCEE0A','edgeLabelBackground':'#0F1218'}}}%%
+flowchart TB
+  subgraph MODS["Windows mods · untouched"]
+    Z["mod zips<br/>redscript · Lua · TweakXL YAML · .archive · .xl"]
+  end
+  subgraph KIT["MACWALL toolkit"]
+    M["mods.yaml<br/>install recipe"] --> A
+    R["compatibility rules<br/>evidence-gated, declined when ungrounded"] --> A
+    A["admission pipeline<br/>path mapping · rules · tweak_lint · input merge · scc · preflight · snapshot"]
+  end
+  subgraph PLAT["macOS platform layer"]
+    F["8 frameworks on arm64<br/>TweakXL · ArchiveXL · Codeware · CET · Mod Settings<br/>RedData · RedFileSystem · MacWall Gateway"]
+    L["RED4ext 1.29.1 loader<br/>Epic address database · 354 verified anchors"]
+    F --> L
+  end
+  G["Cyberpunk 2077 2.5.0 · Epic Games Store · arm64"]
+  Z --> A --> G
+  L --> G
+```
+
+Every fix goes to the lowest layer that can express it, and moves up only when the layer below
+cannot own the problem ([the layers, in full](docs/WINDOWS_TO_MACOS_PORTING.md)):
+
+| | Layer | What it owns | Example |
+|:-:|---|---|---|
+| **0** | MacWall Gateway guards | macOS-only native crashes and deadlocks in engine code, with generic predicates — never mod-specific logic | guard #2 `attach-controller-lock`: ink byte-lock deadlock → skip + log |
+| **1** | Framework ports | the platform gaps every mod depends on: address tables, ABI shapes, enum ordinals, RTTI registration, script provisioning, input merging, archive scope and streaming blocks | ArchiveXL 2.5 `.xl` archive scope and `SlotsReadGuard` |
+| **1.5** | Declarative rules | evidence-gated transforms on a matching mod's staged files, each with an `expect` guard | `file-edit.immersivetimeskip-replace-timeskip` |
+| **2** | The mod itself | only when the mod's code is genuinely broken on 2.5, always declared on its manifest entry — 6 of the 42 mods | `AlwaysFirstEquipShim.reds` compile shim |
+
+## What's inside
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>🛡️ MacWall Gateway 1.5.1</h4>
+      Native arm64 guard plugin built from this repo: three guards for engine crashes, a liveness
+      watchdog, an inter-plugin broker and an admission gateway. Every guard is gated on the game's
+      image UUID.<br><sub><a href="porting/macwall_gateway/">porting/macwall_gateway/</a> ·
+      <a href="docs/MACWALL.md">docs/MACWALL.md</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <h4>🧩 Framework ports</h4>
+      Sources, patches and notes for the stack: a tracked ArchiveXL macOS 2.5 port, the full Mod
+      Settings overlay, Codeware and CET patches, RedData and RedFileSystem rebuilt from upstream,
+      and a plugin-less Input Loader.<br><sub><a href="porting/">porting/</a> ·
+      <a href="tools/input_loader_mac.py">tools/input_loader_mac.py</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>⚖️ Compatibility rule engine</h4>
+      Evidence-gated rules with applicability predicates and <code>expect</code> guards. A rule that
+      cannot be grounded is recorded as <code>declined</code> with its reason, never guessed.<br>
+      <sub><a href="data/compat_rules.json">data/compat_rules.json</a> ·
+      <code>tools/macwall_rules.py</code> · <code>tools/macwall_reconcile.py</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <h4>📦 Admission and removal pipeline</h4>
+      Path translation, atomic staging, rules, <code>tweak_lint</code>, input merge, <code>scc</code>,
+      preflight, a targeted snapshot, a verbatim report and an atomic status rewrite. Removal
+      snapshots first and recompiles the script cache.<br><sub><code>tools/macwall_admit.py</code> ·
+      <code>tools/macwall_remove.py</code> · <code>tools/manifest_status.py</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>🖥️ MACWALL-TUI console</h4>
+      A Rust + ratatui terminal UI with Hero, Overview, Mods and Nexus pages, driving the same
+      tools: launch, health checks, manifest status, held upgrades and boot history.<br>
+      <sub><a href="tui/">tui/</a> · binary <code>macwall-tui</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <h4>🔎 Read-only Nexus explorer</h4>
+      With an API key: a local index, tier classification, an on-request version probe and an image
+      cache. Nothing is downloaded or installed from Nexus.<br><sub><code>tools/nexus_index.py</code> ·
+      <code>tools/nexus_files.py</code> · <code>tools/nexus_media.py</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>🧭 Epic address database</h4>
+      354 verified anchors of 831 entries, derived for this exact binary, with the reverse-engineering
+      and scoring tools that produced them.<br><sub><a href="data/epic25_db.json">data/epic25_db.json</a> ·
+      <a href="data/anchors.json">data/anchors.json</a> · <a href="docs/ANCHORS.md">docs/ANCHORS.md</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <h4>✅ Static checks and scripts</h4>
+      <code>tweak_lint</code>, <code>table_lint</code>, <code>hook_preflight</code>,
+      <code>plugin_loadcheck</code> and <code>gen_tables</code> orchestrated by <code>preflight.py</code>;
+      install, verify, snapshot, restore and launch scripts gated on the Mach-O UUID and
+      <code>CFBundleVersion</code>.<br><sub><a href="tools/">tools/</a> · <a href="scripts/">scripts/</a></sub>
+    </td>
+  </tr>
+</table>
+
+> [!NOTE]
+> **Deliberately out of scope.** No automatic mod downloads (the Nexus key is for read-only catalog
+> queries; you fetch mods yourself). Windows-native `.dll` payloads are not loaded — they are refused
+> or excluded, and the rest of the mod is free to work. Packed UI widgets are not rewritten: a widget
+> that must use a different controller class needs its archive repacked.
 
 ## Requirements
 
-**Game.** Cyberpunk 2077 from the Epic Games Store, version **2.5.0**, `CFBundleVersion`
-**5814786**, Mach-O UUID **C2BDBD51-5F20-3C93-BBC2-8A0A3C7D36D6**. The install scripts, the address
-database and the gateway's guards are all gated on this exact binary and refuse anything else:
-`scripts/install_epic.sh` exits on a UUID or `CFBundleVersion` mismatch, and MacWall Gateway checks
-the image UUID before attaching any hook.
+> [!IMPORTANT]
+> **One exact game build.** Cyberpunk 2077 from the Epic Games Store, version **2.5.0**,
+> `CFBundleVersion` **5814786**, Mach-O UUID **C2BDBD51-5F20-3C93-BBC2-8A0A3C7D36D6**. The install
+> scripts, the address database and the gateway's guards are all gated on this binary and refuse
+> anything else: `scripts/install_epic.sh` exits on a UUID or `CFBundleVersion` mismatch, and
+> MacWall Gateway checks the image UUID before attaching any hook.
 
 **Platform.** macOS on Apple Silicon (arm64). The native builds target macOS 15.5 as the deployment
 floor.
 
-**Framework stack.** The framework stack ships as a GitHub Release bundle
-(`macwall-frameworks-epic25-*.zip`) built from the pinned upstream revisions listed in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); `scripts/install_frameworks.sh` installs it
-under `$GAME/red4ext/` — it fetches the bundle with `gh`, or takes a manually downloaded bundle
-with `--bundle <path-to-zip-or-dir>`. **The current release bundle is stale**
-(`out/macwall-frameworks-epic25-v0.1.0.zip` predates the ArchiveXL port and the Codeware R23
-build, and RedData/RedFileSystem are not in it); it must be rebuilt before release. This
-repository carries the framework sources, patches and port notes, and building from source
-remains documented in the `porting/*/README.md` files for those who want it. The framework stack
-is RED4ext plus eight frameworks — TweakXL, ArchiveXL, Codeware, CET, Mod Settings, MacWall
-Gateway, RedData and RedFileSystem (the last two are dependency frameworks: JSON/UUID and
-file-I/O natives). The versions this toolkit's manifest, rules and console are pinned against
-live in [data/frameworks.json](data/frameworks.json):
+### Framework stack
+
+The stack ships as a GitHub Release bundle, **`macwall-frameworks-epic25-v0.2.0.zip`** (release
+[`v0.2.0-frameworks`](https://github.com/rish139/macwall-modutils/releases)), built by
+`scripts/build_bundle.sh` from the frameworks installed and verified in game and from the pinned
+upstream revisions in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). It holds RED4ext with the
+Epic address database and the eight frameworks below, each licence next to its binary, plus a
+`SHA256SUMS` file; it never ships logs, backups, per-user state or settings files.
+`scripts/install_frameworks.sh` installs it under `$GAME/red4ext/`. Building from source stays
+documented in the `porting/*/README.md` files. The versions the manifest, rules and console are
+pinned against live in [data/frameworks.json](data/frameworks.json):
 
 | Component | Version | Notes in this repo |
 |---|---|---|
@@ -54,17 +206,18 @@ live in [data/frameworks.json](data/frameworks.json):
 | Cyber Engine Tweaks | 1.38.1 | [porting/cet/](porting/cet/README.md) — build notes and clipboard patch |
 | Mod Settings | 0.2.30 | [porting/modsettings/](porting/modsettings/README.md) — full macOS port sources, built by `scripts/build_modsettings.sh` |
 | MacWall Gateway | 1.5.1 | [porting/macwall_gateway/](porting/macwall_gateway/) — built from this repo |
-| RedData | 0.11.1 | [porting/reddata/](porting/reddata/README.md) — dependency plugin (JSON + UUID natives) rebuilt from upstream source; installed by `scripts/install_epic.sh` |
-| RedFileSystem | 0.16.1 | [porting/redfilesystem/](porting/redfilesystem/README.md) — dependency plugin (file I/O natives) rebuilt from upstream source; installed by `scripts/install_epic.sh` |
+| RedData | 0.11.1 | [porting/reddata/](porting/reddata/README.md) — dependency plugin (JSON + UUID natives) rebuilt from upstream source |
+| RedFileSystem | 0.16.1 | [porting/redfilesystem/](porting/redfilesystem/README.md) — dependency plugin (file-I/O natives) rebuilt from upstream source |
 | Input Loader | — | no plugin: [tools/input_loader_mac.py](tools/input_loader_mac.py) merges `r6/input/*.xml` fragments into the game's input configs statically |
 
-**Tooling.**
+<details>
+<summary><b>Tooling</b> — Python 3, bash, CMake + Ninja, Rust (console only), an optional Nexus key</summary>
 
 - **Python 3** — bash and Python drive everything. Most `tools/*.py` are stdlib-only; extras are
   needed only by specific tools: **PyYAML** for `tools/tweak_lint.py` (`tools/macwall_admit.py`
   uses it when present and falls back to a built-in parser), **numpy** and **capstone** for the
-  dylib stages of `tools/preflight.py` (via `tools/hook_preflight.py`), `numpy` +
-  `msgpack` for `tools/image_index.py`.
+  dylib stages of `tools/preflight.py` (via `tools/hook_preflight.py`), `numpy` + `msgpack` for
+  `tools/image_index.py`.
 - **bash** and the macOS developer tools (`dwarfdump`, `codesign`, `PlistBuddy`) for the install,
   snapshot, restore and verify scripts.
 - **CMake (≥ 3.24), Ninja and Apple clang** to build MacWall Gateway, plus the macOS RED4ext SDK
@@ -76,20 +229,206 @@ live in [data/frameworks.json](data/frameworks.json):
   environment, in the gitignored `.nexus.env` in the repo, or in `~/.config/nexus.env`. The key is
   never printed, and nothing installs from Nexus.
 
-## Status
+</details>
 
-### Installed and working (44 entries: 42 mods + 2 dependency frameworks)
+## Quick start
 
-The manifest [mods.yaml](mods.yaml) holds 47 entries: **44 `installed`** — 42 mods plus the 2
-dependency framework plugins (RedData and RedFileSystem, listed in the framework stack above) —
-**0 `staged`**, and **3 `deferred`**. Status vocabulary is only `installed`, `staged`,
-`deferred`. The MACWALL-TUI console hides the 2 dependency frameworks and presents **45 mods:
-42 installed · 3 deferred**. Cyberware-EX (1.5.6) and Equipment-EX (1.2.9) are `installed`
-entries; their newer zips (1.7.0 and 1.3.1) declare framework minimums above the installed stack
-and are held upgrades — the console keeps proposing the upgrades, which is neither a blocker nor
-a deferral. Every installed mod's in-game verification gate and its recorded result live on its
-own manifest entry. Native Settings UI is a CET Lua library installed as a mod entry, not a
-RED4ext plugin: the eight plugin frameworks in `data/frameworks.json` are unchanged.
+**1 · Prepare the game.** Detect the Epic install, gate the build, install the address database,
+config and the modded launcher, and report the framework-stack status.
+
+```bash
+git clone https://github.com/rish139/macwall-modutils.git
+cd macwall-modutils
+./scripts/install_epic.sh
+```
+
+<details>
+<summary>What <code>install_epic.sh</code> does and never does</summary>
+
+It finds the game through `scripts/detect_epic.sh`; pass a path as an argument or set
+`GAME_DIR=/path/to/Cyberpunk2077` to override. It refuses a different build, backs up every file it
+replaces under `$GAME/_modkit_backup/`, and never writes `r6/cache/final.redscripts`.
+`--verify-only` runs every check with no writes. It does not install the framework stack: it reports
+which of its components it found under `$GAME/red4ext/` (loader, TweakXL, ArchiveXL, Codeware, CET,
+Mod Settings), and installs MacWall Gateway when that has been built.
+
+</details>
+
+**2 · Install the framework stack** from the latest GitHub Release (via `gh`), or pass
+`--bundle <path>` for a manual download.
+
+```bash
+./scripts/install_frameworks.sh
+```
+
+<details>
+<summary>What <code>install_frameworks.sh</code> checks, keeps and skips</summary>
+
+It gates the same build, requires all eight framework folders in the bundle, and checks the bundle's
+`SHA256SUMS` before writing anything (a mismatch stops the install). It installs the payload under
+`$GAME/red4ext/`, backs up every file it replaces under `$GAME/_modkit_backup/frameworks-<stamp>/`,
+never installs per-user state (`Codeware/Persistent/`, CET `mods/`), and keeps your existing
+settings files (`mod_settings/user.ini`; CET `config.json`, `bindings.json`, `layout.ini`,
+`persistent.json`). It never touches `r6/`, `Mods`, the launcher or `config.ini`. `--verify-only`
+runs the gate, `codesign --verify` and the stack status check with no writes.
+`./scripts/build_bundle.sh <version>` rebuilds a bundle from an installed stack.
+
+</details>
+
+**3 · Build MacWall Gateway** (needs the macOS RED4ext SDK headers in `upstream/RED4ext.SDK-macos`).
+
+```bash
+cmake -S porting/macwall_gateway -B out/macwall-gateway-build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build out/macwall-gateway-build
+codesign --force --sign - out/macwall-gateway-build/macwall_gateway.dylib
+./scripts/install_epic.sh          # re-run to install the built dylib into red4ext/plugins/macwall_gateway/
+```
+
+**4 · Add a mod.** Put its zip in `zips/` (repo-local, gitignored), `~/Downloads`, or a directory
+named by `ZIPS_DIR`, then plan and apply it by manifest id.
+
+```bash
+python3 tools/macwall_admit.py --list
+python3 tools/macwall_admit.py --plan always_first_equip
+python3 tools/macwall_admit.py --apply always_first_equip
+python3 tools/macwall_admit.py --zip ~/Downloads/SomeMod-1234-1-0.zip --apply <manifest-id>
+python3 tools/macwall_admit.py --apply <manifest-id> --boot   # also print the manual boot/classify commands
+```
+
+`--apply` snapshots first (targeted by default: only the paths it writes), stages atomically, runs
+the compatibility rules, `tweak_lint`, the input merge, `scc` and preflight, and writes a verbatim
+report. It never launches the game.
+
+**5 · Check the install and the rule set.**
+
+```bash
+python3 tools/macwall_reconcile.py --check
+./scripts/verify.sh
+```
+
+`verify.sh` is read-only: binary UUID, address-DB counts, the eight frameworks with `codesign --verify`,
+and the modded script cache. `r6/cache/modded/final.redscripts` is produced by the first `--apply`
+of an `scc: true` mod — the vanilla blob is never touched — and `verify.sh` reports it as MISSING
+until then.
+
+**6 · Open the console.**
+
+```bash
+./scripts/macwall.sh               # builds tui/target/release/macwall-tui when missing or stale, then runs it
+./tui/target/release/macwall-tui --help
+```
+
+**7 · Remove a mod, or roll back.**
+
+```bash
+python3 tools/macwall_remove.py --id reset_attributes_always_available --dry-run
+python3 tools/macwall_remove.py --id reset_attributes_always_available
+./scripts/snapshot.sh                                      # full offline snapshot -> out/snapshots/
+./scripts/snapshot.sh --path r6/scripts --path r6/tweaks   # targeted snapshot of named paths
+./scripts/restore.sh --snapshot out/snapshots/<file>.tar.gz
+```
+
+`macwall_remove.py` snapshots the destinations it is about to delete, removes the recorded files,
+prunes emptied mod directories, recompiles the script cache when `r6/scripts` is touched, and flips
+the manifest status only after a successful compile. Launches: `$GAME/launch_epic_modded.sh` for the
+modded stack, `./scripts/launch_epic_vanilla.sh` for the store's vanilla launch (`--direct` execs
+the local binary unmodded).
+
+## Mods
+
+The manifest [mods.yaml](mods.yaml) holds **47 entries: 44 `installed`** — 42 mods plus the 2
+dependency framework plugins (RedData and RedFileSystem) — **0 `staged` and 3 `deferred`**. The
+status vocabulary is only `installed`, `staged` and `deferred`. The console hides the 2 dependency
+frameworks and presents **45 mods: 42 installed · 3 deferred**. Every installed mod's in-game
+verification gate and its recorded result live on its own manifest entry.
+
+<table>
+  <tr>
+    <td valign="top" width="33%">
+      Deceptious-family mod 10<br>All Vanilla Clothes Atelier Store<br>Always First Equip ◆<br>Deceptious-family mod 08<br>Californication<br>Christmaspunk 2077 - Icy Frost<br>Combined Cyberware<br>Cyberware-EX<br>Dark Future<br>Deceptious Quest Core<br>Deceptious Quest Core Utilities and Settings<br>Encore<br>Equipment-EX<br>Extra Iconics ◆
+    </td>
+    <td valign="top" width="33%">
+      Faster Checkpoints<br>Hot Fuzz<br>HUD Painter<br>Immersive First Person ◆<br>Immersive Third Person - Best Of Both Worlds V2 ◆<br>Immersive Timeskip ◆<br>Inventory Adjustments Hub ◆<br>Deceptious-family mod 02<br>Level 80 CAP<br>Native Settings UI<br>Night City Alive - Lite (Standard Density)<br>Deceptious-family mod 09<br>Deceptious-family mod 11<br>Preem Scopes
+    </td>
+    <td valign="top" width="33%">
+      Deceptious-family mod 05<br>Deceptious-family mod 06<br>ResetAttributesAlwaysAvailable<br>Deceptious-family mod 07<br>Deceptious-family mod 04<br>Deceptious-family mod 01<br>Deceptious-family mod 03<br>Skip Intro Logos<br>They Will Remember<br>Trigger Mode Control<br>Unlocked Attachments<br>VanillaPlus Series - AutoDrive Unleashed<br>Virtual Atelier<br>Weeee (New H10 Exit)
+    </td>
+  </tr>
+</table>
+
+<sub>◆ changed by a declared fix (6 mods). Every other mod runs with its own files untouched.</sub>
+
+### How the set installs
+
+- **36 of the 42 installed mods run with their own files untouched, byte for byte** — 13 need no
+  fixes, 20 needed our framework/port fixes, and 3 needed installer-side handling only
+  (`dark_future` and `trigger_mode_control`: input XML merge; `icy_frost`: FOMOD option pick).
+  Nothing is hand-patched and no zip is repacked.
+- **6 installed mods are changed**: `always_first_equip` (added compile shim script),
+  `extra_iconics` (one YAML rewritten by the compat rule), `immersive_timeskip` (one
+  `Config.reds` line flipped by rule), `immersive_first_person` and `immersive_third_person`
+  (Windows DLLs excluded; optional native features absent), and `inventory_adjustments_hub`
+  (optional `darkFutureSupport.reds` excluded).
+- **The 2 dependency framework plugins** (`red_data`, `red_file_system`) have their Windows DLL
+  replaced by the arm64 dylibs built from upstream source in `porting/reddata/` and
+  `porting/redfilesystem/`; their script files are the authors' own.
+- **FOMOD zips are selected in the manifest, not repacked**: `pick:` lists the top-level option
+  folders to stage (`00 Theme/` + `01 Dark Background/` is how Icy Frost 1.1.5 is installed); the
+  prefix is stripped before the normal mapping contract, everything else (unchosen options,
+  `fomod/` metadata, screenshots) is skipped, and the zip stays unmodified.
+- **Two entries ship TweakXL YAML only** (Combined Cyberware and Unlocked Attachments) and were
+  installed before the manifest existed; their `zip:` is null, so pass `--zip <path>` when
+  re-admitting them.
+- **HUD Painter**'s zip is untouched and it needs no repo-owned script; it relies on the
+  framework/port fixes (Codeware names + state persistence, RedData, RedFileSystem) and ships the
+  new `FROST WHITE PURPLE` preset (`porting/hudpainter/`, `r6/storages/HUDPainter/`). The
+  importer fix was retired 2026-12-20 after an A/B test showed no visible difference at boot; it
+  is archived in `porting/hudpainter/archive/`.
+
+Windows-native `.dll` payloads are refused by the pipeline's path mapping or excluded per entry;
+where that costs something, the cost is written on the manifest entry rather than hidden.
+
+<details>
+<summary><b>Recorded caveats</b> — the mods with a known limit or install note, and why</summary>
+
+- **Cyberware-EX / Equipment-EX** — 1.5.6 and 1.2.9 are installed and working; the 1.7.0 / 1.3.1
+  zips declare framework minimums above the installed stack (TweakXL 1.12.x, Codeware 1.21.3+,
+  ArchiveXL 1.28.8) and are held for a combined framework-upgrade pass. The console keeps
+  proposing those upgrades; they are not a blocker and not deferred.
+- **Deceptious-family mods** — all 15 were confirmed working in game on 2026-12-19; the 19 entries
+  admitted in the two batches that day (Native Settings UI, Deceptious Quest Core, DQC Utilities
+  and the 16 Deceptious addons) are installed.
+- **Always First Equip** — a declared compile shim (`porting/alwaysfirstequip/AlwaysFirstEquipShim.reds`)
+  staged by the pipeline supplies the one method the mod's script calls that game 2.5.0 does not
+  define; the recorded cost: no forced first-equip when a dual-wield pair forms.
+- **Extra Iconics** — seven of its TweakDB records come from Trigger Mode Control (stage the two
+  together); a declared rule rewrites four YAML nodes at admit time.
+- **Immersive First Person / Immersive Third Person** — the Windows DLLs are excluded; the Lua
+  and script parts work, so live height adjustment, near-camera head fade, sprint direction and
+  the pickup-range slider are the unavailable parts.
+- **Immersive Timeskip** — a declared rule flips the author's own config switch so the hub Wait
+  button opens the mod's menu.
+- **Inventory Adjustments Hub** — `darkFutureSupport.reds` is excluded (a compiler cross-file
+  limit), so Dark Future's backpack needs-bar tinting is lost; the rest of the mod is active.
+- **HUD Painter** — runs with no repo-owned script. Importing styles copy resolved
+  `MainColors.*` values when compiled and never refresh them, so a preset change through Apply
+  reaches them only after a restart (the next launch applies the active preset fully at boot).
+  A new `FROST WHITE PURPLE` preset ships in `porting/hudpainter/` and `r6/storages/HUDPainter/`;
+  literal-colour `buttons_pause_menu.inkstyle`/`common_button.inkstyle` and
+  `base_buttons.inkwidget`'s nonexistent `MainColors.MindBlue` stay unpaintable.
+- **Native Settings UI** — a CET Lua library installed as a mod entry, not a RED4ext plugin: the
+  eight plugin frameworks in `data/frameworks.json` are unchanged.
+- **Unlocked Attachments** — targets ranged-weapon blueprints only; a katana taking no attachments
+  is expected behaviour.
+- **All Vanilla Clothes Atelier Store** — an atelier store built on Virtual Atelier; stage it after
+  `virtual_atelier`.
+- **They Will Remember** — hub menu, kill counts and district messaging verified; the
+  hostile-district warning row was not reachable on the recorded save.
+
+</details>
+
+<details>
+<summary><b>Full table</b> — all 42 installed mods with manifest ids and versions</summary>
 
 | Mod | Manifest id | Version |
 |---|---|---|
@@ -136,39 +475,7 @@ RED4ext plugin: the eight plugin frameworks in `data/frameworks.json` are unchan
 | Virtual Atelier | `virtual_atelier` | 1.6.4 |
 | Weeee (New H10 Exit) | `weeee_new_h10_exit` | 2.0.5 |
 
-Where a mod has a real caveat, it is recorded on the manifest entry as a fact:
-
-- **Cyberware-EX / Equipment-EX** — 1.5.6 and 1.2.9 are installed and working; the 1.7.0 / 1.3.1
-  zips declare framework minimums above the installed stack (TweakXL 1.12.x, Codeware 1.21.3+,
-  ArchiveXL 1.28.8) and are held for a combined framework-upgrade pass. The console keeps
-  proposing those upgrades; they are not a blocker and not deferred.
-- **Deceptious-family mods** — all 15 were confirmed working in game on 2026-12-19; the 19 entries
-  admitted in the two batches that day (Native Settings UI, Deceptious Quest Core, DQC Utilities
-  and the 16 Deceptious addons) are installed.
-- **Always First Equip** — a declared compile shim (`porting/alwaysfirstequip/AlwaysFirstEquipShim.reds`)
-  staged by the pipeline supplies the one method the mod's script calls that game 2.5.0 does not
-  define; the recorded cost: no forced first-equip when a dual-wield pair forms.
-- **Extra Iconics** — seven of its TweakDB records come from Trigger Mode Control (stage the two
-  together); a declared rule rewrites four YAML nodes at admit time.
-- **Immersive First Person / Immersive Third Person** — the Windows DLLs are excluded; the Lua
-  and script parts work, so live height adjustment, near-camera head fade, sprint direction and
-  the pickup-range slider are the unavailable parts.
-- **Immersive Timeskip** — a declared rule flips the author's own config switch so the hub Wait
-  button opens the mod's menu.
-- **Inventory Adjustments Hub** — `darkFutureSupport.reds` is excluded (a compiler cross-file
-  limit), so Dark Future's backpack needs-bar tinting is lost; the rest of the mod is active.
-- **HUD Painter** — runs with no repo-owned script. Importing styles copy resolved
-  `MainColors.*` values when compiled and never refresh them, so a preset change through Apply
-  reaches them only after a restart (the next launch applies the active preset fully at boot).
-  A new `FROST WHITE PURPLE` preset ships in `porting/hudpainter/` and `r6/storages/HUDPainter/`;
-  literal-colour `buttons_pause_menu.inkstyle`/`common_button.inkstyle` and
-  `base_buttons.inkwidget`'s nonexistent `MainColors.MindBlue` stay unpaintable.
-- **Unlocked Attachments** — targets ranged-weapon blueprints only; a katana
-  taking no attachments is expected behaviour.
-- **All Vanilla Clothes Atelier Store** — an atelier store built on Virtual Atelier; stage it after
-  `virtual_atelier`.
-- **They Will Remember** — hub menu, kill counts and district messaging verified; the
-  hostile-district warning row was not reachable on the recorded save.
+</details>
 
 ### Deferred — not installed (3)
 
@@ -177,189 +484,6 @@ Where a mod has a real caveat, it is recorded on the manifest entry as a fact:
 | In-World Navigation | `in_world_navigation` | 0.1.25 | the Windows DLL draws the route arrows and its redscript declares the DLL's natives — needs an arm64 port first |
 | Native Interactions Framework | `native_interactions` | 1.1.5 | declares ArchiveXL 1.28.0 and CET 1.38.1 minimums (installed ArchiveXL is 1.27.4) and assumes `entSpawner` is installed |
 | Realistic Map 4K | `realistic_map_4k` | 1.0.0 | map flicker and stutter on this Mac renderer while the vanilla map stays smooth; the archive is kept aside, and a 16K variant is not a fix |
-
-### How the set installs
-
-- **36 of the 42 installed mods run with their own files untouched, byte for byte** — 13 need no
-  fixes, 20 needed our framework/port fixes, and 3 needed installer-side handling only
-  (`dark_future` and `trigger_mode_control`: input XML merge; `icy_frost`: FOMOD option pick).
-  Nothing is hand-patched and no zip is repacked.
-- **6 installed mods are changed**: `always_first_equip` (added compile shim script),
-  `extra_iconics` (one YAML rewritten by the compat rule), `immersive_timeskip` (one
-  `Config.reds` line flipped by rule), `immersive_first_person` and `immersive_third_person`
-  (Windows DLLs excluded; optional native features absent), and `inventory_adjustments_hub`
-  (optional `darkFutureSupport.reds` excluded).
-- **The 2 dependency framework plugins** (`red_data`, `red_file_system`) have their Windows DLL
-  replaced by the arm64 dylibs built from upstream source in `porting/reddata/` and
-  `porting/redfilesystem/`; their script files are the authors' own.
-- **FOMOD zips are selected in the manifest, not repacked**: `pick:` lists the top-level option
-  folders to stage (`00 Theme/` + `01 Dark Background/` is how Icy Frost 1.1.5 is installed); the
-  prefix is stripped before the normal mapping contract, everything else (unchosen options,
-  `fomod/` metadata, screenshots) is skipped, and the zip stays unmodified.
-- **Two entries ship TweakXL YAML only** (Combined Cyberware and Unlocked Attachments) and were
-  installed before the manifest existed; their `zip:` is null, so pass `--zip <path>` when
-  re-admitting them.
-- **HUD Painter**'s zip is untouched and it needs no repo-owned script; it relies on the
-  framework/port fixes (Codeware names + state persistence, RedData, RedFileSystem) and ships the
-  new `FROST WHITE PURPLE` preset (`porting/hudpainter/`, `r6/storages/HUDPainter/`). The
-  importer fix was retired 2026-12-20 after an A/B test showed no visible difference at boot; it
-  is archived in `porting/hudpainter/archive/`.
-
-Windows-native `.dll` payloads are refused by the pipeline's path mapping or excluded per entry;
-where that costs something, the cost is written on the manifest entry rather than hidden.
-
-### What the toolkit does
-
-| Part | State | Where |
-|---|---|---|
-| Install / verify / snapshot / restore / launch scripts | working; gated on Mach-O UUID and `CFBundleVersion` | `scripts/` |
-| MacWall Gateway 1.5.1 | source in repo, builds to an arm64 dylib, installed by `scripts/install_epic.sh` when built: three guards, liveness watchdog, inter-plugin broker, admission gateway | [porting/macwall_gateway/](porting/macwall_gateway/) |
-| Compatibility rule engine | working: evidence-gated rules with applicability predicates and `expect` guards, including `declined` decisions with their reasons | [data/compat_rules.json](data/compat_rules.json), `tools/macwall_rules.py`, `tools/macwall_reconcile.py` |
-| Admission / removal pipeline | working: path translation, atomic staging, rules, `tweak_lint`, input merge, `scc`, preflight, targeted snapshot, verbatim report, atomic status rewrite | `tools/macwall_admit.py`, `tools/macwall_remove.py`, `tools/manifest_status.py` |
-| MACWALL-TUI console | working: HERO / OVERVIEW / MODS / NEXUS, driving the existing tools | `tui/` |
-| Read-only Nexus explorer | working with an API key: local index, tier classification, on-request version probe, image cache | `tools/nexus_index.py`, `tools/nexus_files.py`, `tools/nexus_media.py` |
-| Static checks | working: `tweak_lint`, `table_lint`, `hook_preflight`, `plugin_loadcheck`, `gen_tables`, orchestrated by `preflight.py` | `tools/` |
-| Framework ports | sources/patches/notes in repo; binaries installed from the release bundle by `scripts/install_frameworks.sh` or built from the tracked sources/patches: Mod Settings (full overlay + build script), ArchiveXL (tracked macOS 2.5 port in `porting/archivexl/`), Codeware (diff), CET (notes + patch), RedData (JSON/UUID dependency framework plugin, full macOS port in `porting/reddata/`), RedFileSystem (file-I/O dependency framework plugin, full macOS port in `porting/redfilesystem/`), Input Loader (plugin-less Python tool) | `porting/`, `tools/input_loader_mac.py` |
-| Address database | 354 verified anchors of 831 entries, derived for this exact binary, plus the RE and scoring tools | [data/epic25_db.json](data/epic25_db.json), [data/anchors.json](data/anchors.json), `tools/` |
-
-Deliberately out of scope: there is **no automatic mod download** from Nexus (the key is used for
-read-only catalog queries; you fetch mods yourself); **Windows-native `.dll` payloads are not
-loaded** (refused or excluded, with the remaining parts of a mod free to work); **packed UI widgets
-are not rewritten** — a widget that must use a different controller class needs its archive
-repacked.
-
-## Quick start
-
-```bash
-git clone <repository-url> macwall-modutils
-cd macwall-modutils
-
-# 1. Repo-side install: detect the Epic install, gate the build, install address DB,
-#    config and the modded launcher, and report framework-stack status.
-./scripts/install_epic.sh
-```
-
-`install_epic.sh` finds the game through `scripts/detect_epic.sh`; pass a path as an argument or
-set `GAME_DIR=/path/to/Cyberpunk2077` to override. It refuses a different build, backs up every file
-it replaces under `$GAME/_modkit_backup/`, and never writes `r6/cache/final.redscripts`.
-`--verify-only` runs every check with no writes. It does not install the framework stack: it reports
-which of its components it found under `$GAME/red4ext/` (loader, TweakXL, ArchiveXL, Codeware, CET,
-Mod Settings), and installs MacWall Gateway when that has been built.
-
-```bash
-# 2. Install the framework stack: downloads the framework bundle from GitHub Releases
-#    (macwall-frameworks-epic25-*.zip, via gh); pass --bundle <path> for a manual download.
-./scripts/install_frameworks.sh
-```
-
-`install_frameworks.sh` gates the same build, installs the bundle payload under `$GAME/red4ext/`,
-backs up every file it replaces under `$GAME/_modkit_backup/frameworks-<stamp>/`, and never touches
-`r6/`, `Mods`, the launcher or `config.ini` (an existing `mod_settings/user.ini` is kept as-is).
-`--verify-only` runs the gate, `codesign --verify` and the stack status check with no writes.
-
-The current release bundle is stale (`out/macwall-frameworks-epic25-v0.1.0.zip` predates the
-ArchiveXL port and the Codeware R23 build; RedData/RedFileSystem are not in it) and must be
-rebuilt before release.
-
-```bash
-# 3. Build MacWall Gateway (needs the macOS RED4ext SDK headers in upstream/RED4ext.SDK-macos).
-cmake -S porting/macwall_gateway -B out/macwall-gateway-build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build out/macwall-gateway-build
-codesign --force --sign - out/macwall-gateway-build/macwall_gateway.dylib
-./scripts/install_epic.sh          # re-run to install the built dylib into red4ext/plugins/macwall_gateway/
-```
-
-```bash
-# 4. Add a mod. Put its zip in zips/ (repo-local, gitignored), ~/Downloads, or a
-#    directory named by ZIPS_DIR, then plan and apply it by manifest id.
-python3 tools/macwall_admit.py --list
-python3 tools/macwall_admit.py --plan always_first_equip
-python3 tools/macwall_admit.py --apply always_first_equip
-python3 tools/macwall_admit.py --zip ~/Downloads/SomeMod-1234-1-0.zip --apply <manifest-id>
-python3 tools/macwall_admit.py --apply <manifest-id> --boot   # also print the manual boot/classify commands
-```
-
-`--apply` snapshots first (targeted by default: only the paths it writes), stages atomically, runs
-the compatibility rules, `tweak_lint`, the input merge, `scc` and preflight, and writes a verbatim
-report. It never launches the game.
-
-```bash
-# 5. Check the install and the rule set.
-python3 tools/macwall_reconcile.py --check
-./scripts/verify.sh
-```
-
-`verify.sh` is read-only: binary UUID, address-DB counts, the eight frameworks with `codesign --verify`,
-and the modded script cache. `r6/cache/modded/final.redscripts` is produced by the first `--apply`
-of an `scc: true` mod — the vanilla blob is never touched — and `verify.sh` reports it as MISSING
-until then.
-
-```bash
-# 6. Console.
-./scripts/macwall.sh               # builds tui/target/release/macwall-tui when missing or stale, then runs it
-./tui/target/release/macwall-tui --help
-```
-
-```bash
-# 7. Remove a mod, or roll back.
-python3 tools/macwall_remove.py --id reset_attributes_always_available --dry-run
-python3 tools/macwall_remove.py --id reset_attributes_always_available
-./scripts/snapshot.sh                                      # full offline snapshot -> out/snapshots/
-./scripts/snapshot.sh --path r6/scripts --path r6/tweaks   # targeted snapshot of named paths
-./scripts/restore.sh --snapshot out/snapshots/<file>.tar.gz
-```
-
-`macwall_remove.py` snapshots the destinations it is about to delete, removes the recorded files,
-prunes emptied mod directories, recompiles the script cache when `r6/scripts` is touched, and flips
-the manifest status only after a successful compile. Launches: `$GAME/launch_epic_modded.sh` for the
-modded stack, `./scripts/launch_epic_vanilla.sh` for the store's vanilla launch (`--direct` execs
-the local binary unmodded).
-
-## Repository layout
-
-```
-macwall-modutils/
-├── scripts/     install_epic, install_frameworks, detect_epic, verify, snapshot, restore, boot_test,
-│                launch_epic_vanilla, build_modsettings, macwall (console launcher)
-├── tools/       admission + rules (macwall_admit, macwall_reconcile, macwall_remove, macwall_rules,
-│                manifest_status, tweak_lint), static checks (preflight, hook_preflight, table_lint,
-│                plugin_loadcheck, plugin_triage, gen_tables), input merge (input_loader_mac),
-│                boot verdicts (classify_boot, launch_check), Nexus tooling (nexus_index,
-│                nexus_files, nexus_media, nexus_catalog), RE + anchor derivation (armxref, callgraph,
-│                sig_scan, score_candidates, anchor_provenance, export_anchors, gen_mac_names, …)
-├── data/        epic25_db.json + anchors.json (Epic 2.5 address data), compat_rules.json,
-│                frameworks.json (installed framework versions), db_corrections.json,
-│                hash_names.json, re_evidence.json, base/ (Steam 2.5 DBs used as references), backup/
-├── porting/     macwall_gateway/ (guard plugin CMake project), modsettings/ (macOS port overlay),
-│                archivexl/ (macOS 2.5 port + tracked diff), hudpainter/ (preset; retired
-│                importer fix in archive/), codeware/ (diff), cet/ (build notes + patch),
-│                reddata/ + redfilesystem/ (dependency framework plugin ports), alwaysfirstequip/,
-│                extraiconics/, immersivetimeskip/, virtualatelier/ (compat notes and the one shim)
-├── config/      config.ini (red4ext), launch_epic_modded.sh, oracle/test launcher variants
-├── docs/        engineering notes, porting playbook, philosophy, console and gateway reference
-├── tui/         MACWALL-TUI console: Rust + ratatui crate, binary `macwall-tui`
-├── mods.yaml    per-mod manifest: zip, destinations, requires, inputs, scc, rules, excludes,
-│                stage_files, pick (FOMOD option folders), in-game gates, notes
-├── THIRD_PARTY_NOTICES.md
-└── LICENSE
-```
-
-Gitignored and local only: `upstream/` (third-party checkouts the builds need), `out/` (builds,
-reports, snapshots), `zips/` (your mod zips), `cache/` (Nexus cache), `logs/`, `epic/`,
-`tui/target/`, `.nexus.env`, and game-derived binaries (`*.dylib`, `*.archive`, `*.xl`,
-`*.redscripts`).
-
-## Documentation
-
-| Document | What it covers |
-|---|---|
-| [docs/WINDOWS_TO_MACOS_PORTING.md](docs/WINDOWS_TO_MACOS_PORTING.md) | Reusable playbook for porting a Windows RED4ext plugin or framework to the Epic 2.5 arm64 build: recon, address model, Windows→macOS substitutions, the boot loop, pitfalls, checklist and cost model; § 0 is the porting philosophy (fix the layer you own, not the mod) with five case studies |
-| [docs/MACWALL.md](docs/MACWALL.md) | Reference for MacWall Gateway (guards, `macwall.ini`, watchdog, broker, limits) and the MACWALL-TUI console (screens, keys, tiers, state files, developer commands) |
-| [docs/JOURNEY.md](docs/JOURNEY.md) | Engineering history of the Epic 2.5 port: the disproved premise, the crash → cause → fix record, the measured cost model, reproduction steps |
-| [docs/LESSONS.md](docs/LESSONS.md) | Distilled lessons: per-framework findings, the recurring bug-class catalog, verification methodology, a symptom → first-check table |
-| [docs/RE_NOTES.md](docs/RE_NOTES.md) | Reverse-engineering notes on the two ink clone pairs (`InkWidgetLibrary_AsyncSpawnFromLocal`, `InkLayer_AttachWidgetTree`) and the corrected Epic rows |
-| [docs/ANCHORS.md](docs/ANCHORS.md) | Generated table of the 354 verified Epic 2.5.0 anchors: name, hash, segment and offset |
-| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Upstream projects and authors, per-mod credits, related projects surveyed, trademark notice |
 
 ## Honest limits
 
@@ -386,10 +510,8 @@ reports, snapshots), `zips/` (your mod zips), `cache/` (Nexus cache), `logs/`, `
   stay off.
 - **A rule that cannot be grounded is `declined`** with its reason on the record, not guessed.
 
-## Open items
+### Open items
 
-- Release bundle rebuild (`out/macwall-frameworks-epic25-v0.1.0.zip` is stale: it predates the
-  ArchiveXL port and the Codeware R23 build, and RedData/RedFileSystem are not in it).
 - CET: `SharedTargetOwner` 2.3.1 RVAs; `Query` reports 1.38.0.
 - Lag case (dense crowds).
 - In-World Navigation arm64 DLL port.
@@ -399,14 +521,79 @@ reports, snapshots), `zips/` (your mod zips), `cache/` (Nexus cache), `logs/`, `
 - Guard #2 (`attach-controller-lock`): installed hook reports 0 hits/timeouts in the latest boots;
   verify on a TWR-tab repro (`docs/MACWALL.md`).
 
-## Related macOS projects
+## Documentation
 
-Other public macOS Cyberpunk modding projects, as surveyed for reference (details, authors and what
-None of them targets the Epic Games Store build — every kit below is Steam- or GOG-locked, and
-several explicitly refuse Epic builds; macwall-modutils is currently the only public option for
-the Epic build.
-was read for comparison are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); no code from them
-is included here):
+| | Document | What it covers |
+|---|---|---|
+| 🧭 | [Porting playbook](docs/WINDOWS_TO_MACOS_PORTING.md) | Porting a Windows RED4ext plugin or framework to the Epic 2.5 arm64 build: recon, address model, Windows→macOS substitutions, the boot loop, pitfalls, checklist and cost model; § 0 is the porting philosophy (fix the layer you own, not the mod) with five case studies |
+| 🛡️ | [MACWALL reference](docs/MACWALL.md) | MacWall Gateway (guards, `macwall.ini`, watchdog, broker, limits) and the MACWALL-TUI console (screens, keys, tiers, state files, developer commands) |
+| 📜 | [Journey](docs/JOURNEY.md) | Engineering history of the Epic 2.5 port: the disproved premise, the crash → cause → fix record, the measured cost model, reproduction steps |
+| 💡 | [Lessons](docs/LESSONS.md) | Distilled lessons: per-framework findings, the recurring bug-class catalog, verification methodology, a symptom → first-check table |
+| 🔬 | [RE notes](docs/RE_NOTES.md) | Reverse-engineering notes on the two ink clone pairs (`InkWidgetLibrary_AsyncSpawnFromLocal`, `InkLayer_AttachWidgetTree`) and the corrected Epic rows |
+| 📍 | [Anchors](docs/ANCHORS.md) | Generated table of the 354 verified Epic 2.5.0 anchors: name, hash, segment and offset |
+| 🙏 | [Third-party notices](THIRD_PARTY_NOTICES.md) | Upstream projects and authors, per-mod credits, related projects surveyed, trademark notice |
+
+<details>
+<summary><b>Repository layout</b></summary>
+
+```
+macwall-modutils/
+├── scripts/     install_epic, install_frameworks, build_bundle, detect_epic, verify, snapshot,
+│                restore, boot_test, launch_epic_vanilla, build_modsettings, macwall (console launcher)
+├── tools/       admission + rules (macwall_admit, macwall_reconcile, macwall_remove, macwall_rules,
+│                manifest_status, tweak_lint), static checks (preflight, hook_preflight, table_lint,
+│                plugin_loadcheck, plugin_triage, gen_tables), input merge (input_loader_mac),
+│                boot verdicts (classify_boot, launch_check), Nexus tooling (nexus_index,
+│                nexus_files, nexus_media, nexus_catalog), RE + anchor derivation (armxref, callgraph,
+│                sig_scan, score_candidates, anchor_provenance, export_anchors, gen_mac_names, …)
+├── data/        epic25_db.json + anchors.json (Epic 2.5 address data), compat_rules.json,
+│                frameworks.json (installed framework versions), db_corrections.json,
+│                hash_names.json, re_evidence.json, base/ (Steam 2.5 DBs used as references), backup/
+├── porting/     macwall_gateway/ (guard plugin CMake project), modsettings/ (macOS port overlay),
+│                archivexl/ (macOS 2.5 port + tracked diff), hudpainter/ (preset; retired
+│                importer fix in archive/), codeware/ (diff), cet/ (build notes + patch),
+│                reddata/ + redfilesystem/ (dependency framework plugin ports), alwaysfirstequip/,
+│                extraiconics/, immersivetimeskip/, virtualatelier/ (compat notes and the one shim)
+├── config/      config.ini (red4ext), launch_epic_modded.sh, oracle/test launcher variants
+├── docs/        engineering notes, porting playbook, philosophy, console and gateway reference,
+│                assets/ (README banner and console screenshots)
+├── tui/         MACWALL-TUI console: Rust + ratatui crate, binary `macwall-tui`
+├── mods.yaml    per-mod manifest: zip, destinations, requires, inputs, scc, rules, excludes,
+│                stage_files, pick (FOMOD option folders), in-game gates, notes
+├── THIRD_PARTY_NOTICES.md
+└── LICENSE
+```
+
+Gitignored and local only: `upstream/` (third-party checkouts the builds need), `out/` (builds,
+reports, snapshots, release bundles), `zips/` (your mod zips), `cache/` (Nexus cache), `logs/`,
+`epic/`, `tui/target/`, `.nexus.env`, and game-derived binaries (`*.dylib`, `*.archive`, `*.xl`,
+`*.redscripts`).
+
+</details>
+
+## Credits
+
+The frameworks above were only possible to port because of these upstream projects; the exact
+revisions are pinned in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md):
+
+| Project | Pinned revision | Why it mattered |
+|---|---|---|
+| [RED4ext.SDK-macos](https://github.com/jackmaxwil/RED4ext.SDK-macos) / [fentz26 fork, `game-2.5`](https://github.com/fentz26/RED4ext.SDK-macos/tree/game-2.5) | `a9df0f1` / `game-2.5` `64c1cd0` | the macOS SDK forks whose address and RTTI layout is the foundation the Epic 2.5 DB derivation built on |
+| [codeman101/RED4ext-macos](https://github.com/codeman101/RED4ext-macos) | `c6bc501` (v0.3.0) | the 2.5 macOS loader lineage |
+| [codeman101/CyberEngineTweaks](https://github.com/codeman101/CyberEngineTweaks) `macos-upstream` | `b4a0e23` | CET port lineage (GPL-3.0); the patches here live in `porting/cet/` |
+| [codeman101/cp2077-codeware](https://github.com/codeman101/cp2077-codeware) `mac-v1-1.21` | `e58683fb` | the Codeware macOS port that the Epic diff applies to |
+| [fentz26/cp2077-tweak-xl-macos](https://github.com/fentz26/cp2077-tweak-xl-macos) / [fentz26/cp2077-archive-xl-macos](https://github.com/fentz26/cp2077-archive-xl-macos) | `4ba4565` / `033f7ec` | the macOS TweakXL and ArchiveXL builds and address libraries |
+| [jackhumbert/mod_settings](https://github.com/jackhumbert/mod_settings) | v0.2.30 | Mod Settings upstream; the full macOS port is in `porting/modsettings/` |
+| [psiberx/cp2077-codeware](https://github.com/psiberx/cp2077-codeware) / [cp2077-tweak-xl](https://github.com/psiberx/cp2077-tweak-xl) / [cp2077-archive-xl](https://github.com/psiberx/cp2077-archive-xl) | upstream, no hash pinned here | the Windows Codeware, TweakXL and ArchiveXL upstreams that everything above ports |
+| [ysrdevs/nightcity-console-mac](https://github.com/ysrdevs/nightcity-console-mac) | reference only, no hash pinned here | technical notes on 2.5 used during the reverse engineering; its installed framework environment served as validation |
+
+<details>
+<summary><b>Related macOS projects</b> — other public Cyberpunk modding work on macOS, surveyed for reference</summary>
+
+None of these targets the Epic Games Store build — every kit below is Steam- or GOG-locked, and
+several explicitly refuse Epic builds, so macwall-modutils is currently the only public option for
+the Epic build. Details, authors and what was read for comparison are in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); no code from them is included here.
 
 | Project | Target | What it is |
 |---|---|---|
@@ -420,20 +607,7 @@ is included here):
 | [BWMS — Black Wall Mod System](https://github.com/Blackwall-sys/black-wall-mod-system) | Steam 2.5 | Rust-based mod system with its own runtime, an in-game console with live TweakDB editing, and an address-table generator; the installer refuses GOG and Epic builds |
 | [CyPort](https://github.com/Thijs2004/CyPort) | GOG 2.3.1–2.51 (iOS) | iOS-side launcher and mod loader; treats the Epic and Mac App Store builds as untested |
 
-## Upstream projects this build stands on
-
-The frameworks above were only possible to port because of these upstream projects; the exact revisions are pinned in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md):
-
-| Project | Pinned revision | Why it mattered |
-|---|---|---|
-| [RED4ext.SDK-macos](https://github.com/jackmaxwil/RED4ext.SDK-macos) / [fentz26 fork, `game-2.5`](https://github.com/fentz26/RED4ext.SDK-macos/tree/game-2.5) | `a9df0f1` / `game-2.5` `64c1cd0` | the macOS SDK forks whose address and RTTI layout is the foundation the Epic 2.5 DB derivation built on |
-| [codeman101/RED4ext-macos](https://github.com/codeman101/RED4ext-macos) | `c6bc501` (v0.3.0) | the 2.5 macOS loader lineage |
-| [codeman101/CyberEngineTweaks](https://github.com/codeman101/CyberEngineTweaks) `macos-upstream` | `b4a0e23` | CET port lineage (GPL-3.0); the patches here live in `porting/cet/` |
-| [codeman101/cp2077-codeware](https://github.com/codeman101/cp2077-codeware) `mac-v1-1.21` | `e58683fb` | the Codeware macOS port that the Epic diff applies to |
-| [fentz26/cp2077-tweak-xl-macos](https://github.com/fentz26/cp2077-tweak-xl-macos) / [fentz26/cp2077-archive-xl-macos](https://github.com/fentz26/cp2077-archive-xl-macos) | `4ba4565` / `033f7ec` | the macOS TweakXL and ArchiveXL builds and address libraries |
-| [jackhumbert/mod_settings](https://github.com/jackhumbert/mod_settings) | v0.2.30 | Mod Settings upstream; the full macOS port is in `porting/modsettings/` |
-| [psiberx/cp2077-codeware](https://github.com/psiberx/cp2077-codeware) / [cp2077-tweak-xl](https://github.com/psiberx/cp2077-tweak-xl) / [cp2077-archive-xl](https://github.com/psiberx/cp2077-archive-xl) | upstream, no hash pinned here | the Windows Codeware, TweakXL and ArchiveXL upstreams that everything above ports |
-| [ysrdevs/nightcity-console-mac](https://github.com/ysrdevs/nightcity-console-mac) | reference only, no hash pinned here | technical notes on 2.5 used during the reverse engineering; its installed framework environment served as validation |
+</details>
 
 ## License
 
@@ -445,5 +619,7 @@ No third-party mod files are redistributed here. [mods.yaml](mods.yaml) is an in
 name, destination mapping, framework requirements, compatibility rules and in-game gates — and the
 mods themselves come from their authors. No game files are included either.
 
+<p align="center"><sub>
 Cyberpunk 2077 is a trademark of CD PROJEKT S.A. This project is unofficial, is not affiliated with
 or endorsed by CD PROJEKT RED, and ships no game content.
+</sub></p>
