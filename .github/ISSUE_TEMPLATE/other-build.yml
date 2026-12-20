@@ -1,0 +1,58 @@
+name: Other game build
+description: Own Cyberpunk 2077 on Steam, GOG or the Mac App Store and want MACWALL on it?
+title: "[build] <store> <game version>"
+labels: ["other build"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        MACWALL is gated on one executable today, the Epic Games Store 2.5.0 build. Bringing it to another build
+        means deriving that build's address database and re-verifying the stack on it, with the tools run on
+        your own Mac. **Please don't attach or link game files**: the tools read your copy locally and print
+        what is needed.
+  - type: dropdown
+    id: store
+    attributes:
+      label: Store
+      options:
+        - Steam
+        - GOG
+        - Mac App Store
+        - Epic Games Store (another version)
+        - Other (say below)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      placeholder: "2.5.0"
+    validations:
+      required: true
+  - type: input
+    id: bundle
+    attributes:
+      label: CFBundleVersion
+      description: >
+        /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "<game folder>/Cyberpunk2077.app/Contents/Info.plist"
+  - type: input
+    id: uuid
+    attributes:
+      label: Mach-O UUID
+      description: dwarfdump --uuid "<game folder>/Cyberpunk2077.app/Contents/MacOS/Cyberpunk2077"
+  - type: input
+    id: mac
+    attributes:
+      label: Mac and macOS version
+      placeholder: "M2 Pro, macOS 15.5"
+  - type: checkboxes
+    id: help
+    attributes:
+      label: How you can help
+      options:
+        - label: I can run commands and scripts from this repo on my Mac and share their output.
+        - label: I'm happy to test builds in game and report back.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else

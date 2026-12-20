@@ -6,14 +6,14 @@
   <a href="#requirements"><img src="https://img.shields.io/badge/macOS-Apple%20Silicon-FCEE0A?style=for-the-badge&logo=apple&logoColor=white&labelColor=0A0C10" alt="macOS on Apple Silicon"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/Cyberpunk%202077-2.5.0%20%C2%B7%20Epic-FCEE0A?style=for-the-badge&labelColor=0A0C10" alt="Cyberpunk 2077 2.5.0, Epic Games Store"></a>
   <a href="#framework-stack"><img src="https://img.shields.io/badge/frameworks-8%20ported-51E2EA?style=for-the-badge&labelColor=0A0C10" alt="8 frameworks ported"></a>
-  <a href="#mods"><img src="https://img.shields.io/badge/mods-42%20running-85EE9F?style=for-the-badge&labelColor=0A0C10" alt="42 mods running"></a>
+  <a href="#mods"><img src="https://img.shields.io/badge/mods-42%20verified-85EE9F?style=for-the-badge&labelColor=0A0C10" alt="42 mods verified"></a>
   <a href="https://github.com/rish139/macwall-modutils/releases"><img src="https://img.shields.io/github/v/release/rish139/macwall-modutils?style=for-the-badge&label=bundle&color=AE90E3&labelColor=0A0C10" alt="Latest framework bundle"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-969AA4?style=for-the-badge&labelColor=0A0C10" alt="MIT licence"></a>
 </p>
 
 <p align="center">
   <b>A macOS modding toolkit for Cyberpunk 2077 on the Epic Games Store 2.5.0 build — Apple Silicon.</b><br>
-  <sub>The only public option for the Epic build: every other macOS kit is Steam- or GOG-locked.</sub>
+  <sub>Epic build only for now — <a href="#other-game-builds">help bring it to Steam, GOG and the Mac App Store</a>.</sub>
 </p>
 
 <p align="center">
@@ -23,6 +23,7 @@
   <a href="#whats-inside">What's inside</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#mods">Mods</a> ·
+  <a href="#get-involved">Get involved</a> ·
   <a href="#documentation">Docs</a>
 </p>
 
@@ -37,6 +38,11 @@ RedFileSystem and a plugin-less Input Loader), evidence-gated declarative compat
 manifest-driven admission and verification pipeline, and an Epic-specific address database together
 with the reverse-engineering tooling that produced it. On top sits **MACWALL-TUI**, a terminal
 console over the same state.
+
+> [!NOTE]
+> **MACWALL ships no mods.** It ships tools, plus a prebuilt framework stack so a setup is easy to
+> provision. The 42 mods in this README are my own tested set, not a bundle and not a requirement:
+> you choose your mods, download them from their authors, and nothing installs until you apply it.
 
 ## Screens
 
@@ -60,7 +66,7 @@ Every screen, keybinding and developer command is in [docs/MACWALL.md](docs/MACW
 <table>
   <tr>
     <td align="center" width="16%"><h3>8</h3><sub>frameworks<br>ported to arm64</sub></td>
-    <td align="center" width="16%"><h3>42</h3><sub>mods installed<br>and running</sub></td>
+    <td align="center" width="16%"><h3>42</h3><sub>mods verified<br>in game, and counting</sub></td>
     <td align="center" width="16%"><h3>36</h3><sub>of them untouched,<br>byte for byte</sub></td>
     <td align="center" width="16%"><h3>0</h3><sub>framework<br>attach failures</sub></td>
     <td align="center" width="16%"><h3>~8 s</h3><sub>boot to the<br>main menu</sub></td>
@@ -187,15 +193,17 @@ floor.
 
 ### Framework stack
 
-The stack ships as a GitHub Release bundle, **`macwall-frameworks-epic25-v0.2.0.zip`** (release
+The framework stack is the only thing MACWALL distributes, and only so a setup is easy to provision.
+It ships as a GitHub Release bundle, **`macwall-frameworks-epic25-v0.2.0.zip`** (release
 [`v0.2.0-frameworks`](https://github.com/rish139/macwall-modutils/releases)), built by
 `scripts/build_bundle.sh` from the frameworks installed and verified in game and from the pinned
 upstream revisions in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). It holds RED4ext with the
 Epic address database and the eight frameworks below, each licence next to its binary, plus a
 `SHA256SUMS` file; it never ships logs, backups, per-user state or settings files.
-`scripts/install_frameworks.sh` installs it under `$GAME/red4ext/`. Building from source stays
-documented in the `porting/*/README.md` files. The versions the manifest, rules and console are
-pinned against live in [data/frameworks.json](data/frameworks.json):
+`scripts/install_frameworks.sh` installs it under `$GAME/red4ext/`. To build from source instead,
+the frameworks ported here document their builds in the `porting/*/README.md` files, and the rest
+come from the pinned upstream revisions. The versions the manifest, rules and console are pinned
+against live in [data/frameworks.json](data/frameworks.json):
 
 | Component | Version | Notes in this repo |
 |---|---|---|
@@ -336,27 +344,43 @@ the local binary unmodded).
 
 ## Mods
 
+> [!TIP]
+> **This is a known-working list, not a compatibility list.** Every mod here was installed through the
+> pipeline and verified in game on this build. It marks how far testing has reached, not where support
+> ends: many more mods are likely to just work. [Tried one that isn't here? Report it.](#get-involved)
+
+**Your mods, your list.** You don't have to use this set, or any of it. [mods.yaml](mods.yaml) is the
+manifest the tools and the console read; its entries are worked examples, and nothing in it installs
+until you run `tools/macwall_admit.py --apply <id>` with a zip you downloaded yourself. Remove the
+entries you don't want and add your own (the admit and remove tools also take `--config <file>` for a
+separate manifest). No mod files are distributed here.
+
+Most mods need nothing of their own: 36 of these 42 run byte for byte as their authors ship them.
+Adding the 15 Deceptious-family mods and HUD Painter came down to two real pieces of work: finding
+why ArchiveXL's node deletion crashed save loads, and porting RedData and RedFileSystem to arm64
+safely (plus the Codeware name and state fixes behind HUD Painter's presets). Those 16 mods
+themselves needed no changes: one wall Weeee is meant to remove still stands while its slide works,
+and HUD Painter's apparent colour problem turned out not to be real. A mod that is redscript, Lua,
+TweakXL YAML, `.archive` or `.xl` has a good chance of working as shipped; one that carries a
+Windows `.dll` needs an arm64 port first.
+
 The manifest [mods.yaml](mods.yaml) holds **47 entries: 44 `installed`** — 42 mods plus the 2
 dependency framework plugins (RedData and RedFileSystem) — **0 `staged` and 3 `deferred`**. The
 status vocabulary is only `installed`, `staged` and `deferred`. The console hides the 2 dependency
 frameworks and presents **45 mods: 42 installed · 3 deferred**. Every installed mod's in-game
 verification gate and its recorded result live on its own manifest entry.
 
-<table>
-  <tr>
-    <td valign="top" width="33%">
-      Deceptious-family mod 10<br>All Vanilla Clothes Atelier Store<br>Always First Equip ◆<br>Deceptious-family mod 08<br>Californication<br>Christmaspunk 2077 - Icy Frost<br>Combined Cyberware<br>Cyberware-EX<br>Dark Future<br>Deceptious Quest Core<br>Deceptious Quest Core Utilities and Settings<br>Encore<br>Equipment-EX<br>Extra Iconics ◆
-    </td>
-    <td valign="top" width="33%">
-      Faster Checkpoints<br>Hot Fuzz<br>HUD Painter<br>Immersive First Person ◆<br>Immersive Third Person - Best Of Both Worlds V2 ◆<br>Immersive Timeskip ◆<br>Inventory Adjustments Hub ◆<br>Deceptious-family mod 02<br>Level 80 CAP<br>Native Settings UI<br>Night City Alive - Lite (Standard Density)<br>Deceptious-family mod 09<br>Deceptious-family mod 11<br>Preem Scopes
-    </td>
-    <td valign="top" width="33%">
-      Deceptious-family mod 05<br>Deceptious-family mod 06<br>ResetAttributesAlwaysAvailable<br>Deceptious-family mod 07<br>Deceptious-family mod 04<br>Deceptious-family mod 01<br>Deceptious-family mod 03<br>Skip Intro Logos<br>They Will Remember<br>Trigger Mode Control<br>Unlocked Attachments<br>VanillaPlus Series - AutoDrive Unleashed<br>Virtual Atelier<br>Weeee (New H10 Exit)
-    </td>
-  </tr>
-</table>
+| | Category | Verified in game |
+|:-:|---|---|
+| 🗺️ | **Quests & world**<br><sub>17 mods</sub> | [Californication](https://www.nexusmods.com/cyberpunk2077/mods/7833) · [Deceptious Quest Core](https://www.nexusmods.com/cyberpunk2077/mods/7831) · [Deceptious Quest Core Utilities and Settings](https://www.nexusmods.com/cyberpunk2077/mods/24404) · [Encore](https://www.nexusmods.com/cyberpunk2077/mods/8413) · [Hot Fuzz](https://www.nexusmods.com/cyberpunk2077/mods/7832) · [Weeee (New H10 Exit)](https://www.nexusmods.com/cyberpunk2077/mods/22334) · 11 Deceptious-family mods |
+| ⚔️ | **Weapons & cyberware**<br><sub>7 mods</sub> | [Always First Equip](https://www.nexusmods.com/cyberpunk2077/mods/2557) · [Combined Cyberware](https://www.nexusmods.com/cyberpunk2077/mods/9605) · [Cyberware-EX](https://www.nexusmods.com/cyberpunk2077/mods/9429) · [Extra Iconics](https://www.nexusmods.com/cyberpunk2077/mods/15889) · [Preem Scopes](https://www.nexusmods.com/cyberpunk2077/mods/10021) · [Trigger Mode Control](https://www.nexusmods.com/cyberpunk2077/mods/13077) · [Unlocked Attachments](https://www.nexusmods.com/cyberpunk2077/mods/28540) |
+| 🌆 | **Gameplay & world systems**<br><sub>7 mods</sub> | [Dark Future](https://www.nexusmods.com/cyberpunk2077/mods/16300) · [Faster Checkpoints](https://www.nexusmods.com/cyberpunk2077/mods/9724) · [Level 80 CAP](https://www.nexusmods.com/cyberpunk2077/mods/15659) · [Night City Alive - Lite (Standard Density)](https://www.nexusmods.com/cyberpunk2077/mods/10395) · [ResetAttributesAlwaysAvailable](https://www.nexusmods.com/cyberpunk2077/mods/9240) · [They Will Remember](https://www.nexusmods.com/cyberpunk2077/mods/19747) · [VanillaPlus Series - AutoDrive Unleashed](https://www.nexusmods.com/cyberpunk2077/mods/41645) |
+| 🎥 | **Camera & immersion**<br><sub>3 mods</sub> | [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675) · [Immersive Third Person - Best Of Both Worlds V2](https://www.nexusmods.com/cyberpunk2077/mods/32203) · [Immersive Timeskip](https://www.nexusmods.com/cyberpunk2077/mods/5115) |
+| 👗 | **Wardrobe, stores & inventory**<br><sub>4 mods</sub> | [All Vanilla Clothes Atelier Store](https://www.nexusmods.com/cyberpunk2077/mods/5544) · [Equipment-EX](https://www.nexusmods.com/cyberpunk2077/mods/6945) · [Inventory Adjustments Hub](https://www.nexusmods.com/cyberpunk2077/mods/19632) · [Virtual Atelier](https://www.nexusmods.com/cyberpunk2077/mods/2987) |
+| 🎨 | **UI, HUD & visuals**<br><sub>4 mods</sub> | [Christmaspunk 2077 - Icy Frost](https://www.nexusmods.com/cyberpunk2077/mods/40307) · [HUD Painter](https://www.nexusmods.com/cyberpunk2077/mods/14935) · [Native Settings UI](https://www.nexusmods.com/cyberpunk2077/mods/3518) · [Skip Intro Logos](https://www.nexusmods.com/cyberpunk2077/mods/10289) |
 
-<sub>◆ changed by a declared fix (6 mods). Every other mod runs with its own files untouched.</sub>
+<sub>Each name links to the mod's Nexus page. Versions, manifest ids and per-mod caveats are in the
+expandable sections below.</sub>
 
 ### How the set installs
 
@@ -424,6 +448,8 @@ where that costs something, the cost is written on the manifest entry rather tha
   `virtual_atelier`.
 - **They Will Remember** — hub menu, kill counts and district messaging verified; the
   hostile-district warning row was not reachable on the recorded save.
+- **Weeee (New H10 Exit)** — the slide is there and works; one wall the mod is meant to remove still
+  stands on this build (cause not yet traced).
 
 </details>
 
@@ -432,48 +458,38 @@ where that costs something, the cost is written on the manifest entry rather tha
 
 | Mod | Manifest id | Version |
 |---|---|---|
-| Deceptious-family mod 10 | `deceptious_family_10` | 2.0.1 |
-| All Vanilla Clothes Atelier Store | `all_vanilla_clothes_atelier` | 1.0 |
-| Always First Equip | `always_first_equip` | 2.2.3 |
-| Deceptious-family mod 08 | `deceptious_family_08` | 1.3.0 |
-| Californication | `californication` | 3.1.2 |
-| Christmaspunk 2077 - Icy Frost | `icy_frost` | 1.1.5 |
-| Combined Cyberware | `combined_cyberware_tweaks` | 1.0.6 |
-| Cyberware-EX | `cyberware_ex` | 1.5.6 |
-| Dark Future | `dark_future` | 3.0.0 |
-| Deceptious Quest Core | `deceptious_quest_core` | 3.3.3 |
-| Deceptious Quest Core Utilities and Settings | `deceptious_quest_core_utilities` | 1.3.2 |
-| Encore | `encore` | 3.2.2 |
-| Equipment-EX | `equipment_ex` | 1.2.9 |
-| Extra Iconics | `extra_iconics` | 2.3.2 |
-| Faster Checkpoints | `faster_checkpoints` | 1.2.0 |
-| Hot Fuzz | `hot_fuzz` | 3.1.4 |
-| HUD Painter | `hud_painter` | 1.4.1 |
-| Immersive First Person | `immersive_first_person` | 2.2.0 |
-| Immersive Third Person - Best Of Both Worlds V2 | `immersive_third_person` | 2.0.1 |
-| Immersive Timeskip | `immersive_timeskip` | 2.2.3 |
-| Inventory Adjustments Hub | `inventory_adjustments_hub` | 1.5 |
-| Deceptious-family mod 02 | `deceptious_family_02` | 2.4.3 |
-| Level 80 CAP | `level_80_cap` | 1.0.0 |
-| Native Settings UI | `native_settings_ui` | 1.97 |
-| Night City Alive - Lite (Standard Density) | `nca_lite` | 2.3.3 |
-| Deceptious-family mod 09 | `deceptious_family_09` | 1.5.1 |
-| Deceptious-family mod 11 | `deceptious_family_11` | 2.6.4 |
-| Preem Scopes | `preem_scopes` | 0.17.2 |
-| Deceptious-family mod 05 | `deceptious_family_05` | 3.6.0 |
-| Deceptious-family mod 06 | `deceptious_family_06` | 3.5.1 |
-| ResetAttributesAlwaysAvailable | `reset_attributes_always_available` | 1.0.0.8 |
-| Deceptious-family mod 07 | `deceptious_family_07` | 4.0.1 |
-| Deceptious-family mod 04 | `deceptious_family_04` | 2.5.3 |
-| Deceptious-family mod 01 | `deceptious_family_01` | 2.1.0 |
-| Deceptious-family mod 03 | `deceptious_family_03` | 1.0.0 |
-| Skip Intro Logos | `skip_intro_logos` | 2.5 |
-| They Will Remember | `they_will_remember` | 3.1 |
-| Trigger Mode Control | `trigger_mode_control` | 3.0.4 |
-| Unlocked Attachments | `unlocked_attachments` | 1.0.1.8 |
-| VanillaPlus Series - AutoDrive Unleashed | `auto_drive_unleashed` | 1.0.0 |
-| Virtual Atelier | `virtual_atelier` | 1.6.4 |
-| Weeee (New H10 Exit) | `weeee_new_h10_exit` | 2.0.5 |
+| 11 Deceptious-family mods | `deceptious_family_01`–`deceptious_family_11` | — |
+| [All Vanilla Clothes Atelier Store](https://www.nexusmods.com/cyberpunk2077/mods/5544) | `all_vanilla_clothes_atelier` | 1.0 |
+| [Always First Equip](https://www.nexusmods.com/cyberpunk2077/mods/2557) | `always_first_equip` | 2.2.3 |
+| [Californication](https://www.nexusmods.com/cyberpunk2077/mods/7833) | `californication` | 3.1.2 |
+| [Christmaspunk 2077 - Icy Frost](https://www.nexusmods.com/cyberpunk2077/mods/40307) | `icy_frost` | 1.1.5 |
+| [Combined Cyberware](https://www.nexusmods.com/cyberpunk2077/mods/9605) | `combined_cyberware_tweaks` | 1.0.6 |
+| [Cyberware-EX](https://www.nexusmods.com/cyberpunk2077/mods/9429) | `cyberware_ex` | 1.5.6 |
+| [Dark Future](https://www.nexusmods.com/cyberpunk2077/mods/16300) | `dark_future` | 3.0.0 |
+| [Deceptious Quest Core](https://www.nexusmods.com/cyberpunk2077/mods/7831) | `deceptious_quest_core` | 3.3.3 |
+| [Deceptious Quest Core Utilities and Settings](https://www.nexusmods.com/cyberpunk2077/mods/24404) | `deceptious_quest_core_utilities` | 1.3.2 |
+| [Encore](https://www.nexusmods.com/cyberpunk2077/mods/8413) | `encore` | 3.2.2 |
+| [Equipment-EX](https://www.nexusmods.com/cyberpunk2077/mods/6945) | `equipment_ex` | 1.2.9 |
+| [Extra Iconics](https://www.nexusmods.com/cyberpunk2077/mods/15889) | `extra_iconics` | 2.3.2 |
+| [Faster Checkpoints](https://www.nexusmods.com/cyberpunk2077/mods/9724) | `faster_checkpoints` | 1.2.0 |
+| [Hot Fuzz](https://www.nexusmods.com/cyberpunk2077/mods/7832) | `hot_fuzz` | 3.1.4 |
+| [HUD Painter](https://www.nexusmods.com/cyberpunk2077/mods/14935) | `hud_painter` | 1.4.1 |
+| [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675) | `immersive_first_person` | 2.2.0 |
+| [Immersive Third Person - Best Of Both Worlds V2](https://www.nexusmods.com/cyberpunk2077/mods/32203) | `immersive_third_person` | 2.0.1 |
+| [Immersive Timeskip](https://www.nexusmods.com/cyberpunk2077/mods/5115) | `immersive_timeskip` | 2.2.3 |
+| [Inventory Adjustments Hub](https://www.nexusmods.com/cyberpunk2077/mods/19632) | `inventory_adjustments_hub` | 1.5 |
+| [Level 80 CAP](https://www.nexusmods.com/cyberpunk2077/mods/15659) | `level_80_cap` | 1.0.0 |
+| [Native Settings UI](https://www.nexusmods.com/cyberpunk2077/mods/3518) | `native_settings_ui` | 1.97 |
+| [Night City Alive - Lite (Standard Density)](https://www.nexusmods.com/cyberpunk2077/mods/10395) | `nca_lite` | 2.3.3 |
+| [Preem Scopes](https://www.nexusmods.com/cyberpunk2077/mods/10021) | `preem_scopes` | 0.17.2 |
+| [ResetAttributesAlwaysAvailable](https://www.nexusmods.com/cyberpunk2077/mods/9240) | `reset_attributes_always_available` | 1.0.0.8 |
+| [Skip Intro Logos](https://www.nexusmods.com/cyberpunk2077/mods/10289) | `skip_intro_logos` | 2.5 |
+| [They Will Remember](https://www.nexusmods.com/cyberpunk2077/mods/19747) | `they_will_remember` | 3.1 |
+| [Trigger Mode Control](https://www.nexusmods.com/cyberpunk2077/mods/13077) | `trigger_mode_control` | 3.0.4 |
+| [Unlocked Attachments](https://www.nexusmods.com/cyberpunk2077/mods/28540) | `unlocked_attachments` | 1.0.1.8 |
+| [VanillaPlus Series - AutoDrive Unleashed](https://www.nexusmods.com/cyberpunk2077/mods/41645) | `auto_drive_unleashed` | 1.0.0 |
+| [Virtual Atelier](https://www.nexusmods.com/cyberpunk2077/mods/2987) | `virtual_atelier` | 1.6.4 |
+| [Weeee (New H10 Exit)](https://www.nexusmods.com/cyberpunk2077/mods/22334) | `weeee_new_h10_exit` | 2.0.5 |
 
 </details>
 
@@ -481,9 +497,53 @@ where that costs something, the cost is written on the manifest entry rather tha
 
 | Mod | Manifest id | Version | Why |
 |---|---|---|---|
-| In-World Navigation | `in_world_navigation` | 0.1.25 | the Windows DLL draws the route arrows and its redscript declares the DLL's natives — needs an arm64 port first |
-| Native Interactions Framework | `native_interactions` | 1.1.5 | declares ArchiveXL 1.28.0 and CET 1.38.1 minimums (installed ArchiveXL is 1.27.4) and assumes `entSpawner` is installed |
-| Realistic Map 4K | `realistic_map_4k` | 1.0.0 | map flicker and stutter on this Mac renderer while the vanilla map stays smooth; the archive is kept aside, and a 16K variant is not a fix |
+| [In-World Navigation](https://www.nexusmods.com/cyberpunk2077/mods/4583) | `in_world_navigation` | 0.1.25 | the Windows DLL draws the route arrows and its redscript declares the DLL's natives — needs an arm64 port first |
+| [Native Interactions Framework](https://www.nexusmods.com/cyberpunk2077/mods/21422) | `native_interactions` | 1.1.5 | declares ArchiveXL 1.28.0 and CET 1.38.1 minimums (installed ArchiveXL is 1.27.4) and assumes `entSpawner` is installed |
+| [Realistic Map 4K](https://www.nexusmods.com/cyberpunk2077/mods/17811) | `realistic_map_4k` | 1.0.0 | map flicker and stutter on this Mac renderer while the vanilla map stays smooth; the archive is kept aside, and a 16K variant is not a fix |
+
+## Get involved
+
+Of the public macOS Cyberpunk projects I have surveyed ([listed under Credits](#credits)), MACWALL runs
+the broadest stack — eight frameworks and 42 verified mods — but it runs on one build, and it has one
+maintainer. Cloning it and using it is fine. Working on it together is better: that is what will make
+it last.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h4>🧪 Try a mod and report</h4>
+      Install a mod that isn't on the list and say how it went: works, works with issues, or fails.
+      Every report widens the known-working list.<br><br>
+      <a href="https://github.com/rish139/macwall-modutils/issues/new?template=mod-report.yml"><b>Report a mod →</b></a>
+    </td>
+    <td width="33%" valign="top">
+      <h4>🎮 Bring it to your build</h4>
+      Own Cyberpunk 2077 on Steam, GOG or the Mac App Store? Help derive and verify that build, and
+      MACWALL can run there too.<br><br>
+      <a href="https://github.com/rish139/macwall-modutils/issues/new?template=other-build.yml"><b>Offer a build →</b></a>
+    </td>
+    <td width="33%" valign="top">
+      <h4>🔧 Build it with me</h4>
+      Port a framework or a DLL mod (In-World Navigation is waiting), take an open item, or improve the
+      tools and docs. Issues and pull requests are welcome.<br><br>
+      <a href="CONTRIBUTING.md"><b>How to contribute →</b></a>
+    </td>
+  </tr>
+</table>
+
+### Other game builds
+
+Everything native here is gated on addresses derived for one executable, the Epic 2.5.0 build.
+Supporting another build means deriving its address database and re-verifying the guards and ports
+on it — the same process this repo went through for Epic, written up in the
+[porting playbook](docs/WINDOWS_TO_MACOS_PORTING.md). If you own the Steam, GOG or Mac App Store build
+on macOS and would like MACWALL on it, [open an other-build issue](https://github.com/rish139/macwall-modutils/issues/new?template=other-build.yml)
+and we can work through it together.
+
+> [!NOTE]
+> **No game files change hands.** Game binaries can't be shared, and the work doesn't need them to
+> be: the tools read the binary on your own Mac and print build ids, addresses and logs, and those
+> are what we exchange.
 
 ## Honest limits
 
@@ -531,6 +591,7 @@ where that costs something, the cost is written on the manifest entry rather tha
 | 💡 | [Lessons](docs/LESSONS.md) | Distilled lessons: per-framework findings, the recurring bug-class catalog, verification methodology, a symptom → first-check table |
 | 🔬 | [RE notes](docs/RE_NOTES.md) | Reverse-engineering notes on the two ink clone pairs (`InkWidgetLibrary_AsyncSpawnFromLocal`, `InkLayer_AttachWidgetTree`) and the corrected Epic rows |
 | 📍 | [Anchors](docs/ANCHORS.md) | Generated table of the 354 verified Epic 2.5.0 anchors: name, hash, segment and offset |
+| 🤝 | [Contributing](CONTRIBUTING.md) | Ways to help (mod reports, other game builds, ports), ground rules, checks before a pull request, what to include in a crash report |
 | 🙏 | [Third-party notices](THIRD_PARTY_NOTICES.md) | Upstream projects and authors, per-mod credits, related projects surveyed, trademark notice |
 
 <details>
@@ -560,6 +621,8 @@ macwall-modutils/
 ├── tui/         MACWALL-TUI console: Rust + ratatui crate, binary `macwall-tui`
 ├── mods.yaml    per-mod manifest: zip, destinations, requires, inputs, scc, rules, excludes,
 │                stage_files, pick (FOMOD option folders), in-game gates, notes
+├── .github/     issue forms: mod report, other game build
+├── CONTRIBUTING.md
 ├── THIRD_PARTY_NOTICES.md
 └── LICENSE
 ```

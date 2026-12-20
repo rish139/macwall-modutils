@@ -1,0 +1,68 @@
+name: Mod report
+description: Tell us how a mod behaves on MACWALL — works, works with issues, or fails.
+title: "[mod] <mod name> <version>"
+labels: ["mod report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. Every report widens the known-working list, including reports of mods that fail.
+        Please don't attach game files or mod files: a Nexus link is enough.
+  - type: input
+    id: mod
+    attributes:
+      label: Mod
+      description: Name and Nexus link.
+      placeholder: "Example Mod — https://www.nexusmods.com/cyberpunk2077/mods/12345"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mod version
+      placeholder: "1.2.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works
+        - Works with issues
+        - Doesn't work
+        - Crashes the game
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you installed it
+      options:
+        - tools/macwall_admit.py (with a manifest entry)
+        - Copied the files by hand
+        - Other (say below)
+    validations:
+      required: true
+  - type: textarea
+    id: tested
+    attributes:
+      label: What you tested
+      description: Which of the mod's features you tried in game, and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >
+        The output of ./scripts/verify.sh, the newest red4ext/logs/*.log, and for a crash the top of
+        ~/Library/Logs/DiagnosticReports/Cyberpunk2077-*.ips.
+      render: shell
+  - type: checkboxes
+    id: setup
+    attributes:
+      label: Setup
+      options:
+        - label: I'm on the Epic Games Store 2.5.0 build with the MACWALL framework stack installed.
+          required: true
