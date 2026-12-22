@@ -28,6 +28,9 @@ are referenced, cloned at build time, or their generated address data is include
 | [RedLib](https://github.com/psiberx/cp2077-red-lib) | psiberx | RedLib (RTTI definition macros), vendored copy with macOS fixes in `porting/reddata/deps/RedLib` |
 | [simdjson](https://github.com/simdjson/simdjson) / [stduuid](https://github.com/mariusbancila/stduuid) | Daniel Lemire et al. / Marius Bancila | JSON parser (Apache-2.0) and UUID library (MIT) linked into the RedData port |
 | [cp2077-red-filesystem](https://github.com/rayshader/cp2077-red-filesystem) | Louis Poirier (Rayshader) | RedFileSystem upstream (MIT); macOS arm64 0.16.1 rebuilt from source in `porting/redfilesystem/`; header-only RedData API pin from the rayshader/cp2077-red-data `api` branch |
+| [cp2077-metalfx-denoiser](https://github.com/jackmaxwil/cp2077-metalfx-denoiser) | jackmaxwil (Cyberpunk 2077 macOS Modding Community) | MIT. `porting/macwall_observer/` (the measure-only observer plugin) ports its MetalTrace approach (runtime discovery of the private Metal driver classes, swizzle helper, internal-encoding guard, stage-boundary GPU timestamps); ported files carry a credit header |
+| [VXpro](https://github.com/Ag3497120/VXpro) | Ag3497120 | MIT. `porting/macwall_observer/` follows its `vxprof` pattern for per-pass sample-buffer attachments (descriptor-form encoder swap) |
+| [macmon](https://github.com/vladkens/macmon) | vladkens | MIT. `tools/perf_monitor.py` uses its GPU P-state-to-frequency convention and SMC value decoding (no code copied) |
 
 ### Pinned upstream revisions
 
@@ -103,6 +106,7 @@ author names recorded in the local metadata cache. No mod licence is asserted he
 | In-World Navigation | `in_world_navigation` | 4583 | Jack Humbert |
 | Inventory Adjustments Hub | `inventory_adjustments_hub` | 19632 | svarmod |
 | Level 80 CAP | `level_80_cap` | 15659 | DeepVision |
+| Limited HUD | `limited_hud` | 2592 | DJ_Kovrik |
 | Native Interactions Framework | `native_interactions` | 21422 | keanuWheeze |
 | Native Settings UI | `native_settings_ui` | 3518 | keanuWheeze |
 | Night City Alive - Lite (Standard Density) | `nca_lite` | 10395 | Katane |

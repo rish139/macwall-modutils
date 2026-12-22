@@ -210,11 +210,11 @@ The installed stack is RED4ext 1.29.1 plus eight framework plugins — TweakXL 1
 ArchiveXL 1.27.4 (macOS port, `porting/archivexl/`), Codeware 1.21.2, CET 1.38.1, Mod Settings
 0.2.30, MacWall Gateway 1.5.1, RedData 0.11.1, RedFileSystem 0.16.1 — with 0 attach failures and
 `data/frameworks.json` unchanged. The address DB is **831 entries / 354 verified** (Epic 2.5.0,
-build 5814786, UUID `C2BDBD51…`). The manifest holds 47 entries: **44 installed** (42 mods + 2
+build 5814786, UUID `C2BDBD51…`). The manifest holds 48 entries: **45 installed** (43 mods + 2
 dependency framework plugins), **0 staged**, **3 deferred**; the TUI hides the 2 dependency
-frameworks and presents **45 mods: 42 installed + 3 deferred**. Of the 42 installed mods, **36
-run with their own files untouched** (13 need no fixes, 20 needed framework/port fixes, 3 only
-installer-side handling: `dark_future` and `trigger_mode_control` input XML merge, `icy_frost`
+frameworks and presents **46 mods: 43 installed + 3 deferred**. Of the 43 installed mods, **37
+run with their own files untouched** (13 need no fixes, 20 needed framework/port fixes, 4 only
+installer-side handling: `dark_future`, `trigger_mode_control` and `limited_hud` input XML merge, `icy_frost`
 FOMOD option pick); **6 changed**: `always_first_equip` (added shim script), `extra_iconics` (one
 YAML rewritten by compat rule), `immersive_timeskip` (one `Config.reds` line by rule),
 `immersive_first_person` and `immersive_third_person` (Windows DLLs excluded; optional native

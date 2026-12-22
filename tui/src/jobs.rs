@@ -14,6 +14,7 @@ pub enum JobKind {
     NexusFiles,
     Preflight,
     Verify,
+    Perf,
     Other,
 }
 

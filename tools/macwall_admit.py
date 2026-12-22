@@ -56,7 +56,7 @@ from manifest_status import (  # noqa: E402
 
 DEFAULT_GAME = (os.environ.get("GAME") or os.environ.get("CP2077_GAME")
                 or "/Users/Shared/Epic Games/Cyberpunk2077")
-DEFAULT_CONFIG = os.path.join(R.REPO_ROOT, "mods.yaml")
+DEFAULT_CONFIG = R.DEFAULT_CONFIG
 ALLOWED_PREFIXES = ("r6/tweaks/", "r6/scripts/", "r6/input/", "archive/Mac/mod/")
 
 # Installed framework baseline (only used when mods.yaml does not declare
@@ -90,6 +90,58 @@ INPUT_MERGE_TARGETS = (
 GAME_APP = "Cyberpunk2077" + ".app"
 PKILL = "p" + "kill"
 LAUNCHER = "launch" + "_epic" + "_modded.sh"
+
+# Game-state history tool (tools/macwall_state.py); set MACWALL_STATE=off to skip the wiring.
+STATE_TOOL = os.path.join(HERE, "macwall_state.py")
+
+
+# ------------------------------------------------------------------------ state history
+
+
+def _state_disabled():
+    return os.environ.get("MACWALL_STATE", "").strip().lower() == "off"
+
+
+def _utc_stamp():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def state_snapshot(game, message, tag, tool=None):
+    """Best-effort `macwall_state snapshot` for the report.
+
+    Returns (value, warning): `value` is the short hash, "skipped (not initialised)",
+    "skipped (MACWALL_STATE=off)" or "error: ..."; `warning` is one line or None.
+    Never raises: state history must never break or change an admit flow.
+    """
+    if _state_disabled():
+        return "skipped (MACWALL_STATE=off)", None
+    tool = tool or STATE_TOOL
+    if not os.path.isfile(tool):
+        return "skipped (tool not present)", None
+    cmd = [sys.executable, tool, "snapshot", "-m", message, "--tag", tag,
+           "--game", game, "--quiet"]
+    try:
+        proc = subprocess.run(cmd, cwd=R.REPO_ROOT, text=True, capture_output=True,
+                              timeout=600)
+    except Exception as exc:  # advisory only
+        return "error: %s" % exc, "warning: state snapshot failed: %s" % exc
+    out = (proc.stdout or "").strip()
+    if proc.returncode == 0:
+        value = out.splitlines()[-1].strip() if out else "ok"
+        return value, None
+    if proc.returncode == 3:
+        return "skipped (not initialised)", None
+    detail = ((proc.stderr or "") + "\n" + (proc.stdout or "")).strip().splitlines()
+    reason = detail[-1].strip() if detail else "exit %d" % proc.returncode
+    warning = "warning: state snapshot failed (exit %d): %s" % (proc.returncode, reason)
+    return "error: %s" % reason, warning
+
+
+def state_report_lines(value_before, value_after, mod_id, result):
+    return ["### State history", "",
+            "- state: %s (before admit %s)" % (value_before, mod_id),
+            "- state: %s (after admit %s: %s)" % (value_after, mod_id, result),
+            ""]
 
 
 # ----------------------------------------------------------------------------- manifest
@@ -678,6 +730,13 @@ def cmd_apply(game, config_path, mod, zip_path, installed, force, want_boot,
         _write_report(mod["id"], lines)
         return 1
 
+    state_stamp = _utc_stamp()
+    state_before, state_warn = state_snapshot(
+        game, "before admit %s" % mod["id"],
+        "before-admit-%s-%s" % (_sanitize(mod["id"]), state_stamp))
+    if state_warn:
+        print(state_warn, file=sys.stderr)
+
     snap_paths, snap_label = snapshot_plan(mod, ops, full_snapshot, stage_ops)
     res = _run_snapshot(snap_paths)
     gates_ok &= _step(lines, "Snapshot", res, notes=["- snapshot: %s" % snap_label])
@@ -760,6 +819,13 @@ def cmd_apply(game, config_path, mod, zip_path, installed, force, want_boot,
     except (Refusal, OSError) as exc:
         result_ok = False
         status_line = "status: rewrite FAILED (%s)" % exc
+    state_result = "PASS" if result_ok else "FAIL"
+    state_after, state_warn = state_snapshot(
+        game, "after admit %s: %s" % (mod["id"], state_result),
+        "after-admit-%s-%s" % (_sanitize(mod["id"]), state_stamp))
+    if state_warn:
+        print(state_warn, file=sys.stderr)
+    lines += state_report_lines(state_before, state_after, mod["id"], state_result)
     lines += ["## Result", "", "- **%s**" % ("PASS" if result_ok else "FAIL"), "",
               "- %s" % status_line, ""]
     if want_boot:
@@ -994,6 +1060,78 @@ def run_self_test():
                     "r6/scripts/B.reds"], "pick: wrong destinations: %r" % (ops,))
                 check(len(skipped) >= 2, "pick: unchosen options were not skipped: %r" % (skipped,))
                 check(_pick_list({"pick": "00 Theme"}) == ["00 Theme/"], "pick: prefix normalisation")
+
+            # 12. state-history wiring: skipped when off/uninitialised, failures only warn
+            env_keys = ("MACWALL_STATE", "MACWALL_STATE_DIR", "MACWALL_STATE_GAME_RUNNING")
+            saved_env = {k: os.environ.get(k) for k in env_keys}
+            try:
+                with tempfile.TemporaryDirectory(prefix="macwall-admit-selftest-state-") as st_td:
+                    st_game = os.path.join(st_td, "game")
+                    os.makedirs(st_game)
+                    st_dir = os.path.join(st_td, "state.git")
+                    os.environ["MACWALL_STATE_GAME_RUNNING"] = "0"
+
+                    # MACWALL_STATE=off skips entirely (no subprocess, no state dir)
+                    os.environ["MACWALL_STATE"] = "off"
+                    os.environ["MACWALL_STATE_DIR"] = st_dir
+                    value, warn = state_snapshot(st_game, "before admit x",
+                                                 "before-admit-x-1", tool="/nonexistent/tool")
+                    check(value == "skipped (MACWALL_STATE=off)" and warn is None,
+                          "state off: expected a clean skip, got %r" % (value,))
+                    check(not os.path.exists(st_dir), "state off still touched the state dir")
+
+                    # not initialised -> exit 3 -> skipped, hint only, nothing created
+                    os.environ.pop("MACWALL_STATE", None)
+                    value, warn = state_snapshot(st_game, "before admit x",
+                                                 "before-admit-x-1")
+                    check(value == "skipped (not initialised)" and warn is None,
+                          "state uninitialised: expected skipped, got %r / %r" % (value, warn))
+                    check(not os.path.exists(st_dir),
+                          "state wiring created the state dir without init")
+
+                    # a failing tool is only a warning, never an exception
+                    bad_tool = os.path.join(st_td, "bad_tool.py")
+                    with open(bad_tool, "w", encoding="utf-8") as fh:
+                        fh.write("import sys\nsys.stderr.write('boom\\n')\nsys.exit(7)\n")
+                    value, warn = state_snapshot(st_game, "before admit x",
+                                                 "before-admit-x-1", tool=bad_tool)
+                    check(value.startswith("error: ") and "boom" in value,
+                          "state failure: expected error text, got %r" % (value,))
+                    check(warn and warn.startswith("warning:"),
+                          "state failure: expected a warning line, got %r" % (warn,))
+
+                    # the real tool against a temp state dir records tagged snapshots
+                    init_res = subprocess.run(
+                        [sys.executable, STATE_TOOL, "init", "--game", st_game,
+                         "--state-dir", st_dir], cwd=R.REPO_ROOT, text=True,
+                        capture_output=True, timeout=120)
+                    check(init_res.returncode == 0,
+                          "state init failed: %s%s" % (init_res.stdout, init_res.stderr))
+                    with open(os.path.join(st_game, "r6_stub.txt"), "w", encoding="utf-8") as fh:
+                        fh.write("stub\n")
+                    value, warn = state_snapshot(st_game, "before admit x",
+                                                 "before-admit-x-1")
+                    check(len(value) == 7 and warn is None,
+                          "state wiring on a temp db: expected a short hash, got %r / %r"
+                          % (value, warn))
+                    logged = subprocess.run(
+                        ["git", "--git-dir", st_dir, "log", "-1", "--format=%s|%D"],
+                        text=True, capture_output=True)
+                    check("before admit x" in logged.stdout and
+                          "before-admit-x-1" in logged.stdout,
+                          "state wiring did not tag/message the snapshot: %r" % logged.stdout)
+                    lines_state = state_report_lines("skipped (not initialised)", value,
+                                                     "x", "PASS")
+                    check(lines_state[2] == "- state: skipped (not initialised) (before admit x)",
+                          "state report line wrong: %r" % (lines_state,))
+                    check(lines_state[3] == "- state: %s (after admit x: PASS)" % value,
+                          "state report after line wrong: %r" % (lines_state,))
+            finally:
+                for key, old in saved_env.items():
+                    if old is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = old
     except AssertionError as exc:
         print("self-test failed: %s" % exc, file=sys.stderr)
         return 1
@@ -1005,7 +1143,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         description="List, plan or apply a declared mod from mods.yaml. Never launches the game.")
     ap.add_argument("--game", default=DEFAULT_GAME, help="game root (default: Epic install)")
-    ap.add_argument("--config", default=DEFAULT_CONFIG, help="manifest (default: mods.yaml)")
+    ap.add_argument("--config", default=DEFAULT_CONFIG, help="manifest (default: private/mods.full.yaml if present, else mods.yaml)")
     ap.add_argument("--zip", default=None, metavar="PATH",
                     help="zip for the target mod (overrides manifest/ZIPS_DIR resolution)")
     mode = ap.add_mutually_exclusive_group(required=False)

@@ -1,0 +1,26 @@
+# macwall_observer.ini (v0.5.0) - place next to macwall_observer.dylib
+# (red4ext/plugins/macwall_observer/macwall_observer.ini)
+# MacWall Observer is an observer: it measures and logs, and by default it never changes what the
+# game renders or how fast it runs. It contains no optimization code; two future directions are
+# kept open (an optimizer mode in this plugin, or a separate optimizer plugin), neither decided.
+
+# enabled = false attaches nothing at all (no discovery, no hooks, no threads).
+enabled = true
+
+# Always-on light telemetry: one completed handler per command buffer and a timestamp
+# per present, written to live.json next to the dylib once per second.
+telemetry = true
+
+# Frames captured per profile request (1..600).
+profile_frames = 60
+
+# Arm a capture as soon as the plugin loads. A capture can also be armed at any time
+# by creating a file `profile.request` next to the dylib (the plugin deletes it; a request
+# created while a capture is armed is kept and honoured after that capture ends).
+profile_on_start = false
+
+# Opt-in experiment (default false). Give MetalFX frame generation the upscaler's motion vectors
+# instead of the depth texture the game binds. Not an optimization: it does not save GPU time
+# (MetalFX estimates flow regardless); it may change interpolation quality. Read when the game starts.
+fg_motion_from_scaler = false
+

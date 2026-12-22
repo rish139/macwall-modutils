@@ -56,6 +56,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import macwall_rules as R  # noqa: E402
 from manifest_status import (  # noqa: E402
     Refusal,
     entry_status,
@@ -64,7 +65,7 @@ from manifest_status import (  # noqa: E402
 )
 
 REPO = Path(__file__).resolve().parent.parent
-DEFAULT_CONFIG = REPO / "mods.yaml"
+DEFAULT_CONFIG = Path(R.DEFAULT_CONFIG)
 DEFAULT_GAME = (os.environ.get("GAME") or os.environ.get("CP2077_GAME")
                 or "/Users/Shared/Epic Games/Cyberpunk2077")
 REMOVABLE_STATUS = {"installed", "staged"}
@@ -104,6 +105,9 @@ SCC_COMMAND = [
     "engine/tools/scc", "-compile", SCRIPT_ROOT, "-outputCacheFile", CACHE_TMP_REL,
 ]
 
+
+# Game-state history tool (tools/macwall_state.py); set MACWALL_STATE=off to skip the wiring.
+STATE_TOOL = os.path.join(HERE, "macwall_state.py")
 STAGED_HEAD_RE = re.compile(r"^staged\s+(\d+)\s+file\(s\):$")
 
 
@@ -260,6 +264,50 @@ def _default_snapshot(repo_root, paths=None) -> tuple[int, str]:
     return proc.returncode, (proc.stdout or "").strip()
 
 
+def _state_disabled() -> bool:
+    return os.environ.get("MACWALL_STATE", "").strip().lower() == "off"
+
+
+def _utc_stamp() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def state_snapshot(game, message, tag, tool=None) -> tuple[str, str | None]:
+    """Best-effort `macwall_state snapshot` for the remove report.
+
+    Returns (value, warning): `value` is the short hash, "skipped (not initialised)",
+    "skipped (MACWALL_STATE=off)" or "error: ..."; `warning` is one line or None.
+    Never raises: state history must never break or change a removal.
+    """
+    if _state_disabled():
+        return "skipped (MACWALL_STATE=off)", None
+    tool = tool or STATE_TOOL
+    if not os.path.isfile(tool):
+        return "skipped (tool not present)", None
+    cmd = [sys.executable, tool, "snapshot", "-m", message, "--tag", tag,
+           "--game", game, "--quiet"]
+    try:
+        proc = subprocess.run(cmd, cwd=str(REPO), text=True, capture_output=True, timeout=600)
+    except Exception as exc:  # advisory only
+        return "error: %s" % exc, "warning: state snapshot failed: %s" % exc
+    out = (proc.stdout or "").strip()
+    if proc.returncode == 0:
+        value = out.splitlines()[-1].strip() if out else "ok"
+        return value, None
+    if proc.returncode == 3:
+        return "skipped (not initialised)", None
+    detail = ((proc.stderr or "") + "\n" + (proc.stdout or "")).strip().splitlines()
+    reason = detail[-1].strip() if detail else "exit %d" % proc.returncode
+    warning = "warning: state snapshot failed (exit %d): %s" % (proc.returncode, reason)
+    return "error: %s" % reason, warning
+
+
+def state_report_lines(value_before, value_after, mod_id, result) -> list[str]:
+    return ["### State history", "",
+            "- state: %s (before remove %s)" % (value_before, mod_id),
+            "- state: %s (after remove %s: %s)" % (value_after, mod_id, result),
+            ""]
+
 def _default_compile(game: str) -> tuple[int, str]:
     """Recompile `r6/cache/modded/final.redscripts` with the game's bundled scc.
 
@@ -288,6 +336,10 @@ def _default_compile(game: str) -> tuple[int, str]:
     return 0, output
 
 
+def _default_state_snapshot(game, message, tag) -> tuple[str, str | None]:
+    return state_snapshot(game, message, tag)
+
+
 def run_remove(
     mod_id: str,
     config_path,
@@ -297,6 +349,7 @@ def run_remove(
     full_snapshot: bool = False,
     snapshot=None,
     compile_cache=None,
+    state_snapshot=None,
 ) -> tuple[int, list[str], list[str]]:
     """Perform (or dry-run) one removal.
 
@@ -346,6 +399,15 @@ def run_remove(
     compile_rc = None  # None = no recompile was needed
     compile_lines: list[str] = []
 
+    state_stamp = _utc_stamp()
+    state_before = "skipped (dry-run)"
+    state_after = "skipped (dry-run)"
+    state_warnings: list[str] = []
+
+    def state_call(message, tag):
+        if _state_disabled():
+            return "skipped (MACWALL_STATE=off)", None
+        return (state_snapshot or _default_state_snapshot)(game, message, tag)
     if dry_run:
         for dest in dests:
             full = resolve_dest(game, dest)
@@ -354,6 +416,11 @@ def run_remove(
             else:
                 skipped.append(os.path.normpath(dest).replace(os.sep, "/"))
     else:
+        state_before, state_warn = state_call(
+            "before remove %s" % mod_id,
+            "before-remove-%s-%s" % (_sanitize(mod_id), state_stamp))
+        if state_warn:
+            state_warnings.append(state_warn)
         snapshot_rc, snapshot_out = (snapshot or _default_snapshot)(repo_root, scope)
         snapshot_lines = (snapshot_out or "").splitlines()
         if snapshot_rc != 0:
@@ -390,6 +457,12 @@ def run_remove(
     ok = not failed and compile_ok
     mode = "dry-run" if dry_run else "apply"
     result = "PASS" if ok else "FAIL"
+    if not dry_run:
+        state_after, state_warn = state_call(
+            "after remove %s: %s" % (mod_id, result),
+            "after-remove-%s-%s" % (_sanitize(mod_id), state_stamp))
+        if state_warn:
+            state_warnings.append(state_warn)
     lines: list[str] = [
         "# macwall remove: %s" % mod_id,
         "",
@@ -490,9 +563,13 @@ def run_remove(
             "recompile and the status flip lands." % SCRIPT_ROOT,
             "",
         ]
+    if not dry_run:
+        lines += state_report_lines(state_before, state_after, mod_id, result)
     lines += ["## Result", "", "- **%s**" % result, ""]
 
     out = ["%s %s (%s)" % (mode, mod_id, result)]
+    if state_warnings:
+        out = state_warnings + out
     if dry_run:
         out.append("  would remove %d · missing %d" % (len(removed), len(skipped)))
         for rel in removed:
@@ -541,6 +618,21 @@ def run_self_test() -> int:
     Never touches the real mods.yaml, the real out/ or a real game install.
     """
     checks = 0
+    # The state-history wiring is skipped for the pre-existing temp-dir checks so they can
+    # never touch the real state dir; check 23/24 exercise it with temp dirs and seams.
+    env_keys = ("MACWALL_STATE", "MACWALL_STATE_DIR", "MACWALL_STATE_GAME_RUNNING")
+    saved_env = {k: os.environ.get(k) for k in env_keys}
+
+    def restore_env():
+        for key, old in saved_env.items():
+            if old is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = old
+
+    os.environ["MACWALL_STATE"] = "off"
+    os.environ["MACWALL_STATE_GAME_RUNNING"] = "0"
+    os.environ.pop("MACWALL_STATE_DIR", None)
 
     def check(cond, msg):
         nonlocal checks
@@ -953,9 +1045,116 @@ def run_self_test() -> int:
                 proc = run_snapshot(root / "snap-unsafe", "--path", "../escape")
                 check(proc.returncode != 0 and "refused unsafe path" in proc.stdout,
                       "snapshot: unsafe path not refused: %r" % (proc.stdout,))
+            # 23. state-history wiring: before/after snapshots recorded, failures only warn
+            with tempfile.TemporaryDirectory(prefix="macwall-remove-selftest-state-") as st_td:
+                st_root = Path(st_td)
+                st_cfg = st_root / "mods.yaml"
+                manifest_stub = (
+                    "version: 1\n"
+                    "mods:\n"
+                    "  - id: wired_mod\n"
+                    "    name: \"Wired\"\n"
+                    "    status: installed\n"
+                )
+                st_cfg.write_text(manifest_stub, encoding="utf-8")
+                st_game = st_root / "game"
+                wired_file = st_game / "r6/scripts/Wired/a.reds"
+                wired_file.parent.mkdir(parents=True, exist_ok=True)
+                wired_file.write_text("x", encoding="utf-8")
+                (st_root / "out/macwall").mkdir(parents=True, exist_ok=True)
+                (st_root / "out/macwall/admit-wired_mod.report.md").write_text(
+                    "```text\nstaged 1 file(s):\nr6/scripts/Wired/a.reds\n```\n",
+                    encoding="utf-8")
+
+                # MACWALL_STATE=off skips entirely (no seam call, no subprocess)
+                calls = []
+
+                def off_seam(g, m, t):
+                    calls.append((m, t))
+                    return "should-not-run", None
+
+                os.environ["MACWALL_STATE"] = "off"
+                value, warn = state_snapshot(st_game, "before remove x", "before-remove-x-1",
+                                             tool="/nonexistent/tool")
+                check(value == "skipped (MACWALL_STATE=off)" and warn is None,
+                      "state off: expected clean skip, got %r / %r" % (value, warn))
+                off_rc, off_rep, _off_out = run_remove(
+                    "wired_mod", st_cfg, st_game, st_root, dry_run=False,
+                    snapshot=lambda repo, paths: (0, "stub"),
+                    compile_cache=lambda g: (0, SCC_OK_TEXT), state_snapshot=off_seam)
+                check(off_rc == 0 and calls == [],
+                      "state off: wiring still called the seam: %r" % (calls,))
+                check("- state: skipped (MACWALL_STATE=off) (before remove wired_mod)"
+                      in "\n".join(off_rep),
+                      "state off: report has no skipped state line")
+
+                # enabled: before/after tagged snapshots land in the report
+                st_cfg.write_text(manifest_stub, encoding="utf-8")
+                wired_file.parent.mkdir(parents=True, exist_ok=True)
+                wired_file.write_text("x", encoding="utf-8")
+                os.environ.pop("MACWALL_STATE", None)
+                calls.clear()
+
+                def seam(g, m, t):
+                    calls.append((m, t))
+                    return "abc1234", None
+
+                on_rc, on_rep, _on_out = run_remove(
+                    "wired_mod", st_cfg, st_game, st_root, dry_run=False,
+                    snapshot=lambda repo, paths: (0, "stub"),
+                    compile_cache=lambda g: (0, SCC_OK_TEXT), state_snapshot=seam)
+                os.environ["MACWALL_STATE"] = "off"
+                check(on_rc == 0, "state wiring: remove result changed: %r" % (on_rc,))
+                check(len(calls) == 2, "state wiring: expected 2 seam calls: %r" % (calls,))
+                check(calls[0][0] == "before remove wired_mod" and
+                      calls[0][1].startswith("before-remove-wired_mod-"),
+                      "state wiring: before call wrong: %r" % (calls[0],))
+                check(calls[1][0] == "after remove wired_mod: PASS" and
+                      calls[1][1].startswith("after-remove-wired_mod-"),
+                      "state wiring: after call wrong: %r" % (calls[1],))
+                check(calls[0][1].split("wired_mod-")[-1] == calls[1][1].split("wired_mod-")[-1],
+                      "state wiring: before/after stamps differ: %r" % (calls,))
+                on_text = "\n".join(on_rep)
+                check("- state: abc1234 (before remove wired_mod)" in on_text and
+                      "- state: abc1234 (after remove wired_mod: PASS)" in on_text,
+                      "state wiring: report state lines missing: %r" % (on_rep,))
+
+                # a state failure is a warning line only and never changes the result
+                st_cfg.write_text(manifest_stub, encoding="utf-8")
+                wired_file.parent.mkdir(parents=True, exist_ok=True)
+                wired_file.write_text("x", encoding="utf-8")
+                os.environ.pop("MACWALL_STATE", None)
+                fail_rc, fail_rep, fail_out = run_remove(
+                    "wired_mod", st_cfg, st_game, st_root, dry_run=False,
+                    snapshot=lambda repo, paths: (0, "stub"),
+                    compile_cache=lambda g: (0, SCC_OK_TEXT),
+                    state_snapshot=lambda g, m, t: ("error: boom",
+                                                    "warning: state snapshot failed (exit 7): boom"))
+                os.environ["MACWALL_STATE"] = "off"
+                check(fail_rc == 0, "state failure changed the remove result: %r" % (fail_rc,))
+                check("warning: state snapshot failed" in "\n".join(fail_out),
+                      "state failure: warning line not printed: %r" % (fail_out,))
+                check("- state: error: boom (before remove wired_mod)" in "\n".join(fail_rep),
+                      "state failure: error text missing from the report")
+                check(entry_status(st_cfg.read_text(encoding="utf-8"), "wired_mod") == "deferred",
+                      "state failure: manifest rewrite result changed")
+
+                # 24. default helper: uninitialised state dir -> skipped, nothing created
+                os.environ.pop("MACWALL_STATE", None)
+                missing_state = st_root / "no-state" / "state.git"
+                os.environ["MACWALL_STATE_DIR"] = str(missing_state)
+                value, warn = state_snapshot(st_game, "before remove x", "before-remove-x-1")
+                check(value == "skipped (not initialised)" and warn is None,
+                      "state uninitialised: expected skipped, got %r / %r" % (value, warn))
+                check(not missing_state.exists(),
+                      "state wiring created the state dir without init")
+                os.environ.pop("MACWALL_STATE_DIR", None)
+                os.environ["MACWALL_STATE"] = "off"
     except AssertionError as exc:
+        restore_env()
         print("self-test failed: %s" % exc, file=sys.stderr)
         return 1
+    restore_env()
     print("self-test: %d checks passed (temp files only)" % checks)
     return 0
 
@@ -967,7 +1166,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         description="Remove a previously admitted mod from the game tree (next boot).",
     )
-    ap.add_argument("--config", default=str(DEFAULT_CONFIG), help="manifest to edit (default mods.yaml)")
+    ap.add_argument("--config", default=str(DEFAULT_CONFIG), help="manifest to edit (default: private/mods.full.yaml if present, else mods.yaml)")
     ap.add_argument("--id", default=None, help="manifest id to remove")
     ap.add_argument("--game", default=DEFAULT_GAME, help="game install dir (default %s)" % DEFAULT_GAME)
     ap.add_argument("--dry-run", action="store_true", help="list what would go and touch nothing")

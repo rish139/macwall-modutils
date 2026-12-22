@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Atomic manifest `status:` rewrites shared by macwall_admit.py and macwall_remove.py.
 
-Both tools change exactly one entry's `status:` line in mods.yaml: admit sets
+Both tools change exactly one entry's `status:` line in the resolved manifest
+(`private/mods.full.yaml` when present, else `mods.yaml`): admit sets
 `staged` after a passing apply (an already `installed` entry stays `installed`),
 remove sets `deferred` once the files are gone. Allowed statuses are `installed`,
 `staged` and `deferred`; any legacy/unknown value reads as `deferred`.

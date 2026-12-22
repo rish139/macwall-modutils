@@ -563,10 +563,10 @@ verified anchors: TweakXL 1.11.4, ArchiveXL 1.27.4 (`porting/archivexl/`), Codew
   `buttons_pause_menu.inkstyle`/`common_button.inkstyle`; `base_buttons.inkwidget`'s keyboard
   indicator binds nonexistent `MainColors.MindBlue`.
 
-- **Manifest and release** — 47 entries: 44 installed = 42 mods + 2 dependency framework plugins
+- **Manifest and release** — 48 entries: 45 installed = 43 mods + 2 dependency framework plugins
   (0 staged, 3 deferred: `in_world_navigation`, `native_interactions`, `realistic_map_4k`); the
-  TUI hides the 2 frameworks and presents 45 mods (42 installed + 3 deferred). Of the 42 installed
-  mods, 36 run with their own files untouched (13 no fixes, 20 framework/port fixes, 3
+  TUI hides the 2 frameworks and presents 46 mods (43 installed + 3 deferred). Of the 43 installed
+  mods, 37 run with their own files untouched (13 no fixes, 20 framework/port fixes, 4
   installer-side handling only); 6 are changed: `always_first_equip`, `extra_iconics`,
   `immersive_timeskip`, `immersive_first_person`, `immersive_third_person` and
   `inventory_adjustments_hub` (reasons in README). The current release bundle

@@ -400,11 +400,99 @@ pub struct CacheInfo {
     pub game_db_synced: Option<bool>,
 }
 
+// ----------------------------------------------------------------- game state
+
+/// Cache written by `python3 tools/macwall_state.py status --write-cache`.
+pub const STATE_STATUS_REL: &str = "out/state/status.json";
+/// Schema string the cache must carry; anything else is treated as unknown.
+pub const STATE_SCHEMA: &str = "macwall.state.v1";
+
+/// Parsed `macwall.state.v1` summary. `None` in `Repo::state` means the cache
+/// is missing, unparsable or from a stale schema.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StateSummary {
+    pub initialised: bool,
+    /// Short (7 char) head hash; empty when not initialised.
+    pub head: String,
+    pub message: String,
+    pub time: u64,
+    pub commits: usize,
+    pub clean: bool,
+    /// expected + unexpected worktree changes.
+    pub changes: usize,
+    pub unexpected: usize,
+    pub root_unexpected: usize,
+}
+
+#[derive(Deserialize, Default)]
+struct RawStateChanges {
+    #[serde(default)]
+    expected: u64,
+    #[serde(default)]
+    unexpected: u64,
+    #[serde(default)]
+    root_unexpected: Vec<String>,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Deserialize)]
+struct RawStateStatus {
+    #[serde(default)]
+    schema: String,
+    #[serde(default)]
+    initialized: bool,
+    #[serde(default)]
+    head: Option<String>,
+    #[serde(default)]
+    head_message: Option<String>,
+    #[serde(default)]
+    head_time: Option<i64>,
+    #[serde(default)]
+    commits: u64,
+    #[serde(default = "default_true")]
+    clean: bool,
+    #[serde(default)]
+    changes: RawStateChanges,
+}
+
+/// Read `out/state/status.json` under `root`. Missing file, unparsable JSON or
+/// an unknown schema all yield `None` (state unknown) without panicking.
+pub fn load_state_summary(root: &Path) -> Option<StateSummary> {
+    let text = fs::read_to_string(root.join(STATE_STATUS_REL)).ok()?;
+    let raw: RawStateStatus = serde_json::from_str(&text).ok()?;
+    if raw.schema != STATE_SCHEMA {
+        return None;
+    }
+    let expected = raw.changes.expected as usize;
+    let unexpected = raw.changes.unexpected as usize;
+    Some(StateSummary {
+        initialised: raw.initialized,
+        head: raw
+            .head
+            .unwrap_or_default()
+            .chars()
+            .take(7)
+            .collect::<String>(),
+        message: raw.head_message.unwrap_or_default(),
+        time: raw.head_time.unwrap_or(0).max(0) as u64,
+        commits: raw.commits as usize,
+        clean: raw.clean,
+        changes: expected + unexpected,
+        unexpected,
+        root_unexpected: raw.changes.root_unexpected.len(),
+    })
+}
+
 // ---------------------------------------------------------------------- repo
 
 #[derive(Clone, Debug)]
 pub struct Repo {
     pub root: PathBuf,
+    pub manifest_path: PathBuf,
+    pub manifest_full: bool,
     pub game: PathBuf,
     pub game_present: bool,
     pub mods: Vec<ModEntry>,
@@ -416,9 +504,21 @@ pub struct Repo {
     pub admit_reports: Vec<String>,
     pub cache: CacheInfo,
     pub rules: RuleSummary,
+    /// Game-state history summary; `None` when unknown.
+    pub state: Option<StateSummary>,
 }
 
+
 impl Repo {
+    /// Short label for the manifest in use (`private (full)` or `public`).
+    pub fn manifest_label(&self) -> &'static str {
+        if self.manifest_full {
+            "private (full)"
+        } else {
+            "public"
+        }
+    }
+
     /// True when a manifest entry is actually a dependency framework plugin declared in
     /// data/frameworks.json (`manifest_id:`): frameworks are not mods and stay off the
     /// MODS page and out of the mod counts.
@@ -469,6 +569,26 @@ impl Repo {
 
     pub fn plugins_expected(&self) -> usize {
         self.frameworks.plugins.len()
+    }
+}
+
+/// Resolved manifest for a repo root: the optional local full manifest
+/// (`private/mods.full.yaml`) wins when present, else the tracked public
+/// `mods.yaml`. Every TUI read/write and the Python tools use the same rule.
+pub fn manifest_path(root: &Path) -> PathBuf {
+    let full = root.join("private").join("mods.full.yaml");
+    if full.is_file() {
+        full
+    } else {
+        root.join("mods.yaml")
+    }
+}
+
+fn manifest_display(root: &Path) -> &'static str {
+    if manifest_path(root) == root.join("mods.yaml") {
+        "mods.yaml"
+    } else {
+        "private/mods.full.yaml"
     }
 }
 
@@ -584,14 +704,15 @@ impl Loader {
     }
 
     fn load_manifest(&self) -> (Vec<ModEntry>, Option<String>) {
-        let path = self.root.join("mods.yaml");
+        let path = manifest_path(&self.root);
+        let name = manifest_display(&self.root);
         let text = match fs::read_to_string(&path) {
             Ok(t) => t,
-            Err(e) => return (Vec::new(), Some(format!("mods.yaml: {e}"))),
+            Err(e) => return (Vec::new(), Some(format!("{name}: {e}"))),
         };
         let parsed: ManifestFile = match serde_yaml::from_str(&text) {
             Ok(p) => p,
-            Err(e) => return (Vec::new(), Some(format!("mods.yaml: {e}"))),
+            Err(e) => return (Vec::new(), Some(format!("{name}: {e}"))),
         };
         let mods = parsed
             .mods
@@ -893,9 +1014,14 @@ pub fn load_repo(root: &Path, game_override: Option<&Path>) -> Repo {
     let preflight = loader.load_preflight();
     let admit_reports = loader.load_reports();
     let rules = loader.load_rules();
+    let state = load_state_summary(root);
 
+    let manifest = manifest_path(root);
+    let manifest_full = manifest != root.join("mods.yaml");
     Repo {
         root: root.to_path_buf(),
+        manifest_path: manifest,
+        manifest_full,
         game,
         game_present,
         mods,
@@ -907,12 +1033,120 @@ pub fn load_repo(root: &Path, game_override: Option<&Path>) -> Repo {
         admit_reports,
         cache,
         rules,
+        state,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn manifest_path_prefers_private_full_yaml() {
+        let dir = std::env::temp_dir().join(format!(
+            "macwall-manifest-path-test-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("private")).unwrap();
+        fs::write(dir.join("mods.yaml"), "version: 1\nmods: []\n").unwrap();
+        assert_eq!(manifest_path(&dir), dir.join("mods.yaml"));
+        fs::write(dir.join("private/mods.full.yaml"), "version: 1\nmods: []\n").unwrap();
+        assert_eq!(manifest_path(&dir), dir.join("private/mods.full.yaml"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    fn state_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "macwall-state-model-{name}-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("out/state")).unwrap();
+        dir
+    }
+
+    fn write_status(dir: &Path, body: &str) {
+        fs::write(dir.join(STATE_STATUS_REL), body).unwrap();
+    }
+
+    #[test]
+    fn state_summary_parses_clean_cache() {
+        let dir = state_dir("clean");
+        write_status(
+            &dir,
+            r#"{"schema":"macwall.state.v1","initialized":true,
+                "head":"0231f07c08e342f656a6c353bc1b41afa7ea3cb1",
+                "head_message":"install observer","head_time":1797971070,
+                "commits":3,"clean":true,"game_running":false,
+                "changes":{"expected":0,"unexpected":0,"files":[],"root_unexpected":[]}}"#,
+        );
+        let s = load_state_summary(&dir).expect("clean cache parses");
+        assert!(s.initialised);
+        assert_eq!(s.head, "0231f07");
+        assert_eq!(s.message, "install observer");
+        assert_eq!(s.time, 1797971070);
+        assert_eq!(s.commits, 3);
+        assert!(s.clean);
+        assert_eq!(s.changes, 0);
+        assert_eq!(s.unexpected, 0);
+        assert_eq!(s.root_unexpected, 0);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn state_summary_parses_dirty_cache_with_root_strays() {
+        let dir = state_dir("dirty");
+        write_status(
+            &dir,
+            r#"{"schema":"macwall.state.v1","initialized":true,
+                "head":"abcdef1234567890","head_message":"x","head_time":10,
+                "commits":2,"clean":false,
+                "changes":{"expected":3,"unexpected":1,"files":[],
+                           "root_unexpected":["stray.txt","old.log"]}}"#,
+        );
+        let s = load_state_summary(&dir).expect("dirty cache parses");
+        assert!(!s.clean);
+        assert_eq!(s.changes, 4);
+        assert_eq!(s.unexpected, 1);
+        assert_eq!(s.root_unexpected, 2);
+        assert_eq!(s.head, "abcdef1");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn state_summary_not_initialised() {
+        let dir = state_dir("uninit");
+        write_status(
+            &dir,
+            r#"{"schema":"macwall.state.v1","initialized":false,"head":null,
+                "head_message":null,"head_time":null,"commits":0,"clean":true,
+                "changes":{"expected":0,"unexpected":0,"files":[],"root_unexpected":[]}}"#,
+        );
+        let s = load_state_summary(&dir).expect("not-initialised cache parses");
+        assert!(!s.initialised);
+        assert_eq!(s.head, "");
+        assert_eq!(s.commits, 0);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn state_summary_missing_garbage_or_stale_schema_is_unknown() {
+        let dir = state_dir("unknown");
+        assert!(load_state_summary(&dir).is_none(), "missing file is unknown");
+        write_status(&dir, "not json at all {{{");
+        assert!(load_state_summary(&dir).is_none(), "garbage is unknown");
+        write_status(
+            &dir,
+            r#"{"schema":"macwall.state.v0","initialized":true,"head":"abc",
+                "commits":1,"clean":true,"changes":{"expected":0,"unexpected":0,
+                "root_unexpected":[]}}"#,
+        );
+        assert!(load_state_summary(&dir).is_none(), "stale schema is unknown");
+        write_status(&dir, r#"{"initialized":true,"head":"abc"}"#);
+        assert!(load_state_summary(&dir).is_none(), "missing schema is unknown");
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn raw_mod_installed_version_is_optional() {
@@ -993,6 +1227,8 @@ mod tests {
     fn status_counts_are_two_groups() {
         let repo = Repo {
             root: PathBuf::new(),
+            manifest_path: PathBuf::new(),
+            manifest_full: false,
             game: PathBuf::new(),
             game_present: false,
             mods: vec![
@@ -1008,6 +1244,7 @@ mod tests {
             admit_reports: Vec::new(),
             cache: CacheInfo::default(),
             rules: RuleSummary::default(),
+            state: None,
         };
         let (installed, deferred) = repo.status_counts();
         assert_eq!((installed, deferred), (2, 1));

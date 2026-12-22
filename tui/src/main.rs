@@ -4,6 +4,7 @@ mod app;
 mod jobs;
 mod model;
 mod nexus;
+mod perf;
 mod theme;
 mod ui;
 mod util;
@@ -41,7 +42,7 @@ USAGE:
 OPTIONS:
     --repo <DIR>      repo root (default: walk up from cwd looking for mods.yaml)
     --game <DIR>      game install (default: $CP2077_GAME or the Epic install)
-    --tab <name>      start on hero | overview | mods | nexus (default: hero)
+    --tab <name>      start on hero | overview | mods | nexus | perf (default: hero)
     --dump            render one frame to stdout and exit (no TTY needed)
     --width <N>       dump width  (default 120)
     --height <N>      dump height (default 40)
@@ -50,6 +51,17 @@ OPTIONS:
     -V, --version     print version
     -h, --help        print this help
 ";
+
+fn tab_from_arg(t: &str) -> Tab {
+    match t.to_lowercase().as_str() {
+        "hero" | "0" => Tab::Hero,
+        "overview" | "1" => Tab::Overview,
+        "mods" | "2" => Tab::Mods,
+        "nexus" | "3" => Tab::Nexus,
+        "perf" | "4" => Tab::Perf,
+        _ => Tab::Hero,
+    }
+}
 
 struct TerminalGuard;
 
@@ -121,13 +133,7 @@ fn main() {
         App::new(root, game_arg)
     };
     if let Some(t) = tab_arg {
-        app.tab = match t.to_lowercase().as_str() {
-            "hero" | "0" => Tab::Hero,
-            "overview" | "1" => Tab::Overview,
-            "mods" | "2" => Tab::Mods,
-            "nexus" | "3" | "4" => Tab::Nexus,
-            _ => Tab::Hero,
-        };
+        app.tab = tab_from_arg(&t);
     }
 
     if explain {
@@ -156,6 +162,7 @@ fn run(mut app: App) -> io::Result<()> {
         app.tick = app.tick.wrapping_add(1);
         app.poll_job();
         app.poll_nexus_load();
+        app.poll_state_refresh();
         app.poll_game();
         terminal.draw(|f| ui::draw(f, &app))?;
         if event::poll(Duration::from_millis(100))? {
@@ -385,32 +392,39 @@ fn handle_key(app: &mut App, key: KeyEvent) {
             return;
         }
         KeyCode::Char('1') => {
-            app.tab = Tab::Overview;
+            app.enter_tab(Tab::Overview);
             return;
         }
         KeyCode::Char('2') => {
-            app.tab = Tab::Mods;
+            app.enter_tab(Tab::Mods);
             return;
         }
         KeyCode::Char('3') => {
-            app.tab = Tab::Nexus;
+            app.enter_tab(Tab::Nexus);
+            return;
+        }
+        KeyCode::Char('4') => {
+            app.enter_tab(Tab::Perf);
             return;
         }
         KeyCode::Tab => {
             if app.tab == Tab::Hero {
-                app.tab = Tab::Overview;
+                app.enter_tab(Tab::Overview);
             } else {
-                let i = (app.tab.index() + 1) % 3;
-                app.tab = Tab::all()[i];
+                let n = Tab::all().len();
+                let i = (app.tab.index() + 1) % n;
+                app.enter_tab(Tab::all()[i]);
             }
             return;
         }
         KeyCode::BackTab => {
             if app.tab == Tab::Hero {
-                app.tab = Tab::Nexus;
+                let last = Tab::all().len() - 1;
+                app.enter_tab(Tab::all()[last]);
             } else {
-                let i = (app.tab.index() + 2) % 3;
-                app.tab = Tab::all()[i];
+                let n = Tab::all().len();
+                let i = (app.tab.index() + n - 1) % n;
+                app.enter_tab(Tab::all()[i]);
             }
             return;
         }
@@ -455,13 +469,13 @@ fn handle_key(app: &mut App, key: KeyEvent) {
     match app.tab {
         Tab::Hero => match code {
             KeyCode::Left | KeyCode::Char('h') | KeyCode::Up | KeyCode::Char('k') => {
-                app.hero_focus = (app.hero_focus + 2) % 3;
+                app.hero_focus = (app.hero_focus + 3) % 4;
             }
             KeyCode::Right | KeyCode::Char('l') | KeyCode::Down | KeyCode::Char('j') => {
-                app.hero_focus = (app.hero_focus + 1) % 3;
+                app.hero_focus = (app.hero_focus + 1) % 4;
             }
             KeyCode::Enter => {
-                app.tab = Tab::all()[app.hero_focus.min(2)];
+                app.enter_tab(Tab::all()[app.hero_focus.min(3)]);
             }
             KeyCode::Char('m') => app.begin_confirm(ConfirmAction::LaunchModded),
             KeyCode::Char('n') => app.begin_confirm(ConfirmAction::LaunchVanilla),
@@ -475,6 +489,7 @@ fn handle_key(app: &mut App, key: KeyEvent) {
             KeyCode::Char('v') => app.begin_confirm(ConfirmAction::Verify),
             KeyCode::Char('r') => {
                 app.reload();
+                app.refresh_state_status();
                 app.toast("state reloaded from disk", ToastKind::Info);
             }
             _ => {}
@@ -540,6 +555,14 @@ fn handle_key(app: &mut App, key: KeyEvent) {
             KeyCode::Char('v') => app.open_nexus_versions(),
             _ => {}
         },
+        Tab::Perf => match code {
+            KeyCode::Up | KeyCode::Char('k') => app.perf_move(-1),
+            KeyCode::Down | KeyCode::Char('j') => app.perf_move(1),
+            KeyCode::Char('a') => app.perf_apply_selected(),
+            KeyCode::Char('b') => app.perf_rollback(),
+            KeyCode::Char('r') => app.perf_rescan(),
+            _ => {}
+        },
     }
     let _ = JobKind::Other;
 }
@@ -569,7 +592,7 @@ fn hit_to_key(action: HitAction) -> Option<KeyEvent> {
 
 fn dispatch_action(app: &mut App, action: HitAction) {
     match action {
-        HitAction::Tab(t) => app.tab = t,
+        HitAction::Tab(t) => app.enter_tab(t),
         HitAction::LaunchModded => app.begin_confirm(ConfirmAction::LaunchModded),
         HitAction::LaunchVanilla => app.begin_confirm(ConfirmAction::LaunchVanilla),
         HitAction::EditArgs => app.launch.editing = !app.launch.editing,
@@ -581,6 +604,7 @@ fn dispatch_action(app: &mut App, action: HitAction) {
             app.nexus.selected = i;
             app.nexus.detail_scroll = 0;
         }
+        HitAction::SelectPerf(i) => app.perf_selected = i,
         HitAction::StatusFilter(s) => {
             app.mods.status_filter = s;
             app.mods.selected = 0;
@@ -656,10 +680,10 @@ fn scroll_detail(app: &mut App, delta: i32) {
             app.nexus.detail_scroll = (app.nexus.detail_scroll as i32 + delta).max(0) as usize;
         }
         Tab::Hero => {
-            let n = 3i32;
+            let n = 4i32;
             app.hero_focus = (app.hero_focus as i32 + delta.signum()).rem_euclid(n) as usize;
         }
-        Tab::Overview => {}
+        Tab::Overview | Tab::Perf => {}
     }
 }
 
@@ -1409,7 +1433,7 @@ print("stub remove ok")
         )
         .unwrap();
         std::fs::write(
-            root.join("mods.yaml"),
+            model::manifest_path(&root),
             "version: 1\nmods:\n  - id: loaded_mod\n    name: \"Loaded Mod\"\n    version: \"1.0.0\"\n    status: installed\n",
         )
         .unwrap();
@@ -1429,7 +1453,7 @@ print("stub remove ok")
         let args = std::fs::read_to_string(root.join("remove_args.txt")).unwrap_or_default();
         let want = format!(
             "--config {} --id loaded_mod --game {}",
-            root.join("mods.yaml").to_string_lossy(),
+            model::manifest_path(&root).to_string_lossy(),
             app.repo.game.to_string_lossy()
         );
         assert_eq!(args, want, "remove argv must name the manifest, id and game");
@@ -1437,6 +1461,46 @@ print("stub remove ok")
         assert!(
             toast.contains("Loaded Mod removed"),
             "remove success toast missing: {toast:?}"
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn private_full_manifest_is_preferred_and_labelled_in_overview() {
+        let root = temp_root("private-manifest");
+        std::fs::create_dir_all(root.join("private")).unwrap();
+        std::fs::write(
+            root.join("mods.yaml"),
+            "version: 1\nmods:\n  - id: public_mod\n    name: \"Public Mod\"\n    version: \"1.0.0\"\n    status: deferred\n",
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("private/mods.full.yaml"),
+            "version: 1\nmods:\n  - id: private_mod\n    name: \"Private Mod\"\n    version: \"2.0.0\"\n    status: installed\n",
+        )
+        .unwrap();
+        let mut app = App::new(root.clone(), None);
+        assert_eq!(app.repo.mods.len(), 1);
+        assert_eq!(app.repo.mods[0].id, "private_mod");
+        assert_eq!(app.repo.manifest_label(), "private (full)");
+        assert_eq!(
+            model::manifest_path(&root),
+            root.join("private/mods.full.yaml")
+        );
+        app.tab = Tab::Overview;
+        let text = render_text(&app, 120, 40);
+        assert!(
+            text.contains("manifest: private (full)"),
+            "overview must name the private full manifest: {text}"
+        );
+        std::fs::remove_file(root.join("private/mods.full.yaml")).unwrap();
+        app.reload();
+        assert_eq!(app.repo.mods[0].id, "public_mod");
+        assert_eq!(app.repo.manifest_label(), "public");
+        let text = render_text(&app, 120, 40);
+        assert!(
+            text.contains("manifest: public"),
+            "overview must name the public manifest: {text}"
         );
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -1510,7 +1574,7 @@ print("stub remove ok")
     #[test]
     fn admit_job_completion_reloads_the_manifest_immediately() {
         let root = temp_root("admit-reload");
-        let config = root.join("mods.yaml");
+        let config = model::manifest_path(&root);
         std::fs::write(
             &config,
             "version: 1\nmods:\n  - id: dark_future\n    name: \"Dark Future\"\n    version: \"1.7.0\"\n    status: deferred\n",
@@ -1544,7 +1608,7 @@ print("stub remove ok")
     #[test]
     fn remove_job_completion_reloads_the_manifest_immediately() {
         let root = temp_root("remove-reload");
-        let config = root.join("mods.yaml");
+        let config = model::manifest_path(&root);
         std::fs::write(
             &config,
             "version: 1\nmods:\n  - id: dark_future\n    name: \"Dark Future\"\n    version: \"1.7.0\"\n    status: installed\n",
@@ -1578,6 +1642,8 @@ print("stub remove ok")
     fn macwall_remove_self_test_and_dry_run_on_temp_copies() {
         let real_root = app_for_repo().root;
         let real_before = std::fs::read(real_root.join("mods.yaml")).unwrap();
+        let real_full = real_root.join("private/mods.full.yaml");
+        let full_before = std::fs::read(&real_full).ok();
 
         // the tool's own refusal/apply checks run on temp dirs only
         let out = std::process::Command::new("python3")
@@ -1608,7 +1674,12 @@ print("stub remove ok")
             root.join("tools/manifest_status.py"),
         )
         .unwrap();
-        let config = root.join("mods.yaml");
+        std::fs::copy(
+            real_root.join("tools/macwall_rules.py"),
+            root.join("tools/macwall_rules.py"),
+        )
+        .unwrap();
+        let config = model::manifest_path(&root);
         std::fs::write(
             &config,
             "version: 1\nmods:\n  - id: fixture_mod\n    name: \"Fixture Mod\"\n    version: \"1.0.0\"\n    status: installed\n",
@@ -1664,6 +1735,8 @@ print("stub remove ok")
 
         let real_after = std::fs::read(real_root.join("mods.yaml")).unwrap();
         assert_eq!(real_before, real_after, "real mods.yaml must never change in tests");
+        let full_after = std::fs::read(&real_full).ok();
+        assert_eq!(full_before, full_after, "real private/mods.full.yaml must never change in tests");
         let _ = std::fs::remove_dir_all(&root);
     }
 
@@ -1991,6 +2064,455 @@ print("stub remove ok")
             Some(626262),
             "external session becomes the tracked game"
         );
+    }
+
+    // ----------------------------------------------------------- perf (lane R)
+
+    fn perf_state_json() -> String {
+        r#"{
+            "schema": "macwall.perf.state.v1",
+            "generated": "2026-12-20T13:46:13+01:00",
+            "settings_found": true,
+            "game_running": false,
+            "current": [
+                {"group": "/graphics/presets", "name": "ResolutionScaling", "value": "MetalFX"},
+                {"group": "/graphics/presets", "name": "MetalFX", "value": "Dynamic"},
+                {"group": "/graphics/presets", "name": "MetalFX_Sharpness", "value": 0.8500000238},
+                {"group": "/graphics/advanced", "name": "ContactShadows", "value": true}
+            ],
+            "presets": [
+                {"id": "stage0-balanced", "label": "Stage 0 · balanced",
+                 "description": "MetalFX frame generation instead of FSR3, fixed MetalFX Performance, DRS off.",
+                 "changes": [
+                     {"group": "/graphics/presets", "name": "MetalFX", "from": "Dynamic", "to": "Performance"},
+                     {"group": "/graphics/advanced", "name": "ContactShadows", "from": true, "to": false}
+                 ],
+                 "pending": 2, "valid": true, "invalid_reason": null},
+                {"id": "stage1-broken", "label": "Stage 1 · broken",
+                 "description": "Broken preset for the invalid-reason row.",
+                 "changes": [], "pending": 0, "valid": false, "invalid_reason": "unknown setting Nope"}
+            ],
+            "active_preset": null,
+            "backups": [],
+            "runs": [
+                {"id": "benchmark_2026-11-01_09-43-13", "time": "2026-11-01T09:43:13",
+                 "game_version": "2.5", "output": "2268x1417", "upscaler": "MetalFX",
+                 "upscaler_quality": "Auto", "frame_gen": "MetalFX", "drs": "off", "vsync": false,
+                 "avg_fps": 55.325, "min_fps": 48.3, "max_fps": 68.1,
+                 "real_frames": 1776, "displayed_frames": 3552,
+                 "real_ms_p50": 36.49, "real_ms_p95": 41.3, "real_ms_p99": 42.9,
+                 "real_fps": 27.663, "gpu_mb_max": 4400.2, "cpu_mb_max": 2298.8},
+                {"id": "benchmark_2026-10-31_18-02-00", "time": "2026-10-31T18:02:00",
+                 "game_version": "2.5", "output": "1920x1080", "upscaler": "Off",
+                 "upscaler_quality": null, "frame_gen": "Off", "drs": "off", "vsync": true,
+                 "avg_fps": 74.5, "min_fps": 61.0, "max_fps": 90.2,
+                 "real_frames": 100, "displayed_frames": 100,
+                 "real_ms_p50": 13.42, "real_ms_p95": 15.0, "real_ms_p99": 16.0,
+                 "real_fps": 74.5, "gpu_mb_max": 3900.0, "cpu_mb_max": 2100.0}
+            ],
+            "fit": {"fixed_ms": 11.528, "ms_per_render_mpx": 7.323, "n": 8, "note": "least squares"}
+        }"#
+        .to_string()
+    }
+
+    fn perf_app(tag: &str) -> (PathBuf, App) {
+        let root = temp_root(tag);
+        std::fs::create_dir_all(root.join("out/perf")).unwrap();
+        std::fs::write(root.join("out/perf/state.json"), perf_state_json()).unwrap();
+        let mut app = App::new(root.clone(), None);
+        app.tab = Tab::Perf;
+        // the session's automatic first-visit scan already happened, so key
+        // tests drive the page without a stray state job in flight
+        app.perf_auto_ran = true;
+        (root, app)
+    }
+
+    #[test]
+    fn four_tabs_cycle_and_key_four_opens_perf() {
+        let (root, mut app) = perf_app("tab-cycle");
+        assert_eq!(Tab::all().len(), 4);
+        assert_eq!(Tab::Perf.index(), 3);
+        assert_eq!(Tab::Perf.label(), "PERF");
+        app.tab = Tab::Hero;
+        handle_key(&mut app, key(KeyCode::Char('4')));
+        assert_eq!(app.tab, Tab::Perf);
+        app.tab = Tab::Overview;
+        for want in [Tab::Mods, Tab::Nexus, Tab::Perf, Tab::Overview] {
+            handle_key(&mut app, key(KeyCode::Tab));
+            assert_eq!(app.tab, want, "tab forwards through four sections");
+        }
+        for want in [Tab::Perf, Tab::Nexus, Tab::Mods, Tab::Overview] {
+            handle_key(&mut app, key(KeyCode::BackTab));
+            assert_eq!(app.tab, want, "backtab walks back through four sections");
+        }
+        app.tab = Tab::Hero;
+        handle_key(&mut app, key(KeyCode::BackTab));
+        assert_eq!(app.tab, Tab::Perf, "backtab from hero lands on the last tab");
+        // hero focus cycles all four cards and enter opens the focused one
+        app.tab = Tab::Hero;
+        app.hero_focus = 0;
+        for want in [1, 2, 3, 0] {
+            handle_key(&mut app, key(KeyCode::Right));
+            assert_eq!(app.hero_focus, want);
+        }
+        handle_key(&mut app, key(KeyCode::Left));
+        assert_eq!(app.hero_focus, 3);
+        handle_key(&mut app, key(KeyCode::Enter));
+        assert_eq!(app.tab, Tab::Perf);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn tab_arg_maps_perf_and_rejects_unknown() {
+        assert_eq!(tab_from_arg("perf"), Tab::Perf);
+        assert_eq!(tab_from_arg("4"), Tab::Perf);
+        assert_eq!(tab_from_arg("PERF"), Tab::Perf);
+        assert_eq!(tab_from_arg("nexus"), Tab::Nexus);
+        assert_eq!(tab_from_arg("3"), Tab::Nexus);
+        assert_eq!(tab_from_arg("mods"), Tab::Mods);
+        assert_eq!(tab_from_arg("2"), Tab::Mods);
+        assert_eq!(tab_from_arg("overview"), Tab::Overview);
+        assert_eq!(tab_from_arg("1"), Tab::Overview);
+        assert_eq!(tab_from_arg("hero"), Tab::Hero);
+        assert_eq!(tab_from_arg("nope"), Tab::Hero);
+    }
+
+    #[test]
+    fn perf_page_renders_at_several_sizes() {
+        let (root, app) = perf_app("perf-render");
+        for (w, h) in [(120u16, 40u16), (101, 31), (84, 28), (72, 24)] {
+            let text = render_text(&app, w, h);
+            for needle in [
+                "P E R F",
+                "SETTINGS NOW",
+                "PRESETS",
+                "BENCHMARK RUNS",
+                "Stage 0 · balanced",
+                "2268x1417",
+                "FIT",
+                "fixed 11.53 ms",
+                "7.32 ms/Mpx",
+                "HOW TO MEASURE",
+            ] {
+                assert!(text.contains(needle), "{w}x{h}: perf page missing {needle:?}");
+            }
+        }
+        let wide = render_text(&app, 120, 40);
+        for needle in [
+            "unknown setting Nope",
+            "MetalFX_Sharpness",
+            "→ Performance",
+            "fixed 11.53 ms + 7.32 ms/Mpx  (n=8)",
+        ] {
+            assert!(wide.contains(needle), "120x40 perf page missing {needle:?}");
+        }
+        assert!(
+            wide.contains("55.3") && wide.contains("74.5"),
+            "run averages missing from the runs table"
+        );
+        // tiny sizes fall back to the standard tiny screen without panicking
+        let _ = render_text(&app, 60, 18);
+
+        let empty_root = temp_root("perf-render-empty");
+        let mut empty = App::new(empty_root.clone(), None);
+        empty.tab = Tab::Perf;
+        let text = render_text(&empty, 120, 40);
+        for needle in [
+            "SETTINGS NOW",
+            "PRESETS",
+            "BENCHMARK RUNS",
+            "press r to scan",
+            "no perf state yet",
+            "need 3+ fixed-scale runs",
+            "HOW TO MEASURE",
+        ] {
+            assert!(text.contains(needle), "empty perf page missing {needle:?}");
+        }
+        let _ = std::fs::remove_dir_all(&root);
+        let _ = std::fs::remove_dir_all(&empty_root);
+    }
+
+    #[test]
+    fn perf_preset_selection_keys_and_mouse_click() {
+        let (root, mut app) = perf_app("perf-select");
+        assert_eq!(
+            app.selected_perf_preset().map(|p| p.label.as_str()),
+            Some("Stage 0 · balanced")
+        );
+        handle_key(&mut app, key(KeyCode::Down));
+        assert_eq!(app.perf_selected, 1);
+        handle_key(&mut app, key(KeyCode::Char('j')));
+        assert_eq!(app.perf_selected, 1, "selection clamps at the end");
+        handle_key(&mut app, key(KeyCode::Up));
+        assert_eq!(app.perf_selected, 0);
+        handle_key(&mut app, key(KeyCode::Char('k')));
+        assert_eq!(app.perf_selected, 0, "selection clamps at the start");
+        render(&app, 120, 40);
+        let (x, y) =
+            hit_center(&app, |a| a == HitAction::SelectPerf(1)).expect("preset row hit");
+        dispatch_click(&mut app, x, y);
+        assert_eq!(app.perf_selected, 1, "clicking a preset row selects it");
+        assert_eq!(
+            app.selected_perf_preset().map(|p| p.id.as_str()),
+            Some("stage1-broken")
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn perf_settings_panel_keeps_preset_changes_visible_when_short() {
+        // Many unchanged watched keys ahead of the one the preset changes:
+        // a short panel must still show the change, not hide it in "+N more".
+        let (root, mut app) = perf_app("perf-settings-priority");
+        let tail = app.perf.current.pop().expect("fixture has ContactShadows last");
+        assert_eq!(tail.name, "ContactShadows");
+        for i in 0..30 {
+            app.perf.current.push(crate::perf::CurrentSetting {
+                group: "/graphics/advanced".to_string(),
+                name: format!("Filler{i:02}"),
+                value: serde_json::json!("Medium"),
+            });
+        }
+        app.perf.current.push(tail);
+        let text = render_text(&app, 120, 30);
+        assert!(text.contains("ContactShadows"), "changed key hidden by truncation");
+        assert!(text.contains("true → false"), "pending change arrow missing");
+        assert!(text.contains("more"), "truncation marker missing");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn perf_apply_and_rollback_refuse_while_the_game_is_running() {
+        let (root, mut app) = perf_app("perf-locked");
+        app.game_pid = Some(424242);
+        app.game_started = Some(std::time::Instant::now());
+        app.game_mode = "MODDED".to_string();
+        app.game_alive_stub = Some(true);
+        app.game_pgrep_stub = Some(None);
+        let text = render_text(&app, 120, 40);
+        assert!(
+            text.contains("game running — presets locked"),
+            "locked banner missing from the PERF header"
+        );
+        handle_key(&mut app, key(KeyCode::Char('a')));
+        assert!(
+            app.confirm.is_none(),
+            "apply must be refused while the tracked session is alive"
+        );
+        assert!(app.job.is_none(), "a refused apply must spawn no job");
+        let toast = app.toast.as_ref().map(|t| t.text.clone()).unwrap_or_default();
+        assert!(toast.contains("presets locked"), "locked toast missing: {toast:?}");
+        app.toast = None;
+        handle_key(&mut app, key(KeyCode::Char('b')));
+        assert!(
+            app.confirm.is_none(),
+            "rollback must be refused while the tracked session is alive"
+        );
+        let toast = app.toast.as_ref().map(|t| t.text.clone()).unwrap_or_default();
+        assert!(toast.contains("presets locked"), "rollback locked toast missing: {toast:?}");
+
+        // an external pgrep session (launched outside the TUI) locks presets too
+        let (root2, mut app2) = perf_app("perf-locked-pgrep");
+        app2.game_pgrep_stub = Some(Some(626262));
+        handle_key(&mut app2, key(KeyCode::Char('a')));
+        assert!(app2.confirm.is_none(), "external game session blocks apply");
+        assert_eq!(app2.game_pid, Some(626262), "external game adopted");
+
+        // the state file's game_running is a scan-time snapshot: once the
+        // game is gone (no session, pgrep finds nothing) it must not lock
+        let (root3, mut app3) = perf_app("perf-stale-state");
+        app3.perf.game_running = true;
+        app3.game_pgrep_stub = Some(None);
+        let text = render_text(&app3, 120, 40);
+        assert!(
+            !text.contains("presets locked"),
+            "a stale game_running snapshot must not show the locked banner"
+        );
+        handle_key(&mut app3, key(KeyCode::Char('b')));
+        assert!(
+            matches!(app3.confirm, Some(ConfirmAction::PerfRollback)),
+            "a stale game_running snapshot must not block rollback"
+        );
+
+        let _ = std::fs::remove_dir_all(&root);
+        let _ = std::fs::remove_dir_all(&root2);
+        let _ = std::fs::remove_dir_all(&root3);
+    }
+
+    fn write_perf_job_stub(root: &PathBuf) {
+        std::fs::create_dir_all(root.join("tools")).unwrap();
+        std::fs::write(
+            root.join("tools/perf_bench.py"),
+            r#"import json, pathlib, sys
+pathlib.Path("perf_argv.txt").write_text("\n".join(sys.argv))
+state = pathlib.Path("out/perf/state.json")
+args = sys.argv[1:]
+if args and args[0] == "apply" and state.is_file():
+    data = json.loads(state.read_text())
+    data["active_preset"] = args[1]
+    state.write_text(json.dumps(data))
+print("stub perf ok")
+"#,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn perf_confirm_apply_and_rollback_spawn_the_tool_and_reload_state() {
+        let root = temp_root("perf-job");
+        write_perf_job_stub(&root);
+        std::fs::create_dir_all(root.join("out/perf")).unwrap();
+        std::fs::write(root.join("out/perf/state.json"), perf_state_json()).unwrap();
+        let mut app = App::new(root.clone(), None);
+        app.tab = Tab::Perf;
+        app.perf_selected = 0;
+
+        assert_eq!(
+            ConfirmAction::PerfApply {
+                id: "stage0-balanced".into(),
+                label: "Stage 0 · balanced".into()
+            }
+            .title(),
+            "APPLY PRESET Stage 0 · balanced"
+        );
+        assert_eq!(ConfirmAction::PerfRollback.title(), "ROLLBACK GAME SETTINGS");
+
+        handle_key(&mut app, key(KeyCode::Char('a')));
+        assert!(
+            matches!(app.confirm, Some(ConfirmAction::PerfApply { .. })),
+            "a opens the apply confirm for the selected preset"
+        );
+        let body = render_text(&app, 120, 40);
+        assert!(body.contains("The game must be closed"), "apply copy missing closed note");
+        assert!(
+            body.contains("backs up") && body.contains("UserSettings.json"),
+            "apply copy missing backup note"
+        );
+        handle_key(&mut app, key(KeyCode::Char('y')));
+        assert_eq!(app.job.as_ref().map(|j| j.kind), Some(JobKind::Perf));
+        assert!(app.overlay.is_none(), "perf jobs do not pop the console overlay");
+        wait_job(&mut app);
+        let argv = std::fs::read_to_string(root.join("perf_argv.txt")).unwrap_or_default();
+        let argv: Vec<&str> = argv.lines().collect();
+        assert_eq!(
+            argv,
+            vec!["tools/perf_bench.py", "apply", "stage0-balanced", "--yes"],
+            "apply argv must be exactly tools/perf_bench.py apply <id> --yes"
+        );
+        let toast = app.toast.as_ref().map(|t| t.text.clone()).unwrap_or_default();
+        assert_eq!(toast, "✓ perf apply stage0-balanced");
+        assert_eq!(
+            app.perf.active_preset.as_deref(),
+            Some("stage0-balanced"),
+            "a successful apply reloads the state.json written by the tool"
+        );
+
+        handle_key(&mut app, key(KeyCode::Char('b')));
+        assert!(matches!(app.confirm, Some(ConfirmAction::PerfRollback)));
+        let body = render_text(&app, 120, 40);
+        assert!(body.contains("The game must be closed"), "rollback copy missing closed note");
+        assert!(
+            body.contains("backup") && body.contains("UserSettings.json"),
+            "rollback copy missing backup note"
+        );
+        handle_key(&mut app, key(KeyCode::Char('y')));
+        assert_eq!(app.job.as_ref().map(|j| j.kind), Some(JobKind::Perf));
+        wait_job(&mut app);
+        let argv = std::fs::read_to_string(root.join("perf_argv.txt")).unwrap_or_default();
+        let argv: Vec<&str> = argv.lines().collect();
+        assert_eq!(argv, vec!["tools/perf_bench.py", "rollback"]);
+        let toast = app.toast.as_ref().map(|t| t.text.clone()).unwrap_or_default();
+        assert_eq!(toast, "✓ perf rollback");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn perf_job_completion_reloads_and_reports_refusals() {
+        let (root, mut app) = perf_app("perf-poll");
+        let updated = perf_state_json()
+            .replace("\"active_preset\": null", "\"active_preset\": \"stage0-balanced\"");
+        std::fs::write(root.join("out/perf/state.json"), updated).unwrap();
+        app.job = Some(finished_job(JobKind::Perf, 0));
+        app.poll_job();
+        assert_eq!(app.perf.active_preset.as_deref(), Some("stage0-balanced"));
+        let toast = app.toast.as_ref().map(|t| t.text.clone()).unwrap_or_default();
+        assert_eq!(toast, "✓ fixture job");
+
+        app.job = Some(finished_job(JobKind::Perf, 2));
+        app.poll_job();
+        let toast = app.toast.as_ref().map(|t| t.text.clone()).unwrap_or_default();
+        assert_eq!(toast, "refused: game running or preset invalid — see c");
+
+        app.job = Some(finished_job(JobKind::Perf, 1));
+        app.poll_job();
+        let toast = app.toast.as_ref().map(|t| t.text.clone()).unwrap_or_default();
+        assert_eq!(toast, "✗ fixture job failed (exit 1)");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    fn write_perf_state_stub(root: &PathBuf) {
+        std::fs::create_dir_all(root.join("tools")).unwrap();
+        std::fs::write(
+            root.join("tools/perf_bench.py"),
+            r#"import pathlib, sys
+pathlib.Path("perf_argv.txt").write_text("\n".join(sys.argv))
+out = pathlib.Path("out/perf/state.json")
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text('{"schema":"macwall.perf.state.v1","current":[],"presets":[],"runs":[],"fit":null}')
+print("stub state ok")
+"#,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn perf_tab_auto_scans_on_first_visit_and_r_rescans() {
+        let root = temp_root("perf-auto");
+        write_perf_state_stub(&root);
+        let mut app = App::new(root.clone(), None);
+        assert!(!app.perf.loaded);
+        assert_eq!(app.perf.mtime, None);
+        handle_key(&mut app, key(KeyCode::Char('4')));
+        assert_eq!(app.tab, Tab::Perf);
+        assert_eq!(
+            app.job.as_ref().map(|j| j.kind),
+            Some(JobKind::Perf),
+            "entering PERF with no state.json auto-runs the state job"
+        );
+        wait_job(&mut app);
+        assert!(app.perf.loaded, "auto scan reloads the freshly written state");
+        let argv = std::fs::read_to_string(root.join("perf_argv.txt")).unwrap_or_default();
+        let argv: Vec<&str> = argv.lines().collect();
+        assert_eq!(argv, vec!["tools/perf_bench.py", "state"]);
+        let toast = app.toast.as_ref().map(|t| t.text.clone()).unwrap_or_default();
+        assert_eq!(toast, "✓ perf state");
+
+        // re-entering PERF never auto-scans a second time
+        app.job = None;
+        handle_key(&mut app, key(KeyCode::Char('1')));
+        assert_eq!(app.tab, Tab::Overview);
+        handle_key(&mut app, key(KeyCode::Char('4')));
+        assert_eq!(app.tab, Tab::Perf);
+        assert!(app.job.is_none(), "auto scan runs only once per session");
+
+        // a state file left by an earlier session is rescanned on the first
+        // visit too: the game rewrites settings and adds runs on its own
+        let mut app_b = App::new(root.clone(), None);
+        assert!(app_b.perf.loaded, "state written by the first scan");
+        handle_key(&mut app_b, key(KeyCode::Char('4')));
+        assert_eq!(
+            app_b.job.as_ref().map(|j| j.kind),
+            Some(JobKind::Perf),
+            "first PERF visit rescans an existing state file"
+        );
+        wait_job(&mut app_b);
+
+        // r rescans explicitly without a confirm
+        handle_key(&mut app, key(KeyCode::Char('r')));
+        assert_eq!(app.job.as_ref().map(|j| j.kind), Some(JobKind::Perf));
+        assert!(app.confirm.is_none(), "rescan needs no confirmation");
+        wait_job(&mut app);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
 }

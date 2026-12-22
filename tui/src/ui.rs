@@ -14,6 +14,10 @@ use crate::nexus::{
 };
 use crate::theme::*;
 use crate::util::*;
+use crate::perf::{
+    date_full, date_short, fit_line, fmt_fps, fmt_ms, fmt_ms_compact, pending_change, run_codes,
+    val_text, Preset, Run,
+};
 
 // ------------------------------------------------------------------ helpers
 
@@ -487,6 +491,15 @@ fn hints_for(tab: Tab) -> Vec<Hint> {
             Hint { key: "?", label: "help", action: Some(HitAction::Key('?')) },
             Hint { key: "q", label: "quit", action: Some(HitAction::Key('q')) },
         ],
+        Tab::Perf => vec![
+            Hint { key: "↑↓", label: "preset", action: None },
+            Hint { key: "a", label: "apply", action: Some(HitAction::Key('a')) },
+            Hint { key: "b", label: "rollback", action: Some(HitAction::Key('b')) },
+            Hint { key: "r", label: "rescan", action: Some(HitAction::Key('r')) },
+            Hint { key: "esc", label: "hero", action: Some(HitAction::Esc) },
+            Hint { key: "?", label: "help", action: Some(HitAction::Key('?')) },
+            Hint { key: "q", label: "quit", action: Some(HitAction::Key('q')) },
+        ],
     }
 }
 
@@ -503,7 +516,7 @@ fn hint_priority(key: &str) -> u8 {
         "p" | "r" => 70,
         "e" | "v" => 60,
         "esc" => 40,
-        "tab" | "1-3" => 35,
+        "tab" | "1-4" => 35,
         _ => 10,
     }
 }
@@ -591,11 +604,18 @@ fn draw_hero_screen(f: &mut Frame, app: &App, area: Rect) {
     // --- destination cards (3) ---
     let tabs = Tab::all();
     let spacing: u16 = 2;
+    let count = tabs.len() as u16;
     let avail_w = page.width.saturating_sub(2);
-    let card_w = ((avail_w.saturating_sub(spacing * 2)) / 3).clamp(16, 28);
-    let cards_x = centered_row_x(page.x, page.width, &[card_w; 3], spacing);
-    let glyphs = ["◉", "▤", "◈"];
-    let descs = ["system dossier", "manifest + admission", "expandability"];
+    let card_w = ((avail_w.saturating_sub(spacing * (count.saturating_sub(1)))) / count)
+        .clamp(16, 28);
+    let cards_x = centered_row_x(page.x, page.width, &[card_w; 4], spacing);
+    let glyphs = ["◉", "▤", "◈", "▲"];
+    let descs = [
+        "system dossier",
+        "manifest + admission",
+        "expandability",
+        "presets + runs",
+    ];
 
     // --- launch strip content ---
     let args_text = if app.launch.args.is_empty() {
@@ -977,6 +997,14 @@ fn page_subtitle(app: &App, tab: Tab) -> String {
                 )
             }
         }
+        Tab::Perf => format!(
+            "settings presets · {} runs · preset {}",
+            app.perf.runs.len(),
+            app.perf
+                .active_preset
+                .clone()
+                .unwrap_or_else(|| "custom".to_string())
+        ),
     }
 }
 
@@ -1033,10 +1061,9 @@ fn status_microline(app: &App, max_w: u16) -> Option<Vec<Span<'static>>> {
 /// Slim row under the nav for page-specific live controls that do not belong in
 /// the subtitle (MODS status chips). Drawn inside `draw_page_header`.
 fn page_slim_row_h(tab: Tab) -> u16 {
-    if tab == Tab::Mods {
-        1
-    } else {
-        0
+    match tab {
+        Tab::Mods | Tab::Perf => 1,
+        _ => 0,
     }
 }
 
@@ -1085,7 +1112,7 @@ fn draw_mods_status_chips(f: &mut Frame, app: &App, area: Rect) {
     para(f, Rect::new(x0, area.y, total, 1), vec![Line::from(spans)]);
 }
 
-/// Reusable header block for pages 1–3 (replaces the old top tab bar):
+/// Reusable header block for pages 1–4 (replaces the old top tab bar):
 /// letterspaced title, thin centred rule, centred subtitle, then the nav row
 /// (`‹ hero` at the left edge, numbered section labels centred, status microline
 /// at the right edge) with the active label's underline marker row directly
@@ -1235,11 +1262,12 @@ fn draw_page_header(f: &mut Frame, app: &App, area: Rect, tab: Tab) -> Rect {
     }
 
     if slim_h > 0 {
-        draw_mods_status_chips(
-            f,
-            app,
-            Rect::new(area.x, underline_y + 1, area.width, 1),
-        );
+        let row = Rect::new(area.x, underline_y + 1, area.width, 1);
+        match tab {
+            Tab::Mods => draw_mods_status_chips(f, app, row),
+            Tab::Perf => draw_perf_status(f, app, row),
+            _ => {}
+        }
     }
 
     body
@@ -1269,6 +1297,7 @@ pub fn draw(f: &mut Frame, app: &App) {
             Tab::Overview => draw_overview(f, app, body),
             Tab::Mods => draw_mods(f, app, body),
             Tab::Nexus => draw_nexus(f, app, body),
+            Tab::Perf => draw_perf(f, app, body),
             Tab::Hero => {}
         }
         let footer = Rect::new(page.x, page.y + page.height - 1, page.width, 1);
@@ -1538,6 +1567,7 @@ fn dossier_lines(app: &App, width: usize) -> Vec<Line<'static>> {
     if deferred > 0 {
         set.push(chip("◇", VIOLET, "deferred", &format!("{deferred}"), TEXT));
     }
+    set.push(chip("·", FAINT, "manifest:", app.repo.manifest_label(), DIM));
     lines.extend(flow_chips(set, w));
 
     // 3. boots, reports, live session
@@ -1579,11 +1609,48 @@ fn dossier_lines(app: &App, width: usize) -> Vec<Line<'static>> {
         TEXT,
     ));
     lines.extend(flow_chips(activity, w));
+    lines.push(game_state_line(app, w));
 
     if let Some(err) = &app.repo.manifest_error {
         lines.push(Line::from(tag(fit(&format!("! manifest: {err}"), w), RED)));
     }
     lines
+}
+
+/// Compact GAME STATE line for the dossier: game-state history head, snapshot
+/// count and worktree cleanliness, or the not-initialised / unknown hint.
+fn game_state_line(app: &App, width: usize) -> Line<'static> {
+    let (text, col) = match &app.repo.state {
+        None => ("state unknown".to_string(), FAINT),
+        Some(s) if !s.initialised => (
+            "state not initialised (python3 tools/macwall_state.py init)".to_string(),
+            AMBER,
+        ),
+        Some(s) if s.clean && s.changes == 0 => (
+            format!(
+                "state clean · {} · {} snapshots · {}",
+                s.head,
+                s.commits,
+                ago(s.time)
+            ),
+            GREEN,
+        ),
+        Some(s) => {
+            let mut t = format!("state {} changes ({} unexpected)", s.changes, s.unexpected);
+            if s.root_unexpected > 0 {
+                t.push_str(&format!(" · {} stray root entries", s.root_unexpected));
+            }
+            let col = if s.unexpected > 0 || s.root_unexpected > 0 {
+                RED
+            } else {
+                AMBER
+            };
+            (t, col)
+        }
+    };
+    let label = s("GAME STATE  ", fg(DIM));
+    let value = s(fit(&text, width.saturating_sub(12)), fg(col));
+    Line::from(vec![label, value])
 }
 
 fn draw_overview_panels(f: &mut Frame, app: &App, area: Rect) {
@@ -1907,6 +1974,564 @@ fn draw_boots_panel(f: &mut Frame, app: &App, area: Rect) {
         }
     }
     lines.truncate(inner.height as usize);
+    para(f, inner, lines);
+}
+
+// --------------------------------------------------------------------- perf
+
+/// Slim live status row above the PERF body: the locked banner while the game
+/// is running or the app tracks a session, otherwise the state freshness.
+fn draw_perf_status(f: &mut Frame, app: &App, area: Rect) {
+    if area.width == 0 || area.height == 0 {
+        return;
+    }
+    // Live session only: the state file's game_running is a scan-time snapshot.
+    let locked = app.game_pid.is_some();
+    let spans = if locked {
+        vec![
+            s("● ", fg(AMBER)),
+            s("game running — presets locked", bold(AMBER)),
+        ]
+    } else if !app.perf.loaded {
+        vec![s(
+            fit("no state file — press r to scan", area.width as usize),
+            fg(FAINT),
+        )]
+    } else {
+        let when = app
+            .perf
+            .mtime
+            .map(ago)
+            .unwrap_or_else(|| "missing".to_string());
+        vec![s(
+            fit(
+                &format!("presets unlocked · state {when}"),
+                area.width as usize,
+            ),
+            fg(FAINT),
+        )]
+    };
+    draw_centered_line(f, area.x, area.y, area.width, spans);
+}
+
+fn draw_perf(f: &mut Frame, app: &App, area: Rect) {
+    let w = area.width as usize;
+    let h = area.height as usize;
+    if w == 0 || h < 4 {
+        return;
+    }
+    let (left, right) = two_cols(area, 50);
+    if left.width < 2 || right.width < 2 {
+        return;
+    }
+    // Left column: watched values on top, preset list + description below.
+    let cur_len = app.perf.current.len().max(1);
+    let max_settings = (h as u16 * 55 / 100).max(4);
+    let want = (cur_len as u16 + 2).min(max_settings).max(4);
+    let settings_h = want
+        .min(left.height.saturating_sub(4))
+        .max(3.min(left.height))
+        .min(left.height);
+    let settings_rect = Rect::new(left.x, left.y, left.width, settings_h);
+    let presets_y = left.y.saturating_add(settings_h).saturating_add(1);
+    let presets_h = left.height.saturating_sub(settings_h + 1);
+    draw_perf_settings(f, app, settings_rect);
+    if presets_h > 0 {
+        draw_perf_presets(f, app, Rect::new(left.x, presets_y, left.width, presets_h));
+    }
+    draw_perf_runs(f, app, right);
+}
+
+fn draw_perf_settings(f: &mut Frame, app: &App, area: Rect) {
+    let inner = panel(f, area, "SETTINGS NOW", false);
+    let w = inner.width as usize;
+    let h = inner.height as usize;
+    if w == 0 || h == 0 {
+        return;
+    }
+    let selected = app.selected_perf_preset();
+    let mut lines: Vec<Line<'static>> = Vec::new();
+    if !app.perf.loaded {
+        lines.push(Line::from(s("no perf state yet", fg(FAINT))));
+        lines.push(Line::from(s("press r to scan", fg(DIM))));
+    } else if app.perf.current.is_empty() {
+        lines.push(Line::from(s("no watched settings in state", fg(FAINT))));
+    } else {
+        let name_w = app
+            .perf
+            .current
+            .iter()
+            .map(|c| c.name.chars().count())
+            .max()
+            .unwrap_or(0)
+            .min(24)
+            // leave room for "→ Performance" (the longest target) on narrow
+            // panels: a slightly cut name reads better than a cut target
+            .min(w.saturating_sub(14));
+        let rows = app.perf.current.len();
+        let show = if rows > h { h.saturating_sub(1) } else { rows };
+        // When the panel is too short, keep the settings the selected preset
+        // would change (the point of the page), then fill with the rest; the
+        // kept rows stay in watched order.
+        let changed: Vec<bool> = app
+            .perf
+            .current
+            .iter()
+            .map(|c| selected.and_then(|p| pending_change(p, c)).is_some())
+            .collect();
+        let mut keep = vec![false; rows];
+        let mut budget = show;
+        for want_changed in [true, false] {
+            for (i, is_changed) in changed.iter().enumerate() {
+                if budget == 0 {
+                    break;
+                }
+                if *is_changed == want_changed && !keep[i] {
+                    keep[i] = true;
+                    budget -= 1;
+                }
+            }
+        }
+        for (i, cur) in app.perf.current.iter().enumerate() {
+            if !keep[i] {
+                continue;
+            }
+            let change = selected.and_then(|p| pending_change(p, cur));
+            let left = vec![s(
+                format!("{:<width$}", fit(&cur.name, name_w), width = name_w),
+                fg(DIM),
+            )];
+            let value_txt = val_text(&cur.value);
+            let right = match change {
+                Some(ch) => {
+                    let full = vec![
+                        s(fit(&value_txt, 16), bold(YELLOW)),
+                        s(" → ", fg(YELLOW)),
+                        s(fit(&ch.target_text(), 16), bold(YELLOW)),
+                    ];
+                    // Narrow panel: the target is what matters, so drop the
+                    // current value before any part of the target is cut.
+                    if spans_width(&left) + 1 + spans_width(&full) <= w {
+                        full
+                    } else {
+                        let budget = w.saturating_sub(spans_width(&left) + 1 + 2);
+                        vec![
+                            s("→ ", fg(YELLOW)),
+                            s(fit(&ch.target_text(), budget), bold(YELLOW)),
+                        ]
+                    }
+                }
+                None => vec![s(value_txt, fg(TEXT))],
+            };
+            lines.push(row_left_right(left, right, w));
+        }
+        if rows > show {
+            lines.push(Line::from(s(format!("+{} more", rows - show), fg(FAINT))));
+        }
+    }
+    lines.truncate(h);
+    para(f, inner, lines);
+}
+
+#[derive(Clone, Copy)]
+enum PresetLine {
+    Row(usize),
+    Reason(usize),
+}
+
+fn preset_right_spans(p: &Preset, active: bool) -> Vec<Span<'static>> {
+    if active {
+        return vec![tag("● active", GREEN)];
+    }
+    let style = if !p.valid {
+        fg(RED)
+    } else if p.pending > 0 {
+        fg(AMBER)
+    } else {
+        fg(DIM)
+    };
+    vec![s(format!("{} pending", p.pending), style)]
+}
+
+fn draw_perf_presets(f: &mut Frame, app: &App, area: Rect) {
+    let inner = panel(f, area, "PRESETS", false);
+    let w = inner.width as usize;
+    let h = inner.height as usize;
+    if w == 0 || h == 0 {
+        return;
+    }
+    let presets = &app.perf.presets;
+    if presets.is_empty() {
+        let mut lines: Vec<Line<'static>> = Vec::new();
+        if !app.perf.loaded {
+            lines.push(Line::from(s("press r to scan", fg(DIM))));
+        } else {
+            lines.push(Line::from(s("no presets in state", fg(FAINT))));
+        }
+        lines.truncate(h);
+        para(f, inner, lines);
+        return;
+    }
+    let sel = app.perf_selected.min(presets.len() - 1);
+    let mut entries: Vec<PresetLine> = Vec::new();
+    for (i, p) in presets.iter().enumerate() {
+        entries.push(PresetLine::Row(i));
+        if !p.valid {
+            entries.push(PresetLine::Reason(i));
+        }
+    }
+    let sel_entry = entries
+        .iter()
+        .position(|e| matches!(e, PresetLine::Row(i) if *i == sel))
+        .unwrap_or(0);
+    let desc_lines: Vec<String> = presets
+        .get(sel)
+        .map(|p| {
+            if p.description.trim().is_empty() {
+                Vec::new()
+            } else {
+                wrap(&p.description, w)
+            }
+        })
+        .unwrap_or_default();
+    let desc_h = if desc_lines.is_empty() {
+        0
+    } else {
+        (desc_lines.len() + 1)
+            .min(h.saturating_sub(entries.len().min(3)))
+            .max(1)
+    };
+    let list_h = h.saturating_sub(desc_h);
+    let total = entries.len();
+    let start = if total <= list_h || list_h == 0 {
+        0
+    } else {
+        sel_entry
+            .saturating_sub(list_h.saturating_sub(1) / 2)
+            .min(total - list_h)
+    };
+    let end = (start + list_h).min(total);
+    for (row_i, entry) in entries[start..end].iter().enumerate() {
+        let y = inner.y + row_i as u16;
+        let rect = Rect::new(inner.x, y, inner.width, 1);
+        match entry {
+            PresetLine::Row(i) => {
+                let p = &presets[*i];
+                app.add_hit(rect, HitAction::SelectPerf(*i));
+                let hover = app.hovered(rect) && !app.on_scrollbar();
+                let is_sel = *i == sel;
+                let left = vec![
+                    s(
+                        if is_sel {
+                            "▌ "
+                        } else if hover {
+                            "› "
+                        } else {
+                            "  "
+                        },
+                        fg(YELLOW),
+                    ),
+                    s(
+                        fit(&p.label, w.saturating_sub(3).max(4)),
+                        if is_sel {
+                            bold(YELLOW)
+                        } else if hover {
+                            fg(YELLOW)
+                        } else {
+                            fg(TEXT)
+                        },
+                    ),
+                ];
+                let right =
+                    preset_right_spans(p, app.perf.active_preset.as_deref() == Some(p.id.as_str()));
+                para(f, rect, vec![row_left_right(left, right, w)]);
+            }
+            PresetLine::Reason(i) => {
+                let p = &presets[*i];
+                app.add_hit(rect, HitAction::SelectPerf(*i));
+                let reason = p
+                    .invalid_reason
+                    .clone()
+                    .unwrap_or_else(|| "invalid preset".to_string());
+                para(
+                    f,
+                    rect,
+                    vec![Line::from(s(
+                        fit(&format!("  ! {reason}"), w),
+                        fg(RED),
+                    ))],
+                );
+            }
+        }
+    }
+    let shown_rows = end.saturating_sub(start);
+    if desc_h > 0 && !desc_lines.is_empty() && shown_rows < h {
+        let desc_y = inner.y + shown_rows as u16 + 1;
+        let dh = (h as u16).saturating_sub(shown_rows as u16 + 1);
+        if desc_y < inner.y + h as u16 && dh > 0 {
+            let mut dl: Vec<Line<'static>> = Vec::new();
+            let take_n = desc_h.saturating_sub(1);
+            for line in desc_lines.into_iter().take(take_n) {
+                dl.push(Line::from(s(fit(&line, w), fg(DIM))));
+            }
+            para(f, Rect::new(inner.x, desc_y, inner.width, dh), dl);
+        }
+    }
+}
+
+struct RunTable {
+    gap: usize,
+    widths: Vec<usize>,
+    headers: Vec<&'static str>,
+    rows: Vec<Vec<String>>,
+}
+
+/// Pick the widest run-table layout that fits `w`: full date, then short date,
+/// then compact numbers. `None` means even the compact table is too wide and
+/// the caller falls back to two-line entries.
+fn perf_run_table(runs: &[Run], w: usize) -> Option<RunTable> {
+    let headers_all = ["DATE", "OUTPUT", "UP/FG", "AVG", "P50", "REAL"];
+    for (full_date, compact_nums, gap) in [(true, false, 2usize), (false, false, 1), (false, true, 1)]
+    {
+        let mut rows: Vec<Vec<String>> = Vec::with_capacity(runs.len());
+        for r in runs {
+            rows.push(vec![
+                if full_date {
+                    date_full(&r.time)
+                } else {
+                    date_short(&r.time)
+                },
+                if r.output.trim().is_empty() {
+                    "—".to_string()
+                } else {
+                    r.output.trim().to_string()
+                },
+                run_codes(r),
+                fmt_fps(r.avg_fps),
+                if compact_nums {
+                    fmt_ms_compact(r.real_ms_p50)
+                } else {
+                    fmt_ms(r.real_ms_p50)
+                },
+                if compact_nums {
+                    r.real_fps
+                        .map(|v| format!("{v:.0}"))
+                        .unwrap_or_else(|| "—".to_string())
+                } else {
+                    fmt_fps(r.real_fps)
+                },
+            ]);
+        }
+        let mut widths = vec![0usize; headers_all.len()];
+        for (i, hd) in headers_all.iter().enumerate() {
+            widths[i] = hd.chars().count();
+        }
+        for row in &rows {
+            for (i, cell) in row.iter().enumerate() {
+                widths[i] = widths[i].max(cell.chars().count());
+            }
+        }
+        let total: usize = widths.iter().sum::<usize>() + gap * (widths.len() - 1);
+        if total <= w {
+            return Some(RunTable {
+                gap,
+                widths,
+                headers: headers_all.to_vec(),
+                rows,
+            });
+        }
+    }
+    None
+}
+
+fn perf_run_header(table: &RunTable) -> Line<'static> {
+    let mut spans: Vec<Span<'static>> = Vec::new();
+    for (i, hd) in table.headers.iter().enumerate() {
+        if i > 0 {
+            spans.push(s(" ".repeat(table.gap), Style::default()));
+        }
+        let cw = table.widths[i];
+        let text = if i >= 3 {
+            format!("{:>width$}", hd, width = cw)
+        } else {
+            format!("{:<width$}", hd, width = cw)
+        };
+        spans.push(s(text, fg(FAINT)));
+    }
+    Line::from(spans)
+}
+
+fn perf_run_line(table: &RunTable, row: &[String], avg_is_best: bool) -> Line<'static> {
+    let mut spans: Vec<Span<'static>> = Vec::new();
+    for (i, cell) in row.iter().enumerate() {
+        if i > 0 {
+            spans.push(s(" ".repeat(table.gap), Style::default()));
+        }
+        let cw = table.widths[i];
+        let (text, style) = if i >= 3 {
+            (
+                format!("{:>width$}", cell, width = cw),
+                if i == 3 && avg_is_best {
+                    bold(GREEN)
+                } else {
+                    fg(TEXT)
+                },
+            )
+        } else {
+            let style = match i {
+                0 => fg(DIM),
+                1 => fg(TEXT),
+                _ => fg(DIM),
+            };
+            (format!("{:<width$}", cell, width = cw), style)
+        };
+        spans.push(s(text, style));
+    }
+    Line::from(spans)
+}
+
+fn perf_run_two_line(run: &Run, w: usize, avg_is_best: bool) -> Vec<Line<'static>> {
+    let output = if run.output.trim().is_empty() {
+        "—".to_string()
+    } else {
+        run.output.trim().to_string()
+    };
+    let first_plain = format!("{}  {}  {}", date_short(&run.time), output, run_codes(run));
+    let first = if first_plain.chars().count() <= w {
+        Line::from(vec![
+            s(date_short(&run.time), fg(DIM)),
+            s("  ", Style::default()),
+            s(output, fg(TEXT)),
+            s("  ", Style::default()),
+            s(run_codes(run), fg(DIM)),
+        ])
+    } else {
+        Line::from(s(fit(&first_plain, w), fg(DIM)))
+    };
+    let avg = fmt_fps(run.avg_fps);
+    let p50 = fmt_ms(run.real_ms_p50);
+    let real = fmt_fps(run.real_fps);
+    let rest_plain = format!("avg {avg} · p50 {p50} · real {real}");
+    let second = if rest_plain.chars().count() <= w {
+        Line::from(vec![
+            s(
+                format!("avg {avg}"),
+                if avg_is_best { bold(GREEN) } else { fg(TEXT) },
+            ),
+            s(format!(" · p50 {p50} · real {real}"), fg(DIM)),
+        ])
+    } else {
+        Line::from(s(fit(&rest_plain, w), fg(DIM)))
+    };
+    vec![first, second]
+}
+
+fn draw_perf_runs(f: &mut Frame, app: &App, area: Rect) {
+    let inner = panel(f, area, "BENCHMARK RUNS", false);
+    let w = inner.width as usize;
+    let h = inner.height as usize;
+    if w == 0 || h == 0 {
+        return;
+    }
+    let mut tail: Vec<Line<'static>> = Vec::new();
+    tail.push(Line::from(""));
+    let fit_txt = fit_line(&app.perf.fit);
+    let fit_plain = format!("FIT  {fit_txt}");
+    if fit_plain.chars().count() <= w {
+        tail.push(Line::from(vec![
+            s("FIT", fg(DIM)),
+            s("  ", Style::default()),
+            s(fit_txt, fg(TEXT)),
+        ]));
+    } else if let Some(f) = &app.perf.fit {
+        tail.push(Line::from(vec![
+            s("FIT", fg(DIM)),
+            s("  ", Style::default()),
+            s(fit(&format!("fixed {:.2} ms", f.fixed_ms), w.saturating_sub(5)), fg(TEXT)),
+        ]));
+        tail.push(Line::from(s(
+            fit(
+                &format!("     + {:.2} ms/Mpx  (n={})", f.ms_per_render_mpx, f.n),
+                w,
+            ),
+            fg(TEXT),
+        )));
+    } else {
+        tail.push(Line::from(s(fit(&fit_plain, w), fg(TEXT))));
+    }
+    tail.push(Line::from(""));
+    tail.push(section("HOW TO MEASURE"));
+    for chunk in [
+        "Main menu → Settings → Benchmark (bottom-left)",
+        "run 2-3x per preset",
+        "press r to rescan",
+    ] {
+        for part in wrap(chunk, w) {
+            tail.push(Line::from(s(part, fg(DIM))));
+        }
+    }
+    let mut lines: Vec<Line<'static>> = Vec::new();
+    if !app.perf.loaded {
+        lines.push(Line::from(s("no perf state yet", fg(FAINT))));
+        lines.push(Line::from(s("press r to scan", fg(DIM))));
+    } else if app.perf.runs.is_empty() {
+        lines.push(Line::from(s("no benchmark runs yet", fg(FAINT))));
+    } else {
+        let runs = &app.perf.runs;
+        let best = runs
+            .iter()
+            .filter_map(|r| r.avg_fps)
+            .fold(None::<f64>, |acc, v| Some(acc.map_or(v, |a| a.max(v))));
+        match perf_run_table(runs, w) {
+            Some(table) => {
+                let avail = h.saturating_sub(tail.len() + 2); // header + rule
+                if avail >= 2 {
+                    lines.push(perf_run_header(&table));
+                    lines.push(Line::from(s("─".repeat(w), fg(BORDER))));
+                    let total = runs.len();
+                    let (show_n, more) = if total <= avail {
+                        (total, 0)
+                    } else {
+                        (avail - 1, total - (avail - 1))
+                    };
+                    for (i, r) in runs.iter().take(show_n).enumerate() {
+                        let is_best = best.is_some() && r.avg_fps == best;
+                        lines.push(perf_run_line(&table, &table.rows[i], is_best));
+                    }
+                    if more > 0 {
+                        lines.push(Line::from(s(format!("+{more} more runs"), fg(FAINT))));
+                    }
+                } else {
+                    let show_n = h.saturating_sub(tail.len()).min(runs.len());
+                    for (i, r) in runs.iter().take(show_n).enumerate() {
+                        let is_best = best.is_some() && r.avg_fps == best;
+                        lines.push(perf_run_line(&table, &table.rows[i], is_best));
+                    }
+                }
+            }
+            None => {
+                let avail = h.saturating_sub(tail.len());
+                let total = runs.len();
+                let show_n = if total * 2 <= avail {
+                    total
+                } else if avail >= 3 {
+                    (avail - 1) / 2
+                } else {
+                    avail / 2
+                };
+                for r in runs.iter().take(show_n) {
+                    let is_best = best.is_some() && r.avg_fps == best;
+                    lines.extend(perf_run_two_line(r, w, is_best));
+                }
+                let more = total - show_n;
+                if more > 0 && lines.len() < avail {
+                    lines.push(Line::from(s(format!("+{more} more runs"), fg(FAINT))));
+                }
+            }
+        }
+    }
+    lines.extend(tail);
+    lines.truncate(h);
     para(f, inner, lines);
 }
 
@@ -4487,7 +5112,8 @@ fn draw_help(f: &mut Frame, app: &App, area: Rect, scroll: usize) {
     const MIN_KEY_COL: u16 = 14;
     let intro = "MACWALL-TUI — terminal console for the Cyberpunk 2077 Epic 2.5 macOS toolkit";
     let rows: &[(&str, &str)] = &[
-        ("1-3", "jump to OVERVIEW, MODS, NEXUS · esc returns to the hero"),
+        ("1-4", "jump to OVERVIEW, MODS, NEXUS, PERF · esc returns to the hero"),
+        ("PERF", "settings presets + benchmark history for the game: measures its benchmark runs and applies presets to UserSettings.json · the MacWall Observer plugin is a separate, measure-only observer"),
         ("tab", "cycle sections · arrows or h j k l move focus on the hero"),
         ("enter", "hero: open the focused card · NEXUS: probe/versions · modal: confirm"),
         ("m / n", "hero + overview: launch modded / launch vanilla (asks first)"),
@@ -4512,6 +5138,7 @@ fn draw_help(f: &mut Frame, app: &App, area: Rect, scroll: usize) {
         ("[ ]", "MODS / NEXUS: scroll the detail panel (also PgUp / PgDn)"),
         ("c", "open the running / last job console"),
         ("v / p", "OVERVIEW: run scripts/verify.sh or tools/preflight.py"),
+        ("a / b / r", "PERF: ↑↓ selects a preset · a apply · b rollback · r rescan state"),
         ("↑↓", "versions / category modal: move the selection"),
         ("enter / esc", "modal: choose / close · confirm modal: start / cancel"),
     ];
@@ -4640,6 +5267,16 @@ fn draw_confirm(f: &mut Frame, app: &App, area: Rect, action: &ConfirmAction) {
         ConfirmAction::Verify => vec![
             "Run scripts/verify.sh read-only against the game install.".into(),
             "Checks the binary UUID, installed frameworks, codesign and config.".into(),
+        ],
+        ConfirmAction::PerfApply { id, label } => vec![
+            format!("Apply preset “{label}” ({id}) to UserSettings.json."),
+            "The game must be closed — presets are locked while a session runs.".into(),
+            "tools/perf_bench.py backs up UserSettings.json first, then writes the changed keys and refreshes out/perf/state.json.".into(),
+        ],
+        ConfirmAction::PerfRollback => vec![
+            "Restore UserSettings.json from the newest backup in out/perf/backups/.".into(),
+            "The game must be closed — a running session would overwrite the restore.".into(),
+            "tools/perf_bench.py makes a backup first, copies it back atomically and refreshes out/perf/state.json.".into(),
         ],
     };
     let mut natural = action_row_w(&[("y", " confirm"), ("n", " cancel")], None);
@@ -5621,12 +6258,82 @@ mod tests {
             "dossier tagline should use the em dash"
         );
         assert!(!text.contains("epic 2.5 - macos toolkit"), "hyphen tagline left over");
-        for needle in ["frameworks 8/8", "scripts compiled", "anchors 354 of 831", "game DB synced", "installed 42", "last boot"] {
+        let (installed, _) = app.repo.status_counts();
+        let installed_chip = format!("installed {installed}");
+        for needle in [
+            "frameworks 8/8",
+            "scripts compiled",
+            "anchors 354 of 831",
+            "game DB synced",
+            installed_chip.as_str(),
+            "last boot",
+        ] {
             assert!(text.contains(needle), "dossier chip missing: {needle:?}");
         }
         assert!(text.contains("MOD SET"), "missing mod set panel");
         assert!(text.contains("FRAMEWORKS"), "missing frameworks panel");
         assert!(text.contains("RECENT BOOTS"), "missing recent boots panel");
+    }
+
+    fn state_summary(initialised: bool) -> crate::model::StateSummary {
+        crate::model::StateSummary {
+            initialised,
+            head: "0231f07".into(),
+            message: "install observer".into(),
+            time: 1_700_000_000,
+            commits: 3,
+            clean: true,
+            changes: 0,
+            unexpected: 0,
+            root_unexpected: 0,
+        }
+    }
+
+    #[test]
+    fn overview_game_state_line_covers_every_state() {
+        let mut app = app_for_repo();
+        app.tab = Tab::Overview;
+
+        app.repo.state = Some(state_summary(true));
+        let text = render(&app, 120, 40).join("\n");
+        assert!(text.contains("GAME STATE"), "missing GAME STATE label");
+        assert!(
+            text.contains("state clean · 0231f07 · 3 snapshots ·"),
+            "clean line missing: {text}"
+        );
+
+        let mut dirty = state_summary(true);
+        dirty.clean = false;
+        dirty.changes = 4;
+        dirty.unexpected = 1;
+        dirty.root_unexpected = 2;
+        app.repo.state = Some(dirty);
+        let text = render(&app, 120, 40).join("\n");
+        assert!(text.contains("state 4 changes (1 unexpected)"), "dirty line: {text}");
+        assert!(text.contains("2 stray root entries"), "root stray suffix: {text}");
+
+        app.repo.state = Some(state_summary(false));
+        let text = render(&app, 120, 40).join("\n");
+        assert!(
+            text.contains("state not initialised (python3 tools/macwall_state.py init)"),
+            "uninitialised line: {text}"
+        );
+
+        app.repo.state = None;
+        let text = render(&app, 120, 40).join("\n");
+        assert!(text.contains("state unknown"), "unknown line: {text}");
+    }
+
+    #[test]
+    fn overview_game_state_line_keeps_the_minimum_layout() {
+        let mut app = app_for_repo();
+        app.tab = Tab::Overview;
+        app.repo.state = Some(state_summary(false));
+        // 80x24 and 61x19 are the narrow/tiny cases the layout must survive.
+        let narrow = render(&app, 80, 24).join("\n");
+        assert!(narrow.contains("MOD SET"), "panels survive at 80x24");
+        let tiny = render_raw(&app, 61, 19).join("\n");
+        assert!(tiny.contains("terminal too small"), "61x19 keeps the tiny screen");
     }
 
     #[test]
@@ -5647,7 +6354,7 @@ mod tests {
         let text = render(&app, 120, 44).join("\n");
         assert!(text.contains("M A C W A L L"), "missing hero wordmark");
         assert!(text.contains("epic 2.5 — macos toolkit"), "missing tagline");
-        for label in ["OVERVIEW", "MODS", "NEXUS"] {
+        for label in ["OVERVIEW", "MODS", "NEXUS", "PERF"] {
             assert!(text.contains(label), "missing card {label}");
         }
         assert!(!text.contains("LAUNCH\n"), "launch screen should be gone");
@@ -5730,14 +6437,18 @@ mod tests {
             let active = format!("{} {}", tab.index() + 1, tab.label());
             for (w, h) in page_test_sizes() {
                 let lines = render_raw(&app, w, h);
+                let all = Tab::all();
+                let first_label = format!("1 {}", all[0].label());
+                let last_tab = all[all.len() - 1];
+                let last_label = format!("{} {}", last_tab.index() + 1, last_tab.label());
                 let nav_y = lines
                     .iter()
-                    .position(|l| l.contains("1 OVERVIEW") && l.contains("3 NEXUS"))
+                    .position(|l| l.contains(&first_label) && l.contains(&last_label))
                     .unwrap_or_else(|| panic!("{tab:?} {w}x{h}: nav row missing"));
                 let nav = &lines[nav_y];
                 // the centred nav block sits in the middle of the page container
-                let first_byte = nav.find("1 OVERVIEW").unwrap();
-                let last_byte = nav.find("3 NEXUS").unwrap() + "3 NEXUS".len();
+                let first_byte = nav.find(&first_label).unwrap();
+                let last_byte = nav.find(&last_label).unwrap() + last_label.len();
                 let nav_start = nav[..first_byte].chars().count();
                 let nav_end = nav[..last_byte].chars().count();
                 let margin = page_margin(w);
@@ -7799,6 +8510,11 @@ mod tests {
             ConfirmAction::RefreshNexus,
             ConfirmAction::Preflight,
             ConfirmAction::Verify,
+            ConfirmAction::PerfApply {
+                id: "stage0-balanced".into(),
+                label: "Stage 0 · balanced".into(),
+            },
+            ConfirmAction::PerfRollback,
         ];
         for action in actions {
             let title = action.title();
@@ -7885,9 +8601,9 @@ mod tests {
             );
             let key_start = raw
                 .iter()
-                .find(|l| l.contains("[1-3]"))
-                .map(|l| char_col(l, "[1-3]"))
-                .expect("help [1-3] key");
+                .find(|l| l.contains("[1-4]"))
+                .map(|l| char_col(l, "[1-4]"))
+                .expect("help [1-4] key");
             assert_eq!(
                 cols[0],
                 key_start + 14,

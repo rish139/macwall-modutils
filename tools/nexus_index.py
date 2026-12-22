@@ -62,7 +62,14 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+HERE = str(Path(__file__).resolve().parent)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import macwall_rules as R  # noqa: E402
+
 REPO = Path(__file__).resolve().parent.parent
+
 CACHE_DIR = REPO / "cache" / "nexus"
 INDEX = CACHE_DIR / "index.jsonl"
 INDEX_PATH = INDEX
@@ -1239,7 +1246,7 @@ def load_manifest_keep(root: Path | None = None) -> tuple[set[int], set[str]]:
     Reads top-level `mods.yaml` entries for `nexus:` aliases and `name:` values
     without requiring PyYAML (stdlib-only tools).
     """
-    path = Path(root) if root is not None else (REPO / "mods.yaml")
+    path = Path(root) if root is not None else Path(R.resolve_manifest(str(REPO)))
     ids: set[int] = set()
     names: set[str] = set()
     if not path.exists():

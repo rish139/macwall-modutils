@@ -1,0 +1,80 @@
+{
+    "schema": "macwall.perf.presets.v1",
+    "watched": [
+        ["/graphics/presets", "ResolutionScaling"],
+        ["/graphics/presets", "MetalFX"],
+        ["/graphics/presets", "MetalFX_Sharpness"],
+        ["/graphics/presets", "DynamicResolutionScaling"],
+        ["/graphics/presets", "DRS_TargetFPS"],
+        ["/graphics/presets", "DRS_MinResolution"],
+        ["/graphics/presets", "DRS_MaxResolution"],
+        ["/graphics/presets", "FrameGeneration"],
+        ["/graphics/presets", "MetalFX_FrameGeneration"],
+        ["/graphics/presets", "FSR3_FrameGeneration"],
+        ["/graphics/presets", "TextureQuality"],
+        ["/video/display", "Resolution"],
+        ["/video/display", "VSync"],
+        ["/video/display", "MaximumFPS_OnOff"],
+        ["/video/display", "MaximumFPS_Value"],
+        ["/video/display", "WindowMode"],
+        ["/graphics/advanced", "VolumetricFogResolution"],
+        ["/graphics/advanced", "VolumetricCloudsQuality"],
+        ["/graphics/advanced", "DistantShadowsResolution"],
+        ["/graphics/advanced", "CascadedShadowsResolution"],
+        ["/graphics/advanced", "CascadedShadowsRange"],
+        ["/graphics/advanced", "LocalShadowsQuality"],
+        ["/graphics/advanced", "ShadowMeshQuality"],
+        ["/graphics/advanced", "AmbientOcclusion"],
+        ["/graphics/advanced", "GlobaIlluminationRange"],
+        ["/graphics/advanced", "ContactShadows"],
+        ["/graphics/advanced", "ScreenSpaceReflectionsQuality"],
+        ["/graphics/advanced", "SubsurfaceScatteringQuality"],
+        ["/graphics/advanced", "LODPreset"],
+        ["/graphics/advanced", "MaxDynamicDecals"],
+        ["/graphics/advanced", "MirrorQuality"],
+        ["/gameplay/performance", "CrowdDensity"],
+        ["/graphics/performance", "CrowdDensity"]
+    ],
+    "presets": [
+        {
+            "id": "stage0-balanced",
+            "label": "Stage 0 · balanced",
+            "description": "MetalFX frame generation instead of FSR3, fixed MetalFX Performance, DRS off, cheaper fixed-cost passes (fog, distant shadows, AO, contact shadows).",
+            "changes": [
+                {"group": "/graphics/presets", "name": "FrameGeneration", "to": "MetalFX"},
+                {"group": "/graphics/presets", "name": "MetalFX_FrameGeneration", "to": true},
+                {"group": "/graphics/presets", "name": "FSR3_FrameGeneration", "to": false},
+                {"group": "/graphics/presets", "name": "ResolutionScaling", "to": "MetalFX"},
+                {"group": "/graphics/presets", "name": "MetalFX", "to": "Performance"},
+                {"group": "/graphics/presets", "name": "DynamicResolutionScaling", "to": false},
+                {"group": "/graphics/advanced", "name": "VolumetricFogResolution", "to": "Medium"},
+                {"group": "/graphics/advanced", "name": "DistantShadowsResolution", "to": "Low"},
+                {"group": "/graphics/advanced", "name": "AmbientOcclusion", "to": "Medium"},
+                {"group": "/graphics/advanced", "name": "ContactShadows", "to": false}
+            ]
+        },
+        {
+            "id": "stage0-max",
+            "label": "Stage 0 · max fps",
+            "description": "Balanced plus the lowest fixed-cost settings and low crowds: the most real frames this machine can give without code.",
+            "changes": [
+                {"group": "/graphics/presets", "name": "FrameGeneration", "to": "MetalFX"},
+                {"group": "/graphics/presets", "name": "MetalFX_FrameGeneration", "to": true},
+                {"group": "/graphics/presets", "name": "FSR3_FrameGeneration", "to": false},
+                {"group": "/graphics/presets", "name": "ResolutionScaling", "to": "MetalFX"},
+                {"group": "/graphics/presets", "name": "MetalFX", "to": "Performance"},
+                {"group": "/graphics/presets", "name": "DynamicResolutionScaling", "to": false},
+                {"group": "/graphics/advanced", "name": "VolumetricFogResolution", "to": "Low"},
+                {"group": "/graphics/advanced", "name": "VolumetricCloudsQuality", "to": "Off"},
+                {"group": "/graphics/advanced", "name": "DistantShadowsResolution", "to": "Low"},
+                {"group": "/graphics/advanced", "name": "CascadedShadowsResolution", "to": "Low"},
+                {"group": "/graphics/advanced", "name": "LocalShadowsQuality", "to": "Low"},
+                {"group": "/graphics/advanced", "name": "AmbientOcclusion", "to": "Low"},
+                {"group": "/graphics/advanced", "name": "ContactShadows", "to": false},
+                {"group": "/graphics/advanced", "name": "ScreenSpaceReflectionsQuality", "to": "Off"},
+                {"group": "/gameplay/performance", "name": "CrowdDensity", "to": "Low"},
+                {"group": "/graphics/performance", "name": "CrowdDensity", "to": "Low"}
+            ]
+        }
+    ]
+}

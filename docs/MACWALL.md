@@ -9,7 +9,8 @@ parts of MacWall:
   (`porting/macwall_gateway/`): a native guard host, an inter-plugin broker and the host of the
   macOS-only crash repairs.
 - **MACWALL-TUI** — the terminal console (`tui/`, binary `macwall-tui`): a front end that both
-  displays and drives `mods.yaml`, the address DB, the boot verdicts and the
+  displays and drives the manifest (`mods.yaml`, or the optional gitignored
+  `private/mods.full.yaml` when present), the address DB, the boot verdicts and the
   admission/removal/Nexus tools.
 
 Naming note: the console app is **MACWALL-TUI**. The plugin remains **MacWall Gateway**. MACWALL is
@@ -236,16 +237,16 @@ repo root. Direct binary: `./tui/target/release/macwall-tui [--repo DIR] [--game
 hero cards, launch buttons, status/filter/sort chips, search inputs, list rows, attention rows,
 detail links, action bars, modal rows, buttons and footer keycaps all hover and respond to a
 click. On MODS / NEXUS the wheel routes by pointer position (list card vs detail card). Keyboard
-works identically, and `1`–`3` jump straight to a section.
+works identically, and `1`–`4` jump straight to a section.
 
 ### Layout
 
 Content sits in a centred page container (max width 128, 1-row top/bottom padding at ≥28 rows).
 Below 70 columns or 24 rows the app shows a centred `terminal too small · need 70x24` state.
 
-Pages 1–3 (OVERVIEW, MODS, NEXUS) open with a hero-style **header block**: a big letterspaced
-centred title, a thin centred rule, a blank gap row, and a centred nav line
-`1 OVERVIEW   2 MODS   3 NEXUS` (active section yellow, bold, with a `─` underline row of exactly
+Pages 1–4 (OVERVIEW, MODS, NEXUS, PERF) open with a hero-style **header block**: a big
+letterspaced centred title, a thin centred rule, a blank gap row, and a centred nav line
+`1 OVERVIEW   2 MODS   3 NEXUS   4 PERF` (active section yellow, bold, with a `─` underline row of exactly
 the label width; every label is clickable). At the left edge of the nav row, `esc ‹ hero` jumps
 directly to the HERO screen; at the right edge a faint status microline shows
 `● 8/8 frameworks · <anchors> anchors · HH:MM` and, while a game session is tracked, appends
@@ -275,8 +276,8 @@ one stable key/column grid.
 
 - Wordmark `M A C W A L L` (wide-tracked caps, yellow) with a thin dim rule and the faint
   tagline `epic 2.5 — macos toolkit`, each line placed by computed centring.
-- Three destination cards — OVERVIEW, MODS, NEXUS — with a glyph, name and dim descriptor
-  (`system dossier`, `manifest + admission`, `discovery`); focus/hover gets a yellow border
+- Four destination cards — OVERVIEW, MODS, NEXUS, PERF — with a glyph, name and dim descriptor
+  (`system dossier`, `manifest + admission`, `expandability`, `presets + runs`); focus/hover gets a yellow border
   and `▸` marker; click or `enter` opens.
 - Launch strip: `[ ▶ launch modded ]` (yellow primary) and `[ ▶ launch vanilla ]`, both behind a
   confirm modal. Optional rows appear when the terminal has room: `args` (value + `[ e ] edit`),
@@ -290,8 +291,11 @@ one stable key/column grid.
   clears the `● MODDED <elapsed>s` pulse/microline and allows a relaunch without restarting
   MACWALL-TUI. Each launch writes its own per-session log (`macwall-launch-YYYYMMDD-HHMMSS.log`,
   newest 20 kept — a previous session's log is never truncated) and the launch toast names the file.
+- Each launch also snapshots the game folder's state before the game starts (`before launch`) and
+  again when the tracked session ends (`after launch`), then refreshes the state cache (see Game
+  state history; `MACWALL_STATE=off` skips it).
 - Keys: arrows / `h j k l` focus cards · `enter` opens · `m` / `n` launch with confirm · `e` edit
-  args · `?` help · `q` quits (`esc` on HERO also quits) · `1`–`3` jump straight to a section.
+  args · `?` help · `q` quits (`esc` on HERO also quits) · `1`–`4` jump straight to a section.
 
 ### 1 OVERVIEW — system dossier
 
@@ -301,10 +305,13 @@ one stable key/column grid.
   wide and narrow):
   - **stack health** — `● frameworks 8/8`, `● scripts compiled` (or `! missing`), `● inputs N
     merged` (or `! N stale`), `● anchors 354 of 831`, `● game DB synced` (`! differs` / `— missing`);
-  - **mod set** — `N mods` (45: the 2 dependency frameworks are hidden), `● installed N`, `◇ deferred N` (zero groups omitted);
+  - **mod set** — `N mods` (46: the 2 dependency frameworks are hidden), `● installed N`, `◇ deferred N` (zero groups omitted);
   - **activity** — `✓ last boot PASS <dur> · <mode>`, `● boots N/M passed`, `● running <t>s` while
     a launch is tracked, `● reports N`; a manifest parse error renders as a red `! manifest: …` line.
-- Three panels underneath: **MOD SET** (status counts; clickable **ATTENTION** list of
+- **game state** — a compact `GAME STATE` line inside the dossier: `state clean · <7-char head> ·
+  N snapshots · <age>`, `state N changes (U unexpected)` with `· R stray root entries` appended
+  when the game root has strays, `state not initialised (python3 tools/macwall_state.py init)`, or
+  `state unknown` when the cache is missing, unparsable or from an older schema.
   deferred mods that jumps to the mod; **RUNTIME CACHE** rows for script
   cache, input fragments and address DB), **FRAMEWORKS** (RED4ext + the eight frameworks with
   versions or `MISSING`; repo health: preflight, compat rules, admit reports with ages/counts),
@@ -321,10 +328,12 @@ one stable key/column grid.
 - Toolbar: live search box (`[/] filter mods…`) and the `[f] status: <filter>` chip.
 - Dependency framework entries (RedData, RedFileSystem — flagged by `manifest_id` in
   `data/frameworks.json`) are **not** mods: they are hidden from this page and its counts/title
-  (`MOD MANIFEST · <shown>/<mods>` excludes them; with the current manifest that is 45 mods:
-  42 installed + 3 deferred); the framework stack lives on OVERVIEW →
+  (`MOD MANIFEST · <shown>/<mods>` excludes them; with the tracked public manifest that is 46
+  mods: 43 installed + 3 deferred; a local full manifest can add `local_only` entries); the
+  framework stack lives on OVERVIEW →
   FRAMEWORKS and NEXUS → ported frameworks.
-- 50/50 split. Left card: `mods.yaml` grouped into fixed sections `installed` → `deferred`
+- 50/50 split. Left card: the resolved manifest (`private/mods.full.yaml` when present, else
+  `mods.yaml`) grouped into fixed sections `installed` → `deferred`
   (a raw `status: staged` entry parses and presents as installed while the raw manifest is
   untouched), each non-empty group preceded by a faint rule header and rows sorted alphabetically.
   Columns: gutter marker, status glyph (word only on wider cards), mod name, right-aligned version
@@ -428,6 +437,35 @@ There is no load, download, multi-select or add-from-Nexus flow.
 - `esc` order on NEXUS: clear the search query → clear active filters (tier/category/content/
   scope) → return to HERO.
 
+### 4 PERF — settings presets and benchmark history
+
+Settings presets and benchmark history for the game itself. The page only reads
+`out/perf/state.json`; every scan and write goes through `tools/perf_bench.py`. It does not
+include or drive the MacWall Observer plugin: that plugin is an observer (it measures and logs, see
+below), and the fps gain measured on this Mac came from the `Stage 0 · balanced` preset this page
+applies, not from the plugin.
+
+- Status row: `presets unlocked · state <age>`, or `game running — presets locked` while a game
+  session is alive (tracked session or the `pgrep` fallback, checked live; the state file's own
+  `game_running` is only a scan-time snapshot and never locks).
+- **SETTINGS NOW**: the watched graphics/display keys from `UserSettings.json`. Keys the selected
+  preset would change show `current → target` in yellow and are kept on screen first when the
+  card is short (the rest fold into `+N more`).
+- **PRESETS** (`data/perf_presets.json`): `Stage 0 · balanced` and `Stage 0 · max fps`, each with
+  its pending change count, `● active` when the file already matches, or the reason it is invalid
+  (a value missing from the shipped `options.json` list, a user-file value list that disagrees with
+  it, a type mismatch). The selected preset's description sits below.
+- **BENCHMARK RUNS**: the game's own benchmark results (`benchmarkResults/*/summary.json` +
+  `frames.csv`), newest first: date, output resolution, upscaler/frame generation, average fps,
+  real-frame p50 and real fps (with frame generation on, `frames.csv` rows are real frames, so
+  displayed and real rates are both shown). Below it the **FIT** line, `fixed ms + ms/Mpx`, a least
+  squares fit over runs with frame generation, DRS and VSync off at a known fixed scale, and the
+  measuring hint: main menu → Settings → Benchmark, two or three runs per preset, then `r`.
+- The first visit in a session rescans automatically; `r` rescans at any time.
+- Keys: `↑↓` / `j k` select a preset · `a` apply (confirm) · `b` roll back to the newest backup
+  that differs (confirm) · `r` rescan. Apply and rollback refuse while the game runs, in the TUI
+  and again in the tool (exit 2).
+
 ### Tiers (metadata only)
 
 | tier | glyph | meaning |
@@ -447,24 +485,88 @@ stays the gate.
 
 ## Global keys
 
-`1`–`3` switch sections directly · `tab` / `shift-tab` cycle · `esc` / `backspace` return to HERO
+`1`–`4` switch sections directly · `tab` / `shift-tab` cycle · `esc` / `backspace` return to HERO
 (on NEXUS `esc` first clears the search query, then active filters, then returns to HERO; `esc` on
 HERO quits) · `↑↓` / `j k` move · `/` search · `c` console · `?` help overlay · `q` quits.
 MODS: `a` add · `r` remove · `v` versions · `x` on nexus · `f` status filter. NEXUS: `f` tier ·
 `s` sort · `/` search · `g` category picker · `a` content filter · `m` scope · `o` open browser ·
 `enter` / `v` versions · `R` reprobe focused · `x` open in MODS · `r` refresh index. OVERVIEW:
-`m` / `n` launch · `p` preflight · `v` verify · `r` reload.
+`m` / `n` launch · `p` preflight · `v` verify · `r` reload. PERF: `a` apply preset · `b` rollback ·
+`r` rescan.
+
+## Game state history
+
+`tools/macwall_state.py` keeps a git-style history of the game folder's mod-relevant state, so any
+change to the install can be listed and undone.
+
+- **What it is.** A hidden bare git database whose work tree is the game folder. There is no `.git`
+  inside the game folder and nothing for you to manage: every git call sets `GIT_DIR` and
+  `GIT_WORK_TREE` explicitly, disables hooks, line-ending rewriting, fsmonitor and auto-gc, and
+  commits under a fixed `MacWall State <state@macwall.invalid>` identity.
+- **Where it lives.** `.git/macwall-state.git` inside this checkout (`out/state/state.git` when the
+  checkout has no `.git` directory; override with `--state-dir` or `MACWALL_STATE_DIR`). It is not
+  in the game folder, never pushed and never cloned — there is no second repository to manage. A
+  fresh clone starts empty and takes its baseline with `init`.
+- **What is tracked.** Everything under the game folder except what `data/game_state.json`
+  excludes: the vanilla archives, logs and volatile telemetry. Everything else is tracked,
+  root-level strays included on purpose so a later cleanup is restorable. A change is `expected`
+  when it matches the policy's expected paths (the mod trees the pipeline writes) and `unexpected`
+  otherwise; stray files at the game root are listed separately as root strays.
+- **Commands** (one example each):
+
+```bash
+python3 tools/macwall_state.py init                                  # create the db and baseline commit
+python3 tools/macwall_state.py snapshot -m "message" --tag name      # commit the current state
+python3 tools/macwall_state.py status                                # worktree vs HEAD, classified
+python3 tools/macwall_state.py log -n 10                             # commit history
+python3 tools/macwall_state.py show HEAD                             # one commit: stat + classification
+python3 tools/macwall_state.py diff HEAD~1 HEAD --stat               # diff two revisions, or HEAD vs worktree
+python3 tools/macwall_state.py tags                                  # list tags
+python3 tools/macwall_state.py restore <rev> --path <path> --dry-run # plan a restore, write nothing
+python3 tools/macwall_state.py restore <rev> --path <path> --yes     # apply it
+python3 tools/macwall_state.py gc                                    # git gc (manual only)
+python3 tools/macwall_state.py verify                                # vanilla manifest check (placeholder)
+```
+
+- **Restore semantics.** `restore` shows the plan first (`--dry-run` is that plan, nothing written)
+  and only applies with `--yes`. It takes a safety snapshot of the current worktree before touching
+  anything, refuses while the game is running (`--allow-running` overrides), and never rewrites
+  history — a restore is a new commit on top.
+- **Wiring.** `tools/macwall_admit.py` and `tools/macwall_remove.py` snapshot before and after
+  their writes. MACWALL-TUI snapshots `before launch` before starting the game and `after launch`
+  when the tracked session ends, then refreshes the status cache; the Overview `GAME STATE` line
+  reads `out/state/status.json`, written by `status --write-cache` at startup, on `r` and after a
+  session. `MACWALL_STATE=off` skips all of it. Exit code 3 from `snapshot` means the state db is
+  not initialised yet and is treated as a silent skip.
+- **Baseline cost.** About 1 minute and about 2 GB for this install (the first snapshot hashes the
+  whole tracked tree).
+- **Convention.** Unused things are moved to `out/dead-archive/` (compressed when large) instead of
+  being deleted, so the game folder only gains what the manifest describes and a cleanup stays
+  restorable.
+- **Not covered.** Saves live outside the game folder and are not tracked.
 
 ## State files
 
-Read-only except the MODS `[a]`/`[r]` write paths and the local Nexus cache:
+Read-only except the MODS `[a]`/`[r]` write paths, the PERF `[a]`/`[b]` write path and the local
+Nexus cache:
 
-- Repo state: `mods.yaml`, `data/frameworks.json`, `data/epic25_db.json`,
-  `data/compat_rules.json`.
+- Repo state: `mods.yaml` (tracked public manifest), the optional gitignored
+  `private/mods.full.yaml` local full manifest (preferred by the tools and console when present;
+  `tools/manifest_public.py` regenerates the public copy), `data/frameworks.json`,
+  `data/epic25_db.json`, `data/compat_rules.json`.
 - Local run artifacts (gitignored): boot verdict JSONs written by `tools/classify_boot.py`,
   the preflight output of `tools/preflight.py`, the admit/remove reports written by
   `tools/macwall_admit.py` / `tools/macwall_remove.py`, and per-session launch logs
   `macwall-launch-YYYYMMDD-HHMMSS.log` (newest 20 kept).
+- Game state: `out/state/status.json` (the `macwall.state.v1` summary the Overview `GAME STATE` line
+  reads, written by `tools/macwall_state.py status --write-cache`) and the hidden bare database
+  `.git/macwall-state.git` (see Game state history).
+- PERF: `out/perf/state.json` (written by `tools/perf_bench.py state`, and again after every apply
+  or rollback) and `out/perf/backups/UserSettings-YYYYmmdd-HHMMSS.json` (newest 30 kept). The game's
+  `~/Library/Application Support/CD Projekt Red/Cyberpunk 2077/UserSettings.json` is written only by
+  `perf_bench.py apply` / `rollback`, with the game closed: full backup first, only the changed
+  `value`/`index` spans patched in place (every other byte as the game wrote it), atomic replace,
+  then a re-read that verifies each target and restores the backup on any mismatch.
 - Game dir: `red4ext/plugins/*/*.dylib`, `red4ext/RED4ext.dylib`,
   `red4ext/bin/x64/cyberpunk2077_addresses.json`, `r6/cache/modded/final.redscripts`,
   `r6/input/*.xml`, `r6/cache/inputContexts.xml`.
@@ -490,6 +592,7 @@ cargo test --release                 # render, click-dispatch, popup + classifie
 ./tui/target/release/macwall-tui --dump --tab hero --width 120 --height 40
 ./tui/target/release/macwall-tui --dump --tab overview --width 120 --height 40
 ./tui/target/release/macwall-tui --dump --tab nexus --ansi | less -R
+./tui/target/release/macwall-tui --dump --tab perf --width 120 --height 40
 ./tui/target/release/macwall-tui --explain   # tier census + every cached mod: tier, id, name, manifest tag, first reason
 python3 tools/nexus_index.py --stats     # compact explorer index summary (no network)
 python3 tools/nexus_index.py --refresh --limit 500   # metadata + batched priority detail upgrades
@@ -503,9 +606,53 @@ python3 tools/macwall_admit.py --self-test   # temp-dir status-rewrite + snapsho
 python3 tools/macwall_remove.py --help       # remove a mod from the next boot
 python3 tools/macwall_remove.py --id <id> --dry-run   # list what would go, touch nothing
 python3 tools/macwall_remove.py --self-test  # temp-dir refusal/dry-run/apply checks
+python3 tools/macwall_state.py status        # game-folder history: worktree vs HEAD, classified
+python3 -I tools/test_macwall_state.py       # temp-dir tests: snapshots, classification, restore refusals
 python3 tools/nexus_catalog.py --stats       # legacy raw catalog cache summary
 python3 tools/nexus_catalog.py --validate    # legacy raw catalog key + quota check
+python3 tools/perf_bench.py runs             # benchmark runs: real vs displayed fps, percentiles, fit
+python3 tools/perf_bench.py compare <runA> <runB>   # deltas plus the summary settings that differ
+python3 tools/perf_bench.py diff stage0-balanced    # what a preset would change, and whether it is valid
+python3 tools/perf_bench.py apply stage0-balanced --dry-run   # show the plan, write nothing
+python3 tools/perf_bench.py rollback         # restore the newest differing backup (itself reversible)
+python3 tools/perf_bench.py state            # rewrite out/perf/state.json for the PERF page
+python3 -I tools/test_perf_bench.py          # temp-dir tests: byte-exact patching, refusals, rollback
+python3 tools/perf_monitor.py probe          # which telemetry sources work on this Mac (no sudo needed)
+python3 tools/perf_monitor.py record         # 1 Hz GPU clock/power/temps/thermal/game CPU until stop or ctrl-c
+python3 tools/perf_monitor.py stop           # stop a recorder started in another terminal
+python3 tools/perf_monitor.py summarize out/perf/monitor/monitor-<stamp>.jsonl
+python3 -I tools/test_perf_monitor.py        # unit tests plus a short live recording on this Mac
 ```
+
+`porting/macwall_observer/` is the optional **MacWall Observer** plugin (v0.5.0, renamed from
+MacWall Perf, no functional change; not part of the 8-framework
+stack). It is an **observer**: it measures and logs, and by default it never changes what the game
+renders or how fast it runs. It is not an optimizer and has no optimization code, hook points or
+config keys for one; two future directions are kept open and undecided (the plugin growing an
+optimizer mode of its own, or a separate optimizer plugin built on what it measures), neither
+designed or scheduled. The one non-observing path is the opt-in `fg_motion_from_scaler` experiment
+(off by default, measured to save no GPU time). `./scripts/install_observer_plugin.sh` builds and
+installs it into `red4ext/plugins/macwall_observer/` (`--verify-only`, `--uninstall`, `--dry-run`);
+an old `red4ext/plugins/macwall_perf/` install is migrated (keeps the user's ini values, moves
+`profiles/` and `live*.json*`, removes the old folder). It writes `live.json` next to the
+dylib once a second (presented fps, frame and GPU-busy percentiles, command buffers per frame) and,
+when a `profile.request` file appears there, captures the next 60 frames with per-encoder GPU times
+(stage-boundary counters, with vertex and fragment stages split for render passes), pipeline labels or
+shader function names, draw/dispatch counts and render-target formats, sizes and
+load/store actions into `profiles/`. `python3 tools/perf_passes.py summarize <profile.json>` ranks the
+passes by GPU time and counts load/store actions. Capture with frame generation off for the pass
+map. Details: `porting/macwall_observer/README.md`.
+
+`tools/perf_monitor.py` reads, without root: IOReport GPU clock-state residency (`GPU Stats` /
+`GPUPH`; on M1 Max P1..P6 map to the 388.8–1296 MHz table by macmon's convention, and a sample with
+time in an unmapped state gets a null MHz rather than a guess), IOReport GPU energy (watts), the GPU
+throttler counters, IOHID die temperatures, the `com.apple.system.thermalpressurelevel`
+notification, CPU cluster residency and the game's CPU per thread. macOS 27 gates the CPU/DRAM
+energy counters, so CPU power is not reported. Recordings go to
+`out/perf/monitor/monitor-YYYYmmdd-HHMMSS.jsonl` (gitignored). `perf_bench.py runs` and `state` join
+them to each benchmark run (run folder time to `summary.json` write time) and report GPU watts,
+mean GPU MHz, share of active time at the top 1296 MHz clock, die temperature, thermal pressure and
+throttler counts per run.
 
 `tools/nexus_index.py` writes the compact explorer index in two stages — Stage A lightweight
 metadata pages (fresh rows only, default 1095-day window via `--max-age-days`), Stage B priority

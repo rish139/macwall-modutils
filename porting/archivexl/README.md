@@ -39,7 +39,7 @@ What it contains:
   Only inner-torso families with the inner-sleeves suffix froze. Fix: `SlotsReadGuard` try-acquires
   a reader without waiting; if write-locked, skip the check and keep the game's suffix (log line
   `[axl] visual-tag check skipped`). Confirmed in game.
-- **Still fail-closed OFF (unverified 2.5 layouts, no installed consumer):** QuestPhase
+- **Still fail-closed OFF (unverified 2.5 layouts; QuestPhase has installed consumers, see below):** QuestPhase
   (`ARCHIVEXL_MAC_QUESTPHASE=1`) and `AIWorkspotManager::RegisterSpots`
   (`ARCHIVEXL_MAC_SPOTS_HOOK=1`). Bisect gates: `ARCHIVEXL_MAC_NO_EXTENSIONS=Name[,Name…]`
   (comma-separated extension names: `ResourceMeta`, `ResourceLink`, `ResourcePatch`, `Mesh`,
@@ -61,8 +61,15 @@ What it contains:
   `ARCHIVEXL_MAC_QUESTPHASE=1` is set (verification work only, after RTTI-validating the quest
   layouts like WorldStreaming's `IsSectorLayoutValid`). Mods keep the phase-less behaviour they
   always had on this build: Dark Future and They Will Remember were `installed`/working without
-  their phases, since no `.xl` loaded before the scope fix. Cost: DF New Game+ phase support and
-  TWR's redemption quest phases stay off.
+  their phases, since no `.xl` loaded before the scope fix. Cost (checked 2026-12-22 against the installed `.xl` files): the
+  12 Dark Future quest phases (vehicle sleep, general voicelines, withdrawal/blackout/crash animations, impaired driving, therapy,
+  humanity-loss restore, biocorruption tutorial, dealer quest, relax action, item-consume animation) and the 18 They Will
+  Remember redemption quest phases (36 entries: base game and Phantom Liberty parents) are not merged; the rest of both mods works. What that costs in play is not confirmed.
+  Dark Future's New Game+ support is a separate `resource` patch and is applied. Verified statically 2026-12-22 by dissecting the
+  resources: no hard link reaches any of these phases (their only reference is the `.xl` `quest:` list; DF's parent
+  `df_combined_scope.quest` is a virtual scope that maps onto the base quest), and the scripts that wait for the scenes to finish
+  (energy-0 blackout, crash, withdrawal, vehicle sleep, consume animation) never get their completion fact reset, so those
+  follow-ups, such as the blackout's time skip, are not expected to happen either.
 - **Epic 2.5 world-streaming layout (`src/Red/StreamingSector.hpp`, `src/App/Extensions/WorldStreaming/Extension.cpp`).**
   The vendored RED4ext.SDK headers predate the 2.5 compiled-sector split (their RTTI is `A6656ADC`,
   `worldStreamingSector` size 0xE0; 2.5 is `C2BDBD51`, size 0xE8, `compiled` is the 0x68-byte

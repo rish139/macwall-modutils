@@ -15,8 +15,10 @@ if [[ ! -x "$BIN" || -n "$(find "$ROOT/tui/src" "$ROOT/tui/Cargo.toml" -newer "$
       exit 1
     fi
   else
-    echo "macwall-tui: building release binary…" >&2
-    (cd "$ROOT/tui" && cargo build --release >/dev/null)
+    # Sources are newer than the binary: rebuild (~20 s on Apple silicon).
+    # Cargo's progress goes to stderr so a rebuild never looks like a hang.
+    echo "macwall-tui: sources changed, building release binary (about 20 s)…" >&2
+    (cd "$ROOT/tui" && cargo build --release 1>&2)
   fi
 fi
 

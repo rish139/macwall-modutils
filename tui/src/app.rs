@@ -10,7 +10,10 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::jobs::{spawn_job, JobKind, RunningJob};
-use crate::model::{load_repo, FrameworkSet, ModEntry, Repo, StatusKind};
+use crate::model::{
+    load_repo, load_state_summary, manifest_path, FrameworkSet, ModEntry, Repo, StatusKind,
+};
+use crate::perf::{load_perf_state, PerfState};
 use crate::nexus::{
     catalog_path, classify, is_fresh, load_catalog, load_files_cache, manifest_match_entry,
     match_catalog_for_entry, max_age_days, norm_name, Classification, Catalog, FilesCache,
@@ -23,6 +26,50 @@ use ratatui::layout::Rect;
 const GAME_POLL_INTERVAL: Duration = Duration::from_secs(2);
 /// Newest per-session launch logs kept in `out/`.
 const LAUNCH_LOG_KEEP: usize = 20;
+/// Upper bound on the pre-launch state snapshot; the game launches anyway after it.
+const STATE_SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Whether the game-state history wiring runs (`MACWALL_STATE=off` skips it).
+pub fn state_wiring_enabled() -> bool {
+    !std::env::var("MACWALL_STATE")
+        .map(|v| v.trim().eq_ignore_ascii_case("off"))
+        .unwrap_or(false)
+}
+
+/// `python3` argv for the status cache refresh.
+pub fn state_status_argv() -> Vec<String> {
+    vec![
+        "tools/macwall_state.py".to_string(),
+        "status".to_string(),
+        "--write-cache".to_string(),
+    ]
+}
+
+/// `python3` argv for a state snapshot with a message and tag.
+pub fn state_snapshot_argv(message: &str, tag: &str) -> Vec<String> {
+    vec![
+        "tools/macwall_state.py".to_string(),
+        "snapshot".to_string(),
+        "-m".to_string(),
+        message.to_string(),
+        "--tag".to_string(),
+        tag.to_string(),
+        "--quiet".to_string(),
+    ]
+}
+
+/// UTC stamp shared by a launch's before/after snapshot tags.
+pub fn launch_state_stamp(secs: u64) -> String {
+    fmt_log_stamp(secs, 0)
+}
+
+/// `(before, after)` tags for one launch.
+pub fn launch_state_tags(stamp: &str) -> (String, String) {
+    (
+        format!("before-launch-{stamp}"),
+        format!("after-launch-{stamp}"),
+    )
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tab {
@@ -30,11 +77,12 @@ pub enum Tab {
     Overview,
     Mods,
     Nexus,
+    Perf,
 }
 
 impl Tab {
-    pub fn all() -> [Tab; 3] {
-        [Tab::Overview, Tab::Mods, Tab::Nexus]
+    pub fn all() -> [Tab; 4] {
+        [Tab::Overview, Tab::Mods, Tab::Nexus, Tab::Perf]
     }
     pub fn index(&self) -> usize {
         match self {
@@ -42,6 +90,7 @@ impl Tab {
             Tab::Overview => 0,
             Tab::Mods => 1,
             Tab::Nexus => 2,
+            Tab::Perf => 3,
         }
     }
     pub fn label(&self) -> &'static str {
@@ -50,6 +99,7 @@ impl Tab {
             Tab::Overview => "OVERVIEW",
             Tab::Mods => "MODS",
             Tab::Nexus => "NEXUS",
+            Tab::Perf => "PERF",
         }
     }
 }
@@ -61,6 +111,7 @@ pub enum HitAction {
     LaunchVanilla,
     EditArgs,
     SelectMod(usize),
+    SelectPerf(usize),
     SelectNexus(usize),
     VersionRow(usize),
     CategoryPick(usize),
@@ -174,6 +225,8 @@ pub enum ConfirmAction {
     RefreshNexus,
     Preflight,
     Verify,
+    PerfApply { id: String, label: String },
+    PerfRollback,
 }
 
 impl ConfirmAction {
@@ -185,6 +238,8 @@ impl ConfirmAction {
             ConfirmAction::RefreshNexus => "FETCH FROM NEXUS".into(),
             ConfirmAction::Preflight => "RUN PREFLIGHT".into(),
             ConfirmAction::Verify => "RUN VERIFY".into(),
+            ConfirmAction::PerfApply { label, .. } => format!("APPLY PRESET {label}"),
+            ConfirmAction::PerfRollback => "ROLLBACK GAME SETTINGS".into(),
         }
     }
 }
@@ -491,12 +546,19 @@ pub struct App {
     pub repo: Repo,
     pub tab: Tab,
     pub hero_focus: usize,
+    pub perf: PerfState,
+    pub perf_selected: usize,
+    pub perf_auto_ran: bool,
     pub tick: u64,
     pub tz: i64,
     pub mods: ModsState,
     pub launch: LaunchState,
     pub nexus: NexusState,
     nexus_load: Option<Receiver<NexusLoad>>,
+    /// Background `macwall_state.py` run in flight; `Some(warning)` on failure.
+    state_refresh: Option<Receiver<Option<String>>>,
+    /// UTC stamp of a launch whose post-launch state snapshot is still owed.
+    pub launch_state_stamp: Option<String>,
     pub probe_pending: Option<ProbeFollow>,
     /// Which manifest write the running `JobKind::Other` job performs.
     pub manifest_op: Option<ManifestOp>,
@@ -541,23 +603,30 @@ impl App {
     pub fn new_lazy(root: PathBuf, game_override: Option<PathBuf>) -> App {
         let mut app = Self::assemble(root, game_override);
         app.start_nexus_load();
+        app.refresh_state_status();
         app
     }
 
     fn assemble(root: PathBuf, game_override: Option<PathBuf>) -> App {
         let repo = load_repo(&root, game_override.as_deref());
+        let perf = load_perf_state(&root);
         App {
             root,
             game_override,
             repo,
             tab: Tab::Hero,
             hero_focus: 0,
+            perf,
+            perf_selected: 0,
+            perf_auto_ran: false,
             tick: 0,
             tz: tz_offset_secs(),
             mods: ModsState::default(),
             launch: LaunchState::default(),
             nexus: NexusState::default(),
             nexus_load: None,
+            state_refresh: None,
+            launch_state_stamp: None,
             probe_pending: None,
             manifest_op: None,
             scrollbar_rects: RefCell::new(Vec::new()),
@@ -592,6 +661,145 @@ impl App {
         let nn = self.nexus_filtered().len();
         if self.nexus.selected >= nn {
             self.nexus.selected = nn.saturating_sub(1);
+        }
+        self.reload_perf();
+    }
+
+    /// Re-read `out/perf/state.json` and keep the preset selection in range.
+    pub fn reload_perf(&mut self) {
+        self.perf = load_perf_state(&self.root);
+        let n = self.perf.presets.len();
+        if self.perf_selected >= n {
+            self.perf_selected = n.saturating_sub(1);
+        }
+    }
+
+    // ------------------------------------------------------- game state history
+
+    /// Re-read `out/state/status.json` (the game-state history summary).
+    pub fn reload_state(&mut self) {
+        self.repo.state = load_state_summary(&self.root);
+    }
+
+    /// Kick off `macwall_state.py status --write-cache` on a worker thread; the
+    /// summary is picked up by `poll_state_refresh` on a later tick.
+    pub fn refresh_state_status(&mut self) {
+        if self.state_refresh.is_some() {
+            return;
+        }
+        self.spawn_state_commands(vec![state_status_argv()], "state status");
+    }
+
+    /// Run state helper commands in order on a worker thread (never the UI
+    /// thread). Exit 3 (not initialised) is a silent skip; any other non-zero
+    /// exit becomes a warning toast when the worker reports back.
+    fn spawn_state_commands(&mut self, cmds: Vec<Vec<String>>, label: &str) {
+        if !state_wiring_enabled() || cfg!(test) {
+            return;
+        }
+        let root = self.root.clone();
+        let label = label.to_string();
+        let (tx, rx) = mpsc::channel();
+        thread::spawn(move || {
+            let mut warning = None;
+            for argv in cmds {
+                let code = Command::new("python3")
+                    .args(&argv)
+                    .current_dir(&root)
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .status()
+                    .ok()
+                    .and_then(|s| s.code())
+                    .unwrap_or(-1);
+                if code != 0 && code != 3 && warning.is_none() {
+                    warning = Some(format!("{label} failed (exit {code})"));
+                }
+            }
+            let _ = tx.send(warning);
+        });
+        self.state_refresh = Some(rx);
+    }
+
+    pub fn poll_state_refresh(&mut self) {
+        let outcome = match &self.state_refresh {
+            None => return,
+            Some(rx) => rx.try_recv(),
+        };
+        match outcome {
+            Ok(warning) => {
+                self.state_refresh = None;
+                self.reload_state();
+                if let Some(w) = warning {
+                    self.toast(w, ToastKind::Warn);
+                }
+            }
+            Err(mpsc::TryRecvError::Empty) => {}
+            Err(mpsc::TryRecvError::Disconnected) => {
+                self.state_refresh = None;
+            }
+        }
+    }
+
+    /// Best-effort `snapshot -m "before launch"` before the game starts, bounded
+    /// by STATE_SNAPSHOT_TIMEOUT so a slow scan never holds up the launch.
+    pub fn pre_launch_snapshot(&mut self, stamp: &str) {
+        if !state_wiring_enabled() || cfg!(test) {
+            return;
+        }
+        let (before, _) = launch_state_tags(stamp);
+        let argv = state_snapshot_argv("before launch", &before);
+        let root = self.root.clone();
+        let (tx, rx) = mpsc::channel();
+        thread::spawn(move || {
+            let code = Command::new("python3")
+                .args(&argv)
+                .current_dir(&root)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .ok()
+                .and_then(|s| s.code())
+                .unwrap_or(-1);
+            let _ = tx.send(code);
+        });
+        match rx.recv_timeout(STATE_SNAPSHOT_TIMEOUT) {
+            Ok(0) | Ok(3) => {}
+            Ok(code) => self.toast(
+                format!("state snapshot before launch failed (exit {code})"),
+                ToastKind::Warn,
+            ),
+            Err(_) => self.toast(
+                "state snapshot before launch timed out — launching anyway",
+                ToastKind::Warn,
+            ),
+        }
+    }
+
+    /// Post-launch hook: snapshot the game folder once the tracked session ends,
+    /// then refresh the status cache.
+    fn post_launch_state(&mut self, stamp: &str) {
+        let (_, after) = launch_state_tags(stamp);
+        let cmds = vec![
+            state_snapshot_argv("after launch", &after),
+            state_status_argv(),
+        ];
+        self.spawn_state_commands(cmds, "state snapshot after launch");
+    }
+
+    /// Launch the game with the before/after state snapshots wired in.
+    fn launch_with_state_snapshots(&mut self, label: &str, prog: &str, args: &[String]) {
+        let stamp = launch_state_stamp(now_secs());
+        if state_wiring_enabled() {
+            self.pre_launch_snapshot(&stamp);
+            self.launch_state_stamp = Some(stamp);
+        }
+        self.launch_detached(label, prog, args);
+        if self.game_pid.is_none() {
+            // The spawn failed: nothing will exit, so drop the post-launch hook.
+            self.launch_state_stamp = None;
         }
     }
 
@@ -934,6 +1142,19 @@ impl App {
                         }
                         None => self.toast(format!("✗ {title} exited {code}"), ToastKind::Bad),
                     }
+                }
+            }
+            JobKind::Perf => {
+                if code == 0 {
+                    self.reload_perf();
+                    self.toast(format!("✓ {title}"), ToastKind::Good);
+                } else if code == 2 {
+                    self.toast(
+                        "refused: game running or preset invalid — see c",
+                        ToastKind::Warn,
+                    );
+                } else {
+                    self.toast(format!("✗ {title} failed (exit {code})"), ToastKind::Bad);
                 }
             }
         }
@@ -1537,11 +1758,26 @@ impl App {
             action,
             ConfirmAction::LaunchModded | ConfirmAction::LaunchVanilla
         );
+        let is_perf = matches!(
+            action,
+            ConfirmAction::PerfApply { .. } | ConfirmAction::PerfRollback
+        );
         if is_launch {
             // Freshness check before gating/confirming: reaps the spawned child
             // and falls back to pgrep, so a stale session cannot block relaunch.
             if self.revalidate_game(true) {
                 self.toast("a game session is already running", ToastKind::Warn);
+                return;
+            }
+        } else if is_perf {
+            // Belt and braces: the Python tool refuses too, but presets stay
+            // locked in the TUI while a game session is alive.
+            if self.perf_locked() {
+                self.toast("game running — presets locked", ToastKind::Warn);
+                return;
+            }
+            if self.job_running() {
+                self.toast("a task is already running — wait for it or open c", ToastKind::Warn);
                 return;
             }
         } else if self.job_running() {
@@ -1558,8 +1794,11 @@ impl App {
         match action {
             ConfirmAction::Admit { id, name } => {
                 let title = format!("admit {id}");
+                let config = manifest_path(&self.root).to_string_lossy().to_string();
                 let args = vec![
                     "tools/macwall_admit.py".to_string(),
+                    "--config".to_string(),
+                    config,
                     "--apply".to_string(),
                     id.clone(),
                 ];
@@ -1568,11 +1807,11 @@ impl App {
             }
             ConfirmAction::LaunchModded => {
                 let (prog, args, label) = self.launch_command(0);
-                self.launch_detached(label, &prog, &args);
+                self.launch_with_state_snapshots(label, &prog, &args);
             }
             ConfirmAction::LaunchVanilla => {
                 let (prog, args, label) = self.launch_command(1);
-                self.launch_detached(label, &prog, &args);
+                self.launch_with_state_snapshots(label, &prog, &args);
             }
             ConfirmAction::RefreshNexus => {
                 let limit = std::env::var("MACWALL_NEXUS_LIMIT").or_else(|_| std::env::var("NIGHTKIT_NEXUS_LIMIT"))
@@ -1601,6 +1840,23 @@ impl App {
                 let game = self.repo.game.to_string_lossy().to_string();
                 let args = vec!["scripts/verify.sh".to_string(), game];
                 self.start_job("verify", JobKind::Verify, None, "bash", &args);
+            }
+            ConfirmAction::PerfApply { id, label: _ } => {
+                let title = format!("perf apply {id}");
+                let args = vec![
+                    "tools/perf_bench.py".to_string(),
+                    "apply".to_string(),
+                    id.clone(),
+                    "--yes".to_string(),
+                ];
+                self.start_job(&title, JobKind::Perf, Some(id), "python3", &args);
+            }
+            ConfirmAction::PerfRollback => {
+                let args = vec![
+                    "tools/perf_bench.py".to_string(),
+                    "rollback".to_string(),
+                ];
+                self.start_job("perf rollback", JobKind::Perf, None, "python3", &args);
             }
         }
     }
@@ -1790,7 +2046,7 @@ impl App {
             self.toast("a task is already running — wait for it or open c", ToastKind::Warn);
             return;
         }
-        let config = self.root.join("mods.yaml");
+        let config = manifest_path(&self.root);
         let game = self.repo.game.to_string_lossy().to_string();
         let args = vec![
             "tools/macwall_remove.py".to_string(),
@@ -1891,6 +2147,88 @@ impl App {
 
     pub fn refresh_nexus_request(&mut self) {
         self.begin_confirm(ConfirmAction::RefreshNexus);
+    }
+
+    // ------------------------------------------------------------- perf view
+
+    /// Switch tabs. The first visit to PERF in a session kicks off one
+    /// automatic `tools/perf_bench.py state` scan: the game rewrites
+    /// UserSettings.json and adds benchmark runs on its own, so a state file
+    /// left from an earlier session is likely stale.
+    pub fn enter_tab(&mut self, tab: Tab) {
+        self.tab = tab;
+        if tab == Tab::Perf && !self.perf_auto_ran {
+            self.perf_auto_ran = true;
+            if !self.job_running() {
+                self.start_perf_state_job();
+            }
+        }
+    }
+
+    fn start_perf_state_job(&mut self) {
+        let args = vec![
+            "tools/perf_bench.py".to_string(),
+            "state".to_string(),
+        ];
+        self.start_job("perf state", JobKind::Perf, None, "python3", &args);
+    }
+
+    /// PERF `[r]`: rescan the perf state without a confirm.
+    pub fn perf_rescan(&mut self) {
+        self.start_perf_state_job();
+    }
+
+    /// Selected preset in the PERF list, clamped to the available presets.
+    pub fn selected_perf_preset(&self) -> Option<&crate::perf::Preset> {
+        let n = self.perf.presets.len();
+        if n == 0 {
+            None
+        } else {
+            self.perf.presets.get(self.perf_selected.min(n - 1))
+        }
+    }
+
+    pub fn perf_move(&mut self, delta: isize) {
+        let n = self.perf.presets.len();
+        if n == 0 {
+            self.perf_selected = 0;
+            return;
+        }
+        let cur = self.perf_selected as isize + delta;
+        self.perf_selected = cur.clamp(0, n as isize - 1) as usize;
+    }
+
+    /// Presets are locked while the game runs, decided live: the tracked
+    /// session or the `pgrep` fallback. The state file's `game_running` is a
+    /// snapshot from the last scan and would keep presets locked after the
+    /// game quit, so it is not consulted (the Python tool re-checks anyway).
+    pub fn perf_locked(&mut self) -> bool {
+        self.revalidate_game(true)
+    }
+
+    /// PERF `[a]`: confirm applying the selected preset.
+    pub fn perf_apply_selected(&mut self) {
+        if self.perf_locked() {
+            self.toast("game running — presets locked", ToastKind::Warn);
+            return;
+        }
+        let Some(p) = self.selected_perf_preset().cloned() else {
+            self.toast("no preset selected — press r to scan", ToastKind::Info);
+            return;
+        };
+        self.begin_confirm(ConfirmAction::PerfApply {
+            id: p.id,
+            label: p.label,
+        });
+    }
+
+    /// PERF `[b]`: confirm rolling UserSettings.json back to the newest backup.
+    pub fn perf_rollback(&mut self) {
+        if self.perf_locked() {
+            self.toast("game running — presets locked", ToastKind::Warn);
+            return;
+        }
+        self.begin_confirm(ConfirmAction::PerfRollback);
     }
 
     pub fn nexus_cache_age(&self) -> String {
@@ -2026,6 +2364,11 @@ impl App {
         // The session that just ended wrote a fresh per-session launch log:
         // rescan so the hero's recent runs reflect it without a TUI restart.
         self.reload();
+        // Post-launch hook: snapshot what the session changed and refresh the
+        // status cache once the game is gone.
+        if let Some(stamp) = self.launch_state_stamp.take() {
+            self.post_launch_state(&stamp);
+        }
     }
 
     fn tracked_game_alive(&mut self, pid: u32) -> bool {
@@ -2191,6 +2534,40 @@ mod tests {
         assert_eq!(crate::util::fmt_log_stamp(1_700_000_000, 0), "20231114-221320");
         assert_eq!(crate::util::fmt_log_stamp(1_700_000_000, 3600), "20231114-231320");
     }
+
+    #[test]
+    fn state_helper_argv_is_built_as_expected() {
+        assert_eq!(
+            state_status_argv(),
+            vec![
+                "tools/macwall_state.py".to_string(),
+                "status".to_string(),
+                "--write-cache".to_string(),
+            ]
+        );
+        let stamp = launch_state_stamp(1_700_000_000);
+        assert_eq!(stamp, "20231114-221320", "UTC stamp");
+        let (before, after) = launch_state_tags(&stamp);
+        assert_eq!(before, "before-launch-20231114-221320");
+        assert_eq!(after, "after-launch-20231114-221320");
+        assert_eq!(
+            state_snapshot_argv("before launch", &before),
+            vec![
+                "tools/macwall_state.py".to_string(),
+                "snapshot".to_string(),
+                "-m".to_string(),
+                "before launch".to_string(),
+                "--tag".to_string(),
+                "before-launch-20231114-221320".to_string(),
+                "--quiet".to_string(),
+            ]
+        );
+        assert_eq!(
+            state_snapshot_argv("after launch", &after)[3],
+            "after launch".to_string()
+        );
+    }
+
 
     #[test]
     fn per_session_launch_logs_never_truncate_a_previous_session() {

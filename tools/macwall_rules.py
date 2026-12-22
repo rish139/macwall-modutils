@@ -32,6 +32,22 @@ import tempfile
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_RULES = os.path.join(REPO_ROOT, "data", "compat_rules.json")
+
+
+def resolve_manifest(root=REPO_ROOT):
+    """Path to the manifest the tools read and edit by default.
+
+    The tracked `mods.yaml` is the public, redacted manifest; when the optional
+    local full manifest exists at `private/mods.full.yaml` it wins. Explicit
+    `--config` arguments always override this default.
+    """
+    full = os.path.join(root, "private", "mods.full.yaml")
+    if os.path.isfile(full):
+        return full
+    return os.path.join(root, "mods.yaml")
+
+
+DEFAULT_CONFIG = resolve_manifest()
 DEFAULT_GAME = (os.environ.get("GAME") or os.environ.get("CP2077_GAME")
                 or "/Users/Shared/Epic Games/Cyberpunk2077")
 

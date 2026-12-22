@@ -92,6 +92,11 @@ mods:
     batch: 3
     # 3.0.0 installed unmodified; verified in game: needs HUD bars, tutorial, settings reach the mod
     # verified in game: fine gates ok — drink raises hydration + HUD updates; conditions segment on bars; conditions radial tab opens
+    # NOTE 2026-12-22: ArchiveXL quest-phase merging is off on this build, so this mod's 12 quest phases (vehicle sleep, voicelines,
+    # withdrawal/blackout/crash animations, impaired driving, therapy, humanity-loss restore, biocorruption tutorial, dealer quest,
+    # relax action, item-consume animation) are not loaded (checked against the resources 2026-12-22, not confirmed in play); scripts, needs and settings do. The scripts that
+    # wait for those scenes to finish (energy-0 blackout, crash, withdrawal, vehicle sleep, consume animation) are not expected to complete.
+    # New Game+ support is a resource patch and applies.
     status: installed
     inputs: true
     scc: true
@@ -483,6 +488,8 @@ mods:
     # verified in game: hub tab, kill counts OK; district relation messaging confirmed (Mox
     # friendship message on entering Kabuki); hostile-turf warning unobserved (no hostile district on
     # this save) — treated as working
+    # NOTE 2026-12-22: ArchiveXL quest-phase merging is off on this build, so this mod's 18 redemption quest phases (36 .xl entries,
+    # base game and Phantom Liberty) are not loaded (not confirmed in play); the rest of the mod works.
     status: installed
     inputs: false
     scc: true
@@ -825,6 +832,39 @@ mods:
       2026-12-19: the user retried activating the
       saved preset "JOK" and custom HUD colours applied ("ok that works too now with custom hud
       colors!"); JOK.json also survived a full game restart; status flipped staged -> installed.
+
+  - id: limited_hud
+    name: "Limited HUD"
+    nexus: 2592
+    version: "2.23.2"
+    zip: "Limited HUD 2592 2.23.2 2026-11-13T13-12Z YfTif7OKo.zip"
+    batch: hud
+    # verified in game 2026-12-22 (user): looked right alongside the other HUD mods and the F6 minimap and
+    # F8 global-HUD toggles work; Mod Settings shows the LHUD and LHUD Addons rows.
+    status: installed
+    inputs: true
+    scc: true
+    rules: [path_map, archive_pairing, input_fragments, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the HUD loads and Limited HUD options appear in Mod Settings (LHUD) with no missing or raw text lines"
+      - "F6 toggles the minimap and F8 toggles the whole HUD in game"
+      - "existing HUD mods still work: HUD Painter colours, Dark Future needs bars, Trigger Mode Control roster indicator"
+    notes: >-
+      Zip: "Limited HUD 2592 2.23.2 2026-11-13T13-12Z YfTif7OKo.zip". 39 files: 35 .reds under
+      r6/scripts/LHUD/ (config.reds carries the Mod Settings rows for mods "LHUD" and "LHUD Addons");
+      archive/pc/mod/LimitedHUD.archive + LimitedHUD.archive.xl (localization onscreens only, 11
+      languages) and basegame_hud_minimap_scanner_tweak.archive -> archive/Mac/mod/;
+      r6/input/LimitedHUD.xml adds the LimitedHUD context (IK_F6 minimap, IK_F8 global toggle) to
+      UIToggles, so the input merge runs. Added 2026-12-21. Dependencies: Codeware optional (one
+      ArchiveExists check), Mod Settings annotations only, ArchiveXL for the .xl; all installed.
+      Static collision scan 2026-12-21 (read-only, nothing compiled): no replace-vs-replace pair, no
+      type/module/field clash, no add-then-wrap hazard, F6/F8 free. Warnings: 4 replace+wrap pairs
+      (SettingsSelectorController.Refresh vs mod_settings, healthbarWidgetGameController.
+      OnUpdateHealthBarVisibility vs Dark Future, WeaponRosterGameController.OnWeaponDataChanged vs
+      Trigger Mode Control, ChargedHotkeyItemCyberwareController.UpdateCurrentItem vs Cyberware-EX)
+      and 16 wrap-vs-wrap pairs; the vanilla resource that basegame_hud_minimap_scanner_tweak.archive
+      replaces cannot be read offline.
 
   - id: red_data
     name: "RedData"
