@@ -1,0 +1,13 @@
+{
+  "schema": "macwall.layout_reviewed.v1",
+  "note": "Types whose SDK layout differs from this game build and whose use was checked by hand. layout_audit.py --reviewed reads it. Remove an entry when the SDK is corrected; add one only with a reason.",
+  "game_uuid": "C2BDBD51-5F20-3C93-BBC2-8A0A3C7D36D6",
+  "types": {
+    "gameJournalTree": "ArchiveXL uses the name only for a hook address; rootEntries is never read.",
+    "inkIEffect": "Only a base class name in ArchiveXL; no field is read.",
+    "worldCollisionNode": "Edits are refused on 2.5 with a logged error (WorldStreaming).",
+    "worldInstancedDestructibleMeshNode": "Checked against the RTTI before use; refused with a logged error on a mismatch.",
+    "worldInstancedMeshNode": "Element edits are refused on 2.5; hiding goes through transformRanges.",
+    "worldStreamingSector": "ArchiveXL uses its own 2.5 layout (src/Red/StreamingSector.hpp), validated against the RTTI."
+  }
+}

@@ -545,6 +545,29 @@ python3 tools/macwall_state.py verify                                # vanilla m
   restorable.
 - **Not covered.** Saves live outside the game folder and are not tracked.
 
+## Finding breakage
+
+Two read-only tools look for the failures that leave no crash and no error line.
+
+```sh
+python3 tools/run_report.py                 # explain the newest run; compare with the previous report
+python3 tools/run_report.py --terminal F    # same, with terminal output saved from a launch outside the console
+python3 tools/layout_audit.py --sdk upstream/sdk-macos-fentz26 --source upstream/archivexl-fentz26/src
+```
+
+`run_report.py` reads the loader, plugin, CET and launch logs, `hookstats.json` and the installed mod files. It names
+the functions in a `[crash]` trace, says whether plugin code was on the stack, lists installed plugins that did not
+load or are gone since the last run, hooks that failed, stopped firing
+or are shared between plugins, `.xl` files that were not loaded, files that mods refer to and no installed archive
+contains, and quest phases that were not merged. Findings are BROKEN (evidence of a failure), CHECK or INFO, and are
+marked NEW against the previous report in `out/run-reports/`. A thing that was not logged is not called broken.
+Limits: it sees only what was logged; a launch outside the console needs `--terminal` for its crash.
+
+`layout_audit.py` compiles every engine type of an SDK and compares sizes and offsets with the RTTI dump of this game
+build (`out/epic_rtti_layout.json`, from a boot with `RED4EXT_DUMP_RTTI=1`). Run it before building a plugin; exit 0
+means no wrong field in a type the source names. Types checked by hand are in `data/layout_reviewed.json` with the
+reason. Limits: it cannot see fields the game does not reflect, raw offsets or wrong function addresses.
+
 ## State files
 
 Read-only except the MODS `[a]`/`[r]` write paths, the PERF `[a]`/`[b]` write path and the local

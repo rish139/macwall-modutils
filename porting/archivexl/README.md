@@ -89,6 +89,19 @@ What it contains:
   before iterating, because `Red::Range::operator bool()` only compares `begin != end`; this was
   the new-game customization SIGSEGV at `0x0` (`docs/LESSONS.md` §3.3).
 
+- **Skinned component layout: male V was bald on the older hairstyles (proven, fixed 2026-12-22).** The 2.5 branch of the
+  vendored SDK describes `entSkinnedMeshComponent` with the right offsets in its comments, but its parent
+  `entISkinTargetComponent` still had the 2.3.1 fields, 8 bytes short. On macOS the compiler starts a derived class in
+  its parent's tail padding, so every member landed 8 bytes low, and the SDK's layout asserts that would have said so
+  are off on macOS. `FixCustomizationComponents` (called from the ResourcePatch builder hook even when no patch
+  applies) then wrote the hair colour name over the mesh path: the hair had no mesh and nothing was logged. Proof: the
+  value it overwrote was the FNV1a64 of the hair's own `.mesh` path for all seven styles in the diagnostic run, and the
+  styles without an override table for V's colour (17 and 27) kept their hair. Fix:
+  `sdk-macos-2.5-skinned-layout.diff` corrects the parent and the four derived types it affects (garment, cloth,
+  physical and customization components had the same fault); `static_assert`s in `Garment/Wrapper.cpp` now fail the
+  build if the offsets move; `FixCustomizationComponents` no longer reads `partsOverrides[0]` of an empty array.
+  Confirmed in game on every male style. `tools/layout_audit.py` checks every SDK type against the game's RTTI.
+
 The `StreamingSector_PostLoad` hook hash is resolved at runtime from the installed
 `cyberpunk2077_addresses.json` through the SDK DB resolver
 (`lib/Support/macOS/ArchiveXLAddressResolver.cpp`). The corrected Epic 2.5 row is
@@ -111,6 +124,8 @@ define selects the 2.5 RTTISystem, GameEngine, Stack and Callback layouts. CMake
 SRC=<archivexl-src>       # fresh copy of upstream/archivexl-fentz26 at 033f7ec, submodules init
 BUILD=<archivexl-build>
 (cd "$SRC" && patch -p1 < <repo>/porting/archivexl/archivexl-epic25-mac.diff)   # fresh copy only
+(cd upstream/sdk-macos-fentz26 && patch -p1 < <repo>/porting/archivexl/sdk-macos-2.5-skinned-layout.diff)   # fresh checkout of 64c1cd0 only
+python3 tools/layout_audit.py --sdk upstream/sdk-macos-fentz26 --source "$SRC/src"   # must exit 0
 cmake -S "$SRC" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DRED4EXT_SDK_DIR="$PWD/upstream/sdk-macos-fentz26" \
   -DCMAKE_CXX_FLAGS="-DRED4EXT_GAME_VERSION_25"
@@ -128,4 +143,5 @@ diff after any change to the working tree:
 
 ```sh
 git -C upstream/archivexl-fentz26 diff HEAD > porting/archivexl/archivexl-epic25-mac.diff
+git -C upstream/sdk-macos-fentz26 diff HEAD > porting/archivexl/sdk-macos-2.5-skinned-layout.diff
 ```

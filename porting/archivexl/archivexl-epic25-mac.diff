@@ -209,7 +209,7 @@ index d7397b6..2ce5692 100644
      static inline Core::Map<Red::TweakDBID, Core::Set<Red::TweakDBID>> s_extraSlots;
      static inline Core::Map<Red::TweakDBID, Red::TweakDBID> s_baseSlots;
 diff --git a/src/App/Extensions/Customization/Extension.cpp b/src/App/Extensions/Customization/Extension.cpp
-index 0f9be7d..02b225b 100644
+index 0f9be7d..5293d03 100644
 --- a/src/App/Extensions/Customization/Extension.cpp
 +++ b/src/App/Extensions/Customization/Extension.cpp
 @@ -215,6 +215,17 @@ void App::CustomizationExtension::OnGetAppearances(Red::gameuiICharacterCustomiz
@@ -276,6 +276,17 @@ index 0f9be7d..02b225b 100644
      }
  }
  
+@@ -986,6 +1012,10 @@ void App::CustomizationExtension::FixCustomizationComponents(const Red::Handle<R
+     if (!ResourceMetaExtension::InScope(ResourceMetaExtension::CustomizationApp, aResource->path))
+         return;
+ 
++    // Newer hairstyles have no overrides at all; [0] would read past the empty array.
++    if (aDefinition->partsOverrides.IsEmpty())
++        return;
++
+     for (auto& override : aDefinition->partsOverrides[0].componentsOverrides)
+     {
+         for (const auto& component : aComponents)
 diff --git a/src/App/Extensions/ExtensionLoader.cpp b/src/App/Extensions/ExtensionLoader.cpp
 index 67705f9..d102d32 100644
 --- a/src/App/Extensions/ExtensionLoader.cpp
@@ -420,6 +431,30 @@ index 4bc358b..0197e3b 100644
  
      HookOnceAfter<Raw::GameApplication::InitResourceDepot>([&]() {
          m_loader->Configure();
+diff --git a/src/App/Extensions/Garment/Wrapper.cpp b/src/App/Extensions/Garment/Wrapper.cpp
+index 5b3664d..f262444 100644
+--- a/src/App/Extensions/Garment/Wrapper.cpp
++++ b/src/App/Extensions/Garment/Wrapper.cpp
+@@ -1,6 +1,19 @@
+ #include "Wrapper.hpp"
+ #include "Red/Mesh.hpp"
+ 
++#if defined(__APPLE__) && defined(RED4EXT_GAME_VERSION_25)
++// The SDK's own layout asserts are off on macOS. These fields are written to live components: 8 bytes too low,
++// meshAppearance is the mesh path, and writing it leaves the component without a mesh (bald V, 2026-12-22).
++static_assert(offsetof(Red::ent::SkinnedMeshComponent, mesh) == 0x228);
++static_assert(offsetof(Red::ent::SkinnedMeshComponent, meshAppearance) == 0x230);
++static_assert(offsetof(Red::ent::SkinnedMeshComponent, chunkMask) == 0x248);
++static_assert(offsetof(Red::ent::MorphTargetSkinnedMeshComponent, morphResource) == 0x200);
++static_assert(offsetof(Red::ent::MorphTargetSkinnedMeshComponent, meshAppearance) == 0x238);
++static_assert(offsetof(Red::ent::MorphTargetSkinnedMeshComponent, chunkMask) == 0x240);
++static_assert(offsetof(Red::ent::MeshComponent, meshAppearance) == 0x190);
++static_assert(offsetof(Red::ent::MeshComponent, chunkMask) == 0x198);
++#endif
++
+ namespace
+ {
+ Red::ClassLocator<Red::ent::MeshComponent> s_MeshComponentRttiType;
 diff --git a/src/App/Extensions/WorldStreaming/Extension.cpp b/src/App/Extensions/WorldStreaming/Extension.cpp
 index 55f9491..cf132cd 100644
 --- a/src/App/Extensions/WorldStreaming/Extension.cpp

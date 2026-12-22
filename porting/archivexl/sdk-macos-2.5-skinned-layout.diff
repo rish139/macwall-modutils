@@ -1,0 +1,118 @@
+diff --git a/include/RED4ext/Scripting/Natives/Generated/ent/CharacterCustomizationSkinnedMeshComponent.hpp b/include/RED4ext/Scripting/Natives/Generated/ent/CharacterCustomizationSkinnedMeshComponent.hpp
+index 1979423..8bffaf1 100644
+--- a/include/RED4ext/Scripting/Natives/Generated/ent/CharacterCustomizationSkinnedMeshComponent.hpp
++++ b/include/RED4ext/Scripting/Natives/Generated/ent/CharacterCustomizationSkinnedMeshComponent.hpp
+@@ -18,14 +18,14 @@ struct __declspec(align(0x10)) CharacterCustomizationSkinnedMeshComponent : ent:
+     static constexpr const char* NAME = "entCharacterCustomizationSkinnedMeshComponent";
+     static constexpr const char* ALIAS = NAME;
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(RED4EXT_GAME_VERSION_25)
+     red::TagList tags; // 268
+     uint8_t unk278[0x280 - 0x278]; // 278
+ #else
+     red::TagList tags; // 270
+ #endif
+ };
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(RED4EXT_GAME_VERSION_25)
+ RED4EXT_ASSERT_SIZE(CharacterCustomizationSkinnedMeshComponent, 0x280);
+ RED4EXT_ASSERT_OFFSET(CharacterCustomizationSkinnedMeshComponent, tags, 0x268);
+ #else
+diff --git a/include/RED4ext/Scripting/Natives/Generated/ent/GarmentSkinnedMeshComponent.hpp b/include/RED4ext/Scripting/Natives/Generated/ent/GarmentSkinnedMeshComponent.hpp
+index 01be30d..f44f571 100644
+--- a/include/RED4ext/Scripting/Natives/Generated/ent/GarmentSkinnedMeshComponent.hpp
++++ b/include/RED4ext/Scripting/Natives/Generated/ent/GarmentSkinnedMeshComponent.hpp
+@@ -17,13 +17,13 @@ struct __declspec(align(0x10)) GarmentSkinnedMeshComponent : ent::SkinnedMeshCom
+     static constexpr const char* NAME = "entGarmentSkinnedMeshComponent";
+     static constexpr const char* ALIAS = NAME;
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(RED4EXT_GAME_VERSION_25)
+     uint8_t unk268[0x2C0 - 0x268]; // 268
+ #else
+     uint8_t unk270[0x2D0 - 0x270]; // 270
+ #endif
+ };
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(RED4EXT_GAME_VERSION_25)
+ RED4EXT_ASSERT_SIZE(GarmentSkinnedMeshComponent, 0x2C0);
+ #else
+ RED4EXT_ASSERT_SIZE(GarmentSkinnedMeshComponent, 0x2D0);
+diff --git a/include/RED4ext/Scripting/Natives/Generated/ent/ISkinTargetComponent.hpp b/include/RED4ext/Scripting/Natives/Generated/ent/ISkinTargetComponent.hpp
+index 2ef9c6b..500286c 100644
+--- a/include/RED4ext/Scripting/Natives/Generated/ent/ISkinTargetComponent.hpp
++++ b/include/RED4ext/Scripting/Natives/Generated/ent/ISkinTargetComponent.hpp
+@@ -20,7 +20,14 @@ struct __declspec(align(0x10)) ISkinTargetComponent : ent::IVisualComponent
+     static constexpr const char* NAME = "entISkinTargetComponent";
+     static constexpr const char* ALIAS = NAME;
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && defined(RED4EXT_GAME_VERSION_25)
++    // macOS 2.5: the fields sit 8 bytes higher than in 2.3.1 and end past 0x1D8, so derived classes start at 0x1E0.
++    uint8_t unk13C[0x188 - 0x13C]; // 13C
++    Handle<ent::SkinningBinding> skinning; // 188
++    uint8_t unk198[0x1D8 - 0x198]; // 198
++    bool useSkinningLOD; // 1D8
++    uint8_t unk1D9[0x1E0 - 0x1D9]; // 1D9
++#elif defined(__APPLE__)
+     uint8_t unk13C[0x180 - 0x13C]; // 13C
+     Handle<ent::SkinningBinding> skinning; // 180
+     uint8_t unk190[0x1D0 - 0x190]; // 190
+@@ -34,7 +41,11 @@ struct __declspec(align(0x10)) ISkinTargetComponent : ent::IVisualComponent
+     uint8_t unk1D1[0x1E0 - 0x1D1]; // 1D1
+ #endif
+ };
+-#ifdef __APPLE__
++#if defined(__APPLE__) && defined(RED4EXT_GAME_VERSION_25)
++RED4EXT_ASSERT_SIZE(ISkinTargetComponent, 0x1E0);
++RED4EXT_ASSERT_OFFSET(ISkinTargetComponent, skinning, 0x188);
++RED4EXT_ASSERT_OFFSET(ISkinTargetComponent, useSkinningLOD, 0x1D8);
++#elif defined(__APPLE__)
+ RED4EXT_ASSERT_SIZE(ISkinTargetComponent, 0x1E0);
+ RED4EXT_ASSERT_OFFSET(ISkinTargetComponent, skinning, 0x180);
+ RED4EXT_ASSERT_OFFSET(ISkinTargetComponent, useSkinningLOD, 0x1D0);
+diff --git a/include/RED4ext/Scripting/Natives/Generated/ent/PhysicalSkinnedMeshComponent.hpp b/include/RED4ext/Scripting/Natives/Generated/ent/PhysicalSkinnedMeshComponent.hpp
+index 7034df5..33a8b3d 100644
+--- a/include/RED4ext/Scripting/Natives/Generated/ent/PhysicalSkinnedMeshComponent.hpp
++++ b/include/RED4ext/Scripting/Natives/Generated/ent/PhysicalSkinnedMeshComponent.hpp
+@@ -22,7 +22,7 @@ struct __declspec(align(0x10)) PhysicalSkinnedMeshComponent : ent::SkinnedMeshCo
+     static constexpr const char* NAME = "entPhysicalSkinnedMeshComponent";
+     static constexpr const char* ALIAS = "PhysicalSkinnedMeshComponent";
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(RED4EXT_GAME_VERSION_25)
+     uint8_t unk268[0x2A0 - 0x268]; // 268
+     Handle<physics::FilterData> filterData; // 2A0
+     uint8_t unk2B0[0x2BC - 0x2B0]; // 2B0
+@@ -44,7 +44,7 @@ struct __declspec(align(0x10)) PhysicalSkinnedMeshComponent : ent::SkinnedMeshCo
+     uint8_t unk2C9[0x2D0 - 0x2C9]; // 2C9
+ #endif
+ };
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(RED4EXT_GAME_VERSION_25)
+ RED4EXT_ASSERT_SIZE(PhysicalSkinnedMeshComponent, 0x2D0);
+ RED4EXT_ASSERT_OFFSET(PhysicalSkinnedMeshComponent, filterData, 0x2A0);
+ RED4EXT_ASSERT_OFFSET(PhysicalSkinnedMeshComponent, simulationType, 0x2BC);
+diff --git a/include/RED4ext/Scripting/Natives/Generated/ent/SkinnedClothComponent.hpp b/include/RED4ext/Scripting/Natives/Generated/ent/SkinnedClothComponent.hpp
+index b0d7869..12142f9 100644
+--- a/include/RED4ext/Scripting/Natives/Generated/ent/SkinnedClothComponent.hpp
++++ b/include/RED4ext/Scripting/Natives/Generated/ent/SkinnedClothComponent.hpp
+@@ -23,7 +23,7 @@ struct __declspec(align(0x10)) SkinnedClothComponent : ent::ISkinTargetComponent
+     static constexpr const char* NAME = "entSkinnedClothComponent";
+     static constexpr const char* ALIAS = NAME;
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(RED4EXT_GAME_VERSION_25)
+     RaRef<CMesh> graphicsMesh; // 1D8
+     RaRef<CMesh> physicalMesh; // 1E0
+     ent::MeshComponentLODMode LODMode; // 1E8
+@@ -45,7 +45,7 @@ struct __declspec(align(0x10)) SkinnedClothComponent : ent::ISkinTargetComponent
+     uint8_t unk2B8[0x2D0 - 0x2B8]; // 2B8
+ #endif
+ };
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(RED4EXT_GAME_VERSION_25)
+ RED4EXT_ASSERT_SIZE(SkinnedClothComponent, 0x2C0);
+ RED4EXT_ASSERT_OFFSET(SkinnedClothComponent, graphicsMesh, 0x1D8);
+ RED4EXT_ASSERT_OFFSET(SkinnedClothComponent, physicalMesh, 0x1E0);

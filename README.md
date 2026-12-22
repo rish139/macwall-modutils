@@ -222,7 +222,7 @@ against live in [data/frameworks.json](data/frameworks.json):
 |---|---|---|
 | RED4ext loader | 1.29.1 | macOS 2.5 lineage |
 | TweakXL | 1.11.4 | macOS 2.5 build |
-| ArchiveXL | 1.27.4 | [porting/archivexl/](porting/archivexl/README.md) — macOS 2.5 port with tracked diff `archivexl-epic25-mac.diff`: 2.5 `.xl` scope, streaming-block merging on by default, sector hide fix, wardrobe deadlock fix; `QuestPhase`/`RegisterSpots` stay off |
+| ArchiveXL | 1.27.4 | [porting/archivexl/](porting/archivexl/README.md) — macOS 2.5 port with tracked diff `archivexl-epic25-mac.diff`: 2.5 `.xl` scope, streaming-block merging on by default, sector hide fix, wardrobe deadlock fix, skinned-component layout fix (bald male V); `QuestPhase`/`RegisterSpots` stay off |
 | Codeware | 1.21.2 | [porting/codeware/](porting/codeware/README.md) — tracked diff against the macOS fork |
 | Cyber Engine Tweaks | 1.38.1 | [porting/cet/](porting/cet/README.md) — build notes and clipboard patch |
 | Mod Settings | 0.2.30 | [porting/modsettings/](porting/modsettings/README.md) — full macOS port sources, built by `scripts/build_modsettings.sh` |
