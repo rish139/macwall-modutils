@@ -81,7 +81,7 @@ Rather than guessing offsets by hand, a small reverse-engineering toolkit was bu
 in `tools/` and reproducible.
 
 **Binary index (`tools/image_index.py`)**
-Parses the 164 MB arm64 Mach-O with `lief` + `numpy` into a SQLite DB: segments,
+Parses the 164 MB arm64 Mach-O with `numpy` into a SQLite DB: segments,
 `LC_FUNCTION_STARTS` (433,700 functions), 260,170 strings, 73,388 `nm` symbols, chained fixups,
 anchors. Build ~2 s; queries <1 s via a msgpack cache. Subcommands: `strings`, `callers`,
 `callees`, `funcstart`, `findbytes`, `anchors`. This replaced re-parsing 164 MB per query (the
@@ -374,7 +374,7 @@ for reproducibility.
 
 | Dimension | Observed | Notes |
 |---|---|---|
-| Binary index build | **~2 s** (one process) | `lief` + vectorized `numpy` over 164 MB |
+| Binary index build | **~2 s** (one process) | vectorized `numpy` over 164 MB |
 | Index query latency | **0.49 s** measured (`funcstart`) | mmap + msgpack cache; was ~12 s before the index |
 | `scc` script-cache compile | seconds–tens of seconds | 18.9 MB blob out |
 | `cmake --build -j10` (Codeware / CET) | minutes | 66–81 targets, static LuaJIT/imgui |
@@ -448,7 +448,7 @@ CET blr NULL x12=OpcodeHandlers hash  0x9A5C940 (BSS)                -> 0x9A66A1
 ## Appendix B — Tool inventory (new in this effort)
 
 ```
-tools/image_index.py          SQLite index of the 164 MB binary (lief/numpy/capstone)
+tools/image_index.py          SQLite index of the 164 MB binary (numpy/msgpack/capstone)
 tools/codeware_spec.py        unstripped Codeware RawFunc/HookHandler spec
 tools/re_docs.py              parse upstream RE docs into evidence
 tools/oracle_resolver.js      Frida hook of RED4ext_ResolveAddress
@@ -539,7 +539,8 @@ verified anchors: TweakXL 1.11.4, ArchiveXL 1.27.4 (`porting/archivexl/`), Codew
   reader without waiting; if write-locked, skip the check and keep the game's suffix (`[axl]
   visual-tag check skipped`). Confirmed in game.
 
-  Still fail-closed OFF (unverified 2.5 layouts, no installed consumer): `QuestPhase`
+  Still fail-closed OFF (unverified 2.5 layouts; installed consumers: Dark Future and They Will
+  Remember, whose 30 quest entries are not loaded, effect in play not confirmed): `QuestPhase`
   (`ARCHIVEXL_MAC_QUESTPHASE=1`) and `AIWorkspotManager::RegisterSpots`
   (`ARCHIVEXL_MAC_SPOTS_HOOK=1`). Bisect gates: `ARCHIVEXL_MAC_NO_EXTENSIONS`,
   `ARCHIVEXL_MAC_NO_SECTOR_HOOK`.
@@ -563,15 +564,16 @@ verified anchors: TweakXL 1.11.4, ArchiveXL 1.27.4 (`porting/archivexl/`), Codew
   `buttons_pause_menu.inkstyle`/`common_button.inkstyle`; `base_buttons.inkwidget`'s keyboard
   indicator binds nonexistent `MainColors.MindBlue`.
 
-- **Manifest and release** — 48 entries: 45 installed = 43 mods + 2 dependency framework plugins
+- **Manifest and release** — 61 entries: 58 installed = 56 mods + 2 dependency framework plugins
   (0 staged, 3 deferred: `in_world_navigation`, `native_interactions`, `realistic_map_4k`); the
-  TUI hides the 2 frameworks and presents 46 mods (43 installed + 3 deferred). Of the 43 installed
-  mods, 37 run with their own files untouched (13 no fixes, 20 framework/port fixes, 4
+  TUI hides the 2 frameworks and presents 59 mods (56 installed + 3 deferred). Of the 56 installed
+  mods, 50 run with their own files untouched (18 no fixes, 26 framework/port fixes, 6
   installer-side handling only); 6 are changed: `always_first_equip`, `extra_iconics`,
   `immersive_timeskip`, `immersive_first_person`, `immersive_third_person` and
   `inventory_adjustments_hub` (reasons in README). The current release bundle
-  `out/macwall-frameworks-epic25-v0.2.0.zip` (built 2026-12-20; RED4ext 1.29.1 with the Epic
-  address database plus the eight frameworks, each licence next to its binary) supersedes v0.1.0.
+  `out/macwall-frameworks-epic25-v0.2.1.zip` (built 2026-12-23; RED4ext 1.29.1 with the Epic
+  address database plus the eight frameworks, each licence next to its binary) supersedes v0.2.0, whose
+  ArchiveXL made a male V bald (`porting/archivexl/README.md`).
 
 - **Open items** — CET `SharedTargetOwner` 2.3.1 RVAs and `Query` reporting 1.38.0; dense-crowd lag
   case; In-World Navigation arm64 DLL port; framework-bump campaign (TweakXL 1.12.x / ArchiveXL

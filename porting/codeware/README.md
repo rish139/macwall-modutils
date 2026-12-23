@@ -37,8 +37,8 @@ What it contains:
   Codeware C++ path allocating through `Memory::DefaultAllocator` got a null pool lookup and
   faulted at `+0x10`: HUD Painter's preset "Activate" → `ResourceTokenWrapper::RegisterCallback`
   → `Allocator<PoolDefault>::Alloc` (`[crash] signal=11 code=2 addr=0x10`). The current release
-  bundle `out/macwall-frameworks-epic25-v0.2.0.zip` (built 2026-12-20) carries the Codeware R23
-  build, the ArchiveXL port and RedData/RedFileSystem; v0.1.0 is superseded.
+  bundle `out/macwall-frameworks-epic25-v0.2.1.zip` (built 2026-12-23) carries the Codeware R23
+  build, the ArchiveXL port and RedData/RedFileSystem; older bundles are superseded.
 - `OnLoadGatheredResources` also captures `s_engineSlot` when `InitEngine` did not (2026-12-19 audit): the
   `CBaseEngine_InitEngine` hook (`0x3fb3694`) is installed but can show 0 hits while
   `LoadGatheredResources` (`0x3fb4284`) hits; the same `CBaseEngine&` is now recorded there too, so

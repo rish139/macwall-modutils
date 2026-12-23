@@ -20,6 +20,7 @@ Exit code: 0 nothing BROKEN, 1 something is, 2 no run to report on.
 import argparse
 import datetime
 import glob
+import hashlib
 import json
 import os
 import re
@@ -308,6 +309,41 @@ def plugin_findings(game, text, previous):
     return out
 
 
+def own_install_findings(game, root):
+    """Compare our own installs that no mod zip describes with the copies kept here.
+
+    `private/own-installs.json` (optional) is a list of {"name", "installed", "source"}: `installed` is relative to
+    the game folder, `source` to this repository. A folder source is compared file by file and extra installed files
+    (settings, logs) are ignored; a source ending in .sha256 holds the checksum of one installed file."""
+    listing = Path(root) / "private/own-installs.json"
+    if not listing.is_file():
+        return []
+    out, digest = [], lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    try:
+        items = [(i["name"], Path(game) / i["installed"], Path(root) / i["source"])
+                 for i in json.loads(read(listing))]
+    except (ValueError, KeyError, TypeError) as error:
+        return [finding("CHECK", "the list of our own installs cannot be read", [repr(error)], listing.name)]
+    for name, installed, source in items:
+        if source.suffix == ".sha256" and source.is_file():
+            wanted = {installed: (read(source).split() or [""])[0]}
+        else:
+            wanted = {installed / f.relative_to(source): digest(f) for f in sorted(source.rglob("*"))
+                      if f.is_file() and f.name not in (".DS_Store", ".placeholder")}
+        if not wanted:
+            out.append(finding("CHECK", f"{name}: the copy kept here is missing", [str(source)], listing.name))
+            continue
+        gone = [f"missing: {f}" for f in wanted if not f.is_file()]
+        changed = [f"changed: {f}" for f, value in wanted.items() if f.is_file() and digest(f) != value]
+        if gone:
+            out.append(finding("BROKEN", f"{name}: {len(gone)} of {len(wanted)} installed file(s) missing",
+                               gone + changed, listing.name, "install it again from the copy kept here"))
+        elif changed:
+            out.append(finding("CHECK", f"{name}: {len(changed)} installed file(s) differ from the copy kept here",
+                               changed, listing.name, "expected only if you edited it; save the change here too"))
+    return out
+
+
 # ---------------------------------------------------------------- logs
 
 def log_findings(name, text, levels, skip=()):
@@ -486,6 +522,7 @@ def build(game, root=ROOT, terminal=None, previous=None):
         if not texts:  # the recording covers what the missing terminal output would have shown
             findings = [f for f in findings if not f["title"].startswith("no terminal output")]
     findings += plugin_findings(game, text, previous) + hook_out + mod_findings(game, axl)
+    findings += own_install_findings(game, root)
     findings += log_findings("ArchiveXL", axl, r"^\[WARN\]")
     findings += log_findings("TweakXL", tweak, r"^\[(WARN|ERROR)\]")
     findings += log_findings("CET scripting", read(cet / "scripting.log"),

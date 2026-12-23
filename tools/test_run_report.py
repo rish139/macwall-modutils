@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for tools/run_report.py: python3 tools/test_run_report.py (temp files only, no game needed)."""
 
+import hashlib
 import io
 import json
 import os
@@ -247,6 +248,8 @@ class Report(Base):
         self.assertEqual(second["resolved"], ["ArchiveXL: [WARN] first"])
 
     def test_cli(self):
+        original, RR.ROOT = RR.ROOT, self.root
+        self.addCleanup(setattr, RR, "ROOT", original)
         reports = Path(self.tmp.name) / "reports"
         old, sys.stdout = sys.stdout, io.StringIO()
         try:
@@ -271,6 +274,43 @@ class Report(Base):
         self.assertTrue(any("crashed" in f["title"] for f in self.build()["findings"]))
         os.utime(path, (time.time() - 9000,) * 2)  # moves the birth time back on APFS
         self.assertFalse(any("crashed" in f["title"] for f in self.build()["findings"]))
+
+
+class OwnInstalls(Base):
+    def setUp(self):
+        super().setUp()
+        self.write(self.root / "private/kept/init.lua", "one")
+        self.write(self.game / "mods/Ours/init.lua", "one")
+        self.write(self.game / "mods/Ours/settings.json", "written by the game")
+        self.write(self.game / "plugin.dylib", "binary")
+        self.write(self.root / "private/plugin.sha256", hashlib.sha256(b"binary").hexdigest() + "\n")
+        self.write(self.root / "private/own-installs.json", json.dumps([
+            {"name": "Ours", "installed": "mods/Ours", "source": "private/kept"},
+            {"name": "Plugin", "installed": "plugin.dylib", "source": "private/plugin.sha256"}]))
+
+    def found(self):
+        return [(f["level"], f["title"]) for f in RR.own_install_findings(self.game, self.root)]
+
+    def test_matching_installs_and_no_list_are_silent(self):
+        self.assertEqual(self.found(), [])
+        (self.root / "private/own-installs.json").unlink()
+        self.assertEqual(self.found(), [])
+
+    def test_changed_files_are_a_check(self):
+        self.write(self.game / "mods/Ours/init.lua", "two")
+        self.write(self.game / "plugin.dylib", "other")
+        self.assertEqual([level for level, _ in self.found()], ["CHECK", "CHECK"])
+
+    def test_missing_files_are_broken(self):
+        (self.game / "mods/Ours/init.lua").unlink()
+        (self.game / "plugin.dylib").unlink()
+        self.assertEqual([level for level, _ in self.found()], ["BROKEN", "BROKEN"])
+
+    def test_missing_copy_and_bad_list_are_reported(self):
+        (self.root / "private/kept/init.lua").unlink()
+        self.assertIn("copy kept here is missing", self.found()[0][1])
+        self.write(self.root / "private/own-installs.json", "{")
+        self.assertIn("cannot be read", self.found()[0][1])
 
 
 if __name__ == "__main__":

@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/assets/macwall/banner.svg" alt="MACWALL: epic 2.5 macOS toolkit, 8 frameworks, 43 mods, 37 untouched, 0 attach failures" width="100%">
+  <img src="docs/assets/macwall/banner.svg" alt="MACWALL: epic 2.5 macOS toolkit, 8 frameworks, 56 mods, 50 untouched, 0 attach failures" width="100%">
 </p>
 
 <p align="center">
   <a href="#requirements"><img src="https://img.shields.io/badge/macOS-Apple%20Silicon-FCEE0A?style=for-the-badge&logo=apple&logoColor=white&labelColor=0A0C10" alt="macOS on Apple Silicon"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/Cyberpunk%202077-2.5.0%20%C2%B7%20Epic-FCEE0A?style=for-the-badge&labelColor=0A0C10" alt="Cyberpunk 2077 2.5.0, Epic Games Store"></a>
   <a href="#framework-stack"><img src="https://img.shields.io/badge/frameworks-8%20ported-51E2EA?style=for-the-badge&labelColor=0A0C10" alt="8 frameworks ported"></a>
-  <a href="#mods"><img src="https://img.shields.io/badge/mods-43%20verified-85EE9F?style=for-the-badge&labelColor=0A0C10" alt="43 mods verified"></a>
+  <a href="#mods"><img src="https://img.shields.io/badge/mods-56%20installed-85EE9F?style=for-the-badge&labelColor=0A0C10" alt="56 mods installed"></a>
   <a href="https://github.com/rish139/macwall-modutils/releases"><img src="https://img.shields.io/github/v/release/rish139/macwall-modutils?style=for-the-badge&label=bundle&color=AE90E3&labelColor=0A0C10" alt="Latest framework bundle"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-969AA4?style=for-the-badge&labelColor=0A0C10" alt="MIT licence"></a>
 </p>
@@ -41,7 +41,7 @@ console over the same state.
 
 > [!NOTE]
 > **MACWALL ships no mods.** It ships tools, plus a prebuilt framework stack so a setup is easy to
-> provision. The 43 mods in this README are my own tested set, not a bundle and not a requirement:
+> provision. The 56 mods in this README are my own tested set, not a bundle and not a requirement:
 > you choose your mods, download them from their authors, and nothing installs until you apply it.
 
 ## Screens
@@ -66,8 +66,8 @@ Every screen, keybinding and developer command is in [docs/MACWALL.md](docs/MACW
 <table>
   <tr>
     <td align="center" width="16%"><h3>8</h3><sub>frameworks<br>ported to arm64</sub></td>
-    <td align="center" width="16%"><h3>43</h3><sub>mods verified<br>in game, and counting</sub></td>
-    <td align="center" width="16%"><h3>37</h3><sub>of them untouched,<br>byte for byte</sub></td>
+    <td align="center" width="16%"><h3>56</h3><sub>mods installed,<br>53 verified in play</sub></td>
+    <td align="center" width="16%"><h3>50</h3><sub>of them untouched,<br>byte for byte</sub></td>
     <td align="center" width="16%"><h3>0</h3><sub>framework<br>attach failures</sub></td>
     <td align="center" width="16%"><h3>~8 s</h3><sub>boot to the<br>main menu</sub></td>
     <td align="center" width="16%"><h3>354</h3><sub>verified anchors<br>of 831 DB entries</sub></td>
@@ -105,7 +105,7 @@ cannot own the problem ([the layers, in full](docs/WINDOWS_TO_MACOS_PORTING.md))
 | **0** | MacWall Gateway guards | macOS-only native crashes and deadlocks in engine code, with generic predicates — never mod-specific logic | guard #2 `attach-controller-lock`: ink byte-lock deadlock → skip + log |
 | **1** | Framework ports | the platform gaps every mod depends on: address tables, ABI shapes, enum ordinals, RTTI registration, script provisioning, input merging, archive scope and streaming blocks | ArchiveXL 2.5 `.xl` archive scope and `SlotsReadGuard` |
 | **1.5** | Declarative rules | evidence-gated transforms on a matching mod's staged files, each with an `expect` guard | `file-edit.immersivetimeskip-replace-timeskip` |
-| **2** | The mod itself | only when the mod's code is genuinely broken on 2.5, always declared on its manifest entry — 6 of the 43 mods | `AlwaysFirstEquipShim.reds` compile shim |
+| **2** | The mod itself | only when the mod's code is genuinely broken on 2.5, always declared on its manifest entry — 6 of the 56 mods | `AlwaysFirstEquipShim.reds` compile shim |
 
 ## What's inside
 
@@ -171,8 +171,8 @@ cannot own the problem ([the layers, in full](docs/WINDOWS_TO_MACOS_PORTING.md))
       <h4>✅ Static checks and scripts</h4>
       <code>tweak_lint</code>, <code>table_lint</code>, <code>hook_preflight</code>,
       <code>plugin_loadcheck</code> and <code>gen_tables</code> orchestrated by <code>preflight.py</code>;
-      install, verify, snapshot, restore and launch scripts gated on the Mach-O UUID and
-      <code>CFBundleVersion</code>.<br><sub><a href="tools/">tools/</a> · <a href="scripts/">scripts/</a></sub>
+      install, verify, snapshot, restore and launch scripts. The installers check the game build
+      first and refuse any other.<br><sub><a href="tools/">tools/</a> · <a href="scripts/">scripts/</a></sub>
     </td>
   </tr>
   <tr>
@@ -182,6 +182,14 @@ cannot own the problem ([the layers, in full](docs/WINDOWS_TO_MACOS_PORTING.md))
       snapshots before and after every admit, remove and TUI launch, and a plan-first restore with a
       safety snapshot that never rewrites history.<br><sub><code>tools/macwall_state.py</code> ·
       <code>data/game_state.json</code> · <a href="docs/MACWALL.md">docs/MACWALL.md</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <h4>🩺 Session reports and MacWall Recorder</h4>
+      After every console launch a report says what broke and what is new: crashes with function names,
+      plugins that did not load, missing files, skipped quest entries. The optional recorder plugin adds
+      crash stacks, freezes and characters built from wrong model files. A layout check finds wrong SDK
+      types before a plugin is built.<br><sub><code>tools/run_report.py</code> ·
+      <code>tools/layout_audit.py</code> · <a href="porting/macwall_recorder/">porting/macwall_recorder/</a></sub>
     </td>
   </tr>
 </table>
@@ -206,9 +214,14 @@ floor.
 
 ### Framework stack
 
+> [!WARNING]
+> **Update from bundle v0.2.0.** Its ArchiveXL makes a male V bald on the older hairstyles and has the same fault in
+> clothing and face parts. v0.2.1 fixes it and changes nothing else. Run `./scripts/install_frameworks.sh` again; your
+> settings are kept.
+
 The framework stack is the only thing MACWALL distributes, and only so a setup is easy to provision.
-It ships as a GitHub Release bundle, **`macwall-frameworks-epic25-v0.2.0.zip`** (release
-[`v0.2.0-frameworks`](https://github.com/rish139/macwall-modutils/releases)), built by
+It ships as a GitHub Release bundle, **`macwall-frameworks-epic25-v0.2.1.zip`** (release
+[`v0.2.1-frameworks`](https://github.com/rish139/macwall-modutils/releases)), built by
 `scripts/build_bundle.sh` from the frameworks installed and verified in game and from the pinned
 upstream revisions in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). It holds RED4ext with the
 Epic address database and the eight frameworks below, each licence next to its binary, plus a
@@ -236,7 +249,7 @@ against live in [data/frameworks.json](data/frameworks.json):
 
 - **Python 3** — bash and Python drive everything. Most `tools/*.py` are stdlib-only; extras are
   needed only by specific tools: **PyYAML** for `tools/tweak_lint.py` (`tools/macwall_admit.py`
-  uses it when present and falls back to a built-in parser), **numpy** and **capstone** for the
+  uses it when present and falls back to a built-in parser), **numpy**, **lief** and **capstone** for the
   dylib stages of `tools/preflight.py` (via `tools/hook_preflight.py`), `numpy` + `msgpack` for
   `tools/image_index.py`.
 - **bash** and the macOS developer tools (`dwarfdump`, `codesign`, `PlistBuddy`) for the install,
@@ -359,7 +372,8 @@ the local binary unmodded).
 
 > [!TIP]
 > **This is a known-working list, not a compatibility list.** Every mod here was installed through the
-> pipeline and verified in game on this build. It marks how far testing has reached, not where support
+> pipeline and runs in game on this build. 53 of the 56 are verified in play; Early Smasher Key and the two companion
+> line mods load clean, but what they add has not been checked. It marks how far testing has reached, not where support
 > ends: many more mods are likely to just work. [Tried one that isn't here? Report it.](#get-involved)
 
 **Your mods, your list.** You don't have to use this set, or any of it. [mods.yaml](mods.yaml) is the
@@ -371,7 +385,7 @@ tools and the console prefer it over `mods.yaml`; `python3 tools/manifest_public
 tracked public `mods.yaml` from it and `--check` verifies the copy (`local_only: true` entries stay
 out of the public file). No mod files are distributed here.
 
-Most mods need nothing of their own: 37 of these 43 run byte for byte as their authors ship them.
+Most mods need nothing of their own: 50 of these 56 run byte for byte as their authors ship them.
 Adding the 15 Deceptious-family mods and HUD Painter came down to two real pieces of work: finding
 why ArchiveXL's node deletion crashed save loads, and porting RedData and RedFileSystem to arm64
 safely (plus the Codeware name and state fixes behind HUD Painter's presets). Those 16 mods
@@ -380,29 +394,30 @@ and HUD Painter's apparent colour problem turned out not to be real. A mod that 
 TweakXL YAML, `.archive` or `.xl` has a good chance of working as shipped; one that carries a
 Windows `.dll` needs an arm64 port first.
 
-The manifest [mods.yaml](mods.yaml) holds **48 entries: 45 `installed`** — 43 mods plus the 2
+The manifest [mods.yaml](mods.yaml) holds **61 entries: 58 `installed`** — 56 mods plus the 2
 dependency framework plugins (RedData and RedFileSystem) — **0 `staged` and 3 `deferred`**. The
 status vocabulary is only `installed`, `staged` and `deferred`. The console hides the 2 dependency
-frameworks and presents **46 mods: 43 installed · 3 deferred**. Every installed mod's in-game
+frameworks and presents **59 mods: 56 installed · 3 deferred**. Every installed mod's in-game
 verification gate and its recorded result live on its own manifest entry.
 
-| | Category | Verified in game |
+| | Category | Installed |
 |:-:|---|---|
-| 🗺️ | **Quests & world**<br><sub>17 mods</sub> | [Californication](https://www.nexusmods.com/cyberpunk2077/mods/7833) · [Deceptious Quest Core](https://www.nexusmods.com/cyberpunk2077/mods/7831) · [Deceptious Quest Core Utilities and Settings](https://www.nexusmods.com/cyberpunk2077/mods/24404) · [Encore](https://www.nexusmods.com/cyberpunk2077/mods/8413) · [Hot Fuzz](https://www.nexusmods.com/cyberpunk2077/mods/7832) · [Weeee (New H10 Exit)](https://www.nexusmods.com/cyberpunk2077/mods/22334) · 11 Deceptious-family mods |
+| 🗺️ | **Quests & world**<br><sub>27 mods</sub> | [Californication](https://www.nexusmods.com/cyberpunk2077/mods/7833) · [Deceptious Quest Core](https://www.nexusmods.com/cyberpunk2077/mods/7831) · [Deceptious Quest Core Utilities and Settings](https://www.nexusmods.com/cyberpunk2077/mods/24404) · [Encore](https://www.nexusmods.com/cyberpunk2077/mods/8413) · [Hot Fuzz](https://www.nexusmods.com/cyberpunk2077/mods/7832) · [Weeee (New H10 Exit)](https://www.nexusmods.com/cyberpunk2077/mods/22334) · 11 Deceptious-family mods · [Immersive Bartenders](https://www.nexusmods.com/cyberpunk2077/mods/7203) · [Immersive Bartenders - Dogtown](https://www.nexusmods.com/cyberpunk2077/mods/10372) · [Immersive Fixers](https://www.nexusmods.com/cyberpunk2077/mods/15460) · [Immersive Food Vendors](https://www.nexusmods.com/cyberpunk2077/mods/7322) · [Immersive Food Vendors - Dogtown](https://www.nexusmods.com/cyberpunk2077/mods/10393) · [Immersive Rippers](https://www.nexusmods.com/cyberpunk2077/mods/7064) · [Immersive Rippers - Dogtown](https://www.nexusmods.com/cyberpunk2077/mods/10255) · [Immersive Vik](https://www.nexusmods.com/cyberpunk2077/mods/6794) · 2 companion line mods (names withheld) |
 | ⚔️ | **Weapons & cyberware**<br><sub>7 mods</sub> | [Always First Equip](https://www.nexusmods.com/cyberpunk2077/mods/2557) · [Combined Cyberware](https://www.nexusmods.com/cyberpunk2077/mods/9605) · [Cyberware-EX](https://www.nexusmods.com/cyberpunk2077/mods/9429) · [Extra Iconics](https://www.nexusmods.com/cyberpunk2077/mods/15889) · [Preem Scopes](https://www.nexusmods.com/cyberpunk2077/mods/10021) · [Trigger Mode Control](https://www.nexusmods.com/cyberpunk2077/mods/13077) · [Unlocked Attachments](https://www.nexusmods.com/cyberpunk2077/mods/28540) |
-| 🌆 | **Gameplay & world systems**<br><sub>7 mods</sub> | [Dark Future](https://www.nexusmods.com/cyberpunk2077/mods/16300) · [Faster Checkpoints](https://www.nexusmods.com/cyberpunk2077/mods/9724) · [Level 80 CAP](https://www.nexusmods.com/cyberpunk2077/mods/15659) · [Night City Alive - Lite (Standard Density)](https://www.nexusmods.com/cyberpunk2077/mods/10395) · [ResetAttributesAlwaysAvailable](https://www.nexusmods.com/cyberpunk2077/mods/9240) · [They Will Remember](https://www.nexusmods.com/cyberpunk2077/mods/19747) · [VanillaPlus Series - AutoDrive Unleashed](https://www.nexusmods.com/cyberpunk2077/mods/41645) |
-| 🎥 | **Camera & immersion**<br><sub>3 mods</sub> | [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675) · [Immersive Third Person - Best Of Both Worlds V2](https://www.nexusmods.com/cyberpunk2077/mods/32203) · [Immersive Timeskip](https://www.nexusmods.com/cyberpunk2077/mods/5115) |
+| 🌆 | **Gameplay & world systems**<br><sub>8 mods</sub> | [Dark Future](https://www.nexusmods.com/cyberpunk2077/mods/16300) · [Faster Checkpoints](https://www.nexusmods.com/cyberpunk2077/mods/9724) · [Level 80 CAP](https://www.nexusmods.com/cyberpunk2077/mods/15659) · [Night City Alive - Lite (Standard Density)](https://www.nexusmods.com/cyberpunk2077/mods/10395) · [ResetAttributesAlwaysAvailable](https://www.nexusmods.com/cyberpunk2077/mods/9240) · [They Will Remember](https://www.nexusmods.com/cyberpunk2077/mods/19747) · [VanillaPlus Series - AutoDrive Unleashed](https://www.nexusmods.com/cyberpunk2077/mods/41645) · [Early Smasher Key](https://www.nexusmods.com/cyberpunk2077/mods/27462) (loads clean; keycard not tried yet) |
+| 🎥 | **Camera & immersion**<br><sub>4 mods</sub> | [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675) · [Immersive Third Person - Best Of Both Worlds V2](https://www.nexusmods.com/cyberpunk2077/mods/32203) · [Immersive Timeskip](https://www.nexusmods.com/cyberpunk2077/mods/5115) · [Idle Anywhere](https://www.nexusmods.com/cyberpunk2077/mods/8038) |
 | 👗 | **Wardrobe, stores & inventory**<br><sub>4 mods</sub> | [All Vanilla Clothes Atelier Store](https://www.nexusmods.com/cyberpunk2077/mods/5544) · [Equipment-EX](https://www.nexusmods.com/cyberpunk2077/mods/6945) · [Inventory Adjustments Hub](https://www.nexusmods.com/cyberpunk2077/mods/19632) · [Virtual Atelier](https://www.nexusmods.com/cyberpunk2077/mods/2987) |
-| 🎨 | **UI, HUD & visuals**<br><sub>5 mods</sub> | [Christmaspunk 2077 - Icy Frost](https://www.nexusmods.com/cyberpunk2077/mods/40307) · [HUD Painter](https://www.nexusmods.com/cyberpunk2077/mods/14935) · [Limited HUD](https://www.nexusmods.com/cyberpunk2077/mods/2592) · [Native Settings UI](https://www.nexusmods.com/cyberpunk2077/mods/3518) · [Skip Intro Logos](https://www.nexusmods.com/cyberpunk2077/mods/10289) |
+| 🎨 | **UI, HUD & visuals**<br><sub>6 mods</sub> | [Christmaspunk 2077 - Icy Frost](https://www.nexusmods.com/cyberpunk2077/mods/40307) · [HUD Painter](https://www.nexusmods.com/cyberpunk2077/mods/14935) · [Limited HUD](https://www.nexusmods.com/cyberpunk2077/mods/2592) · [Native Settings UI](https://www.nexusmods.com/cyberpunk2077/mods/3518) · [Skip Intro Logos](https://www.nexusmods.com/cyberpunk2077/mods/10289) · [Custom Quickslots](https://www.nexusmods.com/cyberpunk2077/mods/3096) |
 
 <sub>Each name links to the mod's Nexus page. Versions, manifest ids and per-mod caveats are in the
 expandable sections below.</sub>
 
 ### How the set installs
 
-- **37 of the 43 installed mods run with their own files untouched, byte for byte** — 13 need no
-  fixes, 20 needed our framework/port fixes, and 4 needed installer-side handling only
-  (`dark_future`, `trigger_mode_control` and `limited_hud`: input XML merge; `icy_frost`: FOMOD option pick).
+- **50 of the 56 installed mods run with their own files untouched, byte for byte** — 18 need no
+  fixes, 26 needed our framework/port fixes, and 6 needed installer-side handling only
+  (`dark_future`, `trigger_mode_control`, `limited_hud` and `custom_quickslots`: input XML merge; `icy_frost`: FOMOD
+  option pick; `companion_voice_lines`: an archive outside the usual folder).
   Nothing is hand-patched and no zip is repacked.
 - **6 installed mods are changed**: `always_first_equip` (added compile shim script),
   `extra_iconics` (one YAML rewritten by the compat rule), `immersive_timeskip` (one
@@ -435,7 +450,13 @@ where that costs something, the cost is written on the manifest entry rather tha
   zips declare framework minimums above the installed stack (TweakXL 1.12.x, Codeware 1.21.3+,
   ArchiveXL 1.28.8) and are held for a combined framework-upgrade pass. The console keeps
   proposing those upgrades; they are not a blocker and not deferred.
-- **Deceptious-family mods** — all 15 were confirmed working in game on 2026-12-19; the 19 entries
+- **Early Smasher Key and the two companion line mods** — installed and loading clean; the keycard, text and voice
+  lines themselves have not been checked in play.
+- **Immersive Rippers** — ArchiveXL on this build cannot apply one of its map edits, so a few surgical-chair parts
+  should stay visible in one place; the rest of the mod works.
+- **Dark Future / They Will Remember** — 30 quest entries (12 and 18) are not loaded, because ArchiveXL's `QuestPhase`
+  merging is off on this port. Scenes that depend on them should not play; nobody has confirmed one missing in play.
+- **Deceptious-family mods** — the first 15 were confirmed working in game on 2026-12-19; the 19 entries
   admitted in the two batches that day (Native Settings UI, Deceptious Quest Core, DQC Utilities
   and the 16 Deceptious addons) are installed.
 - **Always First Equip** — a declared compile shim (`porting/alwaysfirstequip/AlwaysFirstEquipShim.reds`)
@@ -470,7 +491,7 @@ where that costs something, the cost is written on the manifest entry rather tha
 </details>
 
 <details>
-<summary><b>Full table</b> — all 43 installed mods with manifest ids and versions</summary>
+<summary><b>Full table</b> — all 56 installed mods with manifest ids and versions</summary>
 
 | Mod | Manifest id | Version |
 |---|---|---|
@@ -480,19 +501,32 @@ where that costs something, the cost is written on the manifest entry rather tha
 | [Californication](https://www.nexusmods.com/cyberpunk2077/mods/7833) | `californication` | 3.1.2 |
 | [Christmaspunk 2077 - Icy Frost](https://www.nexusmods.com/cyberpunk2077/mods/40307) | `icy_frost` | 1.1.5 |
 | [Combined Cyberware](https://www.nexusmods.com/cyberpunk2077/mods/9605) | `combined_cyberware_tweaks` | 1.0.6 |
+| Companion text lines (name withheld) | `companion_text_lines` | — |
+| Companion voice lines (name withheld) | `companion_voice_lines` | — |
+| [Custom Quickslots](https://www.nexusmods.com/cyberpunk2077/mods/3096) | `custom_quickslots` | 5.9.0 |
 | [Cyberware-EX](https://www.nexusmods.com/cyberpunk2077/mods/9429) | `cyberware_ex` | 1.5.6 |
 | [Dark Future](https://www.nexusmods.com/cyberpunk2077/mods/16300) | `dark_future` | 3.0.0 |
 | [Deceptious Quest Core](https://www.nexusmods.com/cyberpunk2077/mods/7831) | `deceptious_quest_core` | 3.3.3 |
 | [Deceptious Quest Core Utilities and Settings](https://www.nexusmods.com/cyberpunk2077/mods/24404) | `deceptious_quest_core_utilities` | 1.3.2 |
+| [Early Smasher Key](https://www.nexusmods.com/cyberpunk2077/mods/27462) | `early_smasher_key` | 1.0.1 |
 | [Encore](https://www.nexusmods.com/cyberpunk2077/mods/8413) | `encore` | 3.2.2 |
 | [Equipment-EX](https://www.nexusmods.com/cyberpunk2077/mods/6945) | `equipment_ex` | 1.2.9 |
 | [Extra Iconics](https://www.nexusmods.com/cyberpunk2077/mods/15889) | `extra_iconics` | 2.3.2 |
 | [Faster Checkpoints](https://www.nexusmods.com/cyberpunk2077/mods/9724) | `faster_checkpoints` | 1.2.0 |
 | [Hot Fuzz](https://www.nexusmods.com/cyberpunk2077/mods/7832) | `hot_fuzz` | 3.1.4 |
 | [HUD Painter](https://www.nexusmods.com/cyberpunk2077/mods/14935) | `hud_painter` | 1.4.1 |
+| [Idle Anywhere](https://www.nexusmods.com/cyberpunk2077/mods/8038) | `idle_anywhere` | 2.4.1 |
+| [Immersive Bartenders](https://www.nexusmods.com/cyberpunk2077/mods/7203) | `immersive_bartenders` | 2.0.3 |
+| [Immersive Bartenders - Dogtown](https://www.nexusmods.com/cyberpunk2077/mods/10372) | `immersive_bartenders_dogtown` | 2.0.0 |
 | [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675) | `immersive_first_person` | 2.2.0 |
+| [Immersive Fixers](https://www.nexusmods.com/cyberpunk2077/mods/15460) | `immersive_fixers` | 1.4.1 |
+| [Immersive Food Vendors](https://www.nexusmods.com/cyberpunk2077/mods/7322) | `immersive_food_vendors` | 1.2.2 |
+| [Immersive Food Vendors - Dogtown](https://www.nexusmods.com/cyberpunk2077/mods/10393) | `immersive_food_vendors_dogtown` | 1.2.1 |
+| [Immersive Rippers](https://www.nexusmods.com/cyberpunk2077/mods/7064) | `immersive_rippers` | 2.6.2 |
+| [Immersive Rippers - Dogtown](https://www.nexusmods.com/cyberpunk2077/mods/10255) | `immersive_rippers_dogtown` | 1.3.2 |
 | [Immersive Third Person - Best Of Both Worlds V2](https://www.nexusmods.com/cyberpunk2077/mods/32203) | `immersive_third_person` | 2.0.1 |
 | [Immersive Timeskip](https://www.nexusmods.com/cyberpunk2077/mods/5115) | `immersive_timeskip` | 2.2.3 |
+| [Immersive Vik](https://www.nexusmods.com/cyberpunk2077/mods/6794) | `immersive_vik` | 2.1.0 |
 | [Inventory Adjustments Hub](https://www.nexusmods.com/cyberpunk2077/mods/19632) | `inventory_adjustments_hub` | 1.5 |
 | [Level 80 CAP](https://www.nexusmods.com/cyberpunk2077/mods/15659) | `level_80_cap` | 1.0.0 |
 | [Limited HUD](https://www.nexusmods.com/cyberpunk2077/mods/2592) | `limited_hud` | 2.23.2 |
@@ -521,7 +555,7 @@ where that costs something, the cost is written on the manifest entry rather tha
 ## Get involved
 
 Of the public macOS Cyberpunk projects I have surveyed ([listed under Credits](#credits)), MACWALL runs
-the broadest stack — eight frameworks and 43 verified mods — but it runs on one build, and it has one
+the broadest stack — eight frameworks and 56 installed mods — but it runs on one build, and it has one
 maintainer. Cloning it and using it is fine. Working on it together is better: that is what will make
 it last.
 
@@ -617,19 +651,23 @@ and we can work through it together.
 ```
 macwall-modutils/
 ├── scripts/     install_epic, install_frameworks, build_bundle, detect_epic, verify, snapshot,
-│                restore, boot_test, launch_epic_vanilla, build_modsettings, macwall (console launcher)
+│                restore, boot_test, launch_epic_vanilla, build_modsettings, install_observer_plugin, install_recorder_plugin,
+│                macwall (console launcher)
 ├── tools/       admission + rules (macwall_admit, macwall_reconcile, macwall_remove, macwall_rules,
 │                manifest_status, tweak_lint), static checks (preflight, hook_preflight, table_lint,
 │                plugin_loadcheck, plugin_triage, gen_tables), input merge (input_loader_mac),
 │                boot verdicts (classify_boot, launch_check), Nexus tooling (nexus_index,
 │                nexus_files, nexus_media, nexus_catalog), RE + anchor derivation (armxref, callgraph,
 │                sig_scan, score_candidates, anchor_provenance, export_anchors, gen_mac_names),
-│                game-folder history (macwall_state), …)
+│                game-folder history (macwall_state), session reports (run_report), SDK layout check
+│                (layout_audit), settings presets and benchmarks (perf_bench, perf_monitor,
+│                perf_passes), public manifest copy (manifest_public), …
 ├── data/        epic25_db.json + anchors.json (Epic 2.5 address data), compat_rules.json,
 │                frameworks.json (installed framework versions), db_corrections.json,
 │                hash_names.json, re_evidence.json, game_state.json (game-state history policy),
 │                base/ (Steam 2.5 DBs used as references), backup/
-├── porting/     macwall_gateway/ (guard plugin CMake project), modsettings/ (macOS port overlay),
+├── porting/     macwall_gateway/ (guard plugin CMake project), macwall_observer/ (measures frames),
+│                macwall_recorder/ (records crashes, freezes, silent damage), modsettings/ (macOS port overlay),
 │                archivexl/ (macOS 2.5 port + tracked diff), hudpainter/ (preset; retired
 │                importer fix in archive/), codeware/ (diff), cet/ (build notes + patch),
 │                reddata/ + redfilesystem/ (dependency framework plugin ports), alwaysfirstequip/,

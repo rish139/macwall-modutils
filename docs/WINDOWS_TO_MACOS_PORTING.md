@@ -210,12 +210,12 @@ The installed stack is RED4ext 1.29.1 plus eight framework plugins — TweakXL 1
 ArchiveXL 1.27.4 (macOS port, `porting/archivexl/`), Codeware 1.21.2, CET 1.38.1, Mod Settings
 0.2.30, MacWall Gateway 1.5.1, RedData 0.11.1, RedFileSystem 0.16.1 — with 0 attach failures and
 `data/frameworks.json` unchanged. The address DB is **831 entries / 354 verified** (Epic 2.5.0,
-build 5814786, UUID `C2BDBD51…`). The manifest holds 48 entries: **45 installed** (43 mods + 2
+build 5814786, UUID `C2BDBD51…`). The manifest holds 61 entries: **58 installed** (56 mods + 2
 dependency framework plugins), **0 staged**, **3 deferred**; the TUI hides the 2 dependency
-frameworks and presents **46 mods: 43 installed + 3 deferred**. Of the 43 installed mods, **37
-run with their own files untouched** (13 need no fixes, 20 needed framework/port fixes, 4 only
-installer-side handling: `dark_future`, `trigger_mode_control` and `limited_hud` input XML merge, `icy_frost`
-FOMOD option pick); **6 changed**: `always_first_equip` (added shim script), `extra_iconics` (one
+frameworks and presents **59 mods: 56 installed + 3 deferred**. Of the 56 installed mods, **50
+run with their own files untouched** (18 need no fixes, 26 needed framework/port fixes, 6 only
+installer-side handling: `dark_future`, `trigger_mode_control`, `limited_hud` and `custom_quickslots` input XML merge, `icy_frost`
+FOMOD option pick, `companion_voice_lines` an archive outside the usual folder); **6 changed**: `always_first_equip` (added shim script), `extra_iconics` (one
 YAML rewritten by compat rule), `immersive_timeskip` (one `Config.reds` line by rule),
 `immersive_first_person` and `immersive_third_person` (Windows DLLs excluded; optional native
 features absent), and `inventory_adjustments_hub` (optional `darkFutureSupport.reds` excluded).
@@ -245,7 +245,8 @@ to erase them).
   forever. Only inner-torso families with the inner-sleeves suffix froze. Fix: `SlotsReadGuard`
   try-acquires a reader without waiting; if write-locked, skip the check and keep the game's
   suffix (`[axl] visual-tag check skipped`). Confirmed in game.
-- **Still fail-closed OFF** (unverified 2.5 layouts, no installed consumer): `QuestPhase`
+- **Still fail-closed OFF** (unverified 2.5 layouts; installed consumers: Dark Future and They Will
+  Remember, whose 30 quest entries are not loaded, effect in play not confirmed): `QuestPhase`
   (`ARCHIVEXL_MAC_QUESTPHASE=1`) and `AIWorkspotManager::RegisterSpots`
   (`ARCHIVEXL_MAC_SPOTS_HOOK=1`). Bisect gates: `ARCHIVEXL_MAC_NO_EXTENSIONS`,
   `ARCHIVEXL_MAC_NO_SECTOR_HOOK`.

@@ -68,8 +68,8 @@ What it contains:
   Dark Future's New Game+ support is a separate `resource` patch and is applied. Verified statically 2026-12-22 by dissecting the
   resources: no hard link reaches any of these phases (their only reference is the `.xl` `quest:` list; DF's parent
   `df_combined_scope.quest` is a virtual scope that maps onto the base quest), and the scripts that wait for the scenes to finish
-  (energy-0 blackout, crash, withdrawal, vehicle sleep, consume animation) never get their completion fact reset, so those
-  follow-ups, such as the blackout's time skip, are not expected to happen either.
+  (energy-0 blackout, crash, withdrawal, vehicle sleep, consume animation) should never get their completion fact reset, so those
+  follow-ups, such as the blackout's time skip, are not expected either. This is read from the files; nobody has confirmed it in play.
 - **Epic 2.5 world-streaming layout (`src/Red/StreamingSector.hpp`, `src/App/Extensions/WorldStreaming/Extension.cpp`).**
   The vendored RED4ext.SDK headers predate the 2.5 compiled-sector split (their RTTI is `A6656ADC`,
   `worldStreamingSector` size 0xE0; 2.5 is `C2BDBD51`, size 0xE8, `compiled` is the 0x68-byte
@@ -100,7 +100,7 @@ What it contains:
   `sdk-macos-2.5-skinned-layout.diff` corrects the parent and the four derived types it affects (garment, cloth,
   physical and customization components had the same fault); `static_assert`s in `Garment/Wrapper.cpp` now fail the
   build if the offsets move; `FixCustomizationComponents` no longer reads `partsOverrides[0]` of an empty array.
-  Confirmed in game on every male style. `tools/layout_audit.py` checks every SDK type against the game's RTTI.
+  Confirmed in game on every male style. Framework bundle v0.2.0 still has the fault; v0.2.1 ships the fix. `tools/layout_audit.py` checks every SDK type against the game's RTTI.
 
 The `StreamingSector_PostLoad` hook hash is resolved at runtime from the installed
 `cyberpunk2077_addresses.json` through the SDK DB resolver

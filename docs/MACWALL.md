@@ -305,13 +305,15 @@ one stable key/column grid.
   wide and narrow):
   - **stack health** — `● frameworks 8/8`, `● scripts compiled` (or `! missing`), `● inputs N
     merged` (or `! N stale`), `● anchors 354 of 831`, `● game DB synced` (`! differs` / `— missing`);
-  - **mod set** — `N mods` (46: the 2 dependency frameworks are hidden), `● installed N`, `◇ deferred N` (zero groups omitted);
+  - **mod set** — `N mods` (59: the 2 dependency frameworks are hidden), `● installed N`, `◇ deferred N` (zero groups omitted), and which
+    manifest is loaded: `manifest: public` or `private (full)`;
   - **activity** — `✓ last boot PASS <dur> · <mode>`, `● boots N/M passed`, `● running <t>s` while
     a launch is tracked, `● reports N`; a manifest parse error renders as a red `! manifest: …` line.
 - **game state** — a compact `GAME STATE` line inside the dossier: `state clean · <7-char head> ·
   N snapshots · <age>`, `state N changes (U unexpected)` with `· R stray root entries` appended
   when the game root has strays, `state not initialised (python3 tools/macwall_state.py init)`, or
   `state unknown` when the cache is missing, unparsable or from an older schema.
+- Three panels underneath: **MOD SET** (status counts; clickable **ATTENTION** list of
   deferred mods that jumps to the mod; **RUNTIME CACHE** rows for script
   cache, input fragments and address DB), **FRAMEWORKS** (RED4ext + the eight frameworks with
   versions or `MISSING`; repo health: preflight, compat rules, admit reports with ages/counts),
@@ -328,8 +330,8 @@ one stable key/column grid.
 - Toolbar: live search box (`[/] filter mods…`) and the `[f] status: <filter>` chip.
 - Dependency framework entries (RedData, RedFileSystem — flagged by `manifest_id` in
   `data/frameworks.json`) are **not** mods: they are hidden from this page and its counts/title
-  (`MOD MANIFEST · <shown>/<mods>` excludes them; with the tracked public manifest that is 46
-  mods: 43 installed + 3 deferred; a local full manifest can add `local_only` entries); the
+  (`MOD MANIFEST · <shown>/<mods>` excludes them; with the tracked public manifest that is 59
+  mods: 56 installed + 3 deferred; a local full manifest can add `local_only` entries); the
   framework stack lives on OVERVIEW →
   FRAMEWORKS and NEXUS → ported frameworks.
 - 50/50 split. Left card: the resolved manifest (`private/mods.full.yaml` when present, else
@@ -561,7 +563,8 @@ in `out/run-reports/latest.txt`.
 `run_report.py` reads the loader, plugin, CET and launch logs, `hookstats.json` and the installed mod files. It names
 the functions in a `[crash]` trace, says whether plugin code was on the stack, lists installed plugins that did not
 load or are gone since the last run, hooks that failed, stopped firing
-or are shared between plugins, `.xl` files that were not loaded, files that mods refer to and no installed archive
+or are shared between plugins, our own installs that differ from the copies kept in `private/` (listed in the
+optional `private/own-installs.json`), `.xl` files that were not loaded, files that mods refer to and no installed archive
 contains, and quest phases that were not merged. Findings are BROKEN (evidence of a failure), CHECK or INFO, and are
 marked NEW against the previous report in `out/run-reports/`. A thing that was not logged is not called broken.
 Limits: it sees only what was logged; without the recorder below, a launch outside the console needs `--terminal`
@@ -704,8 +707,8 @@ media fields (`pictureUrl`, `thumbnailUrl`, `thumbnailLargeUrl`) and can backfil
 existing rows with `--refresh-media`. Tile/image rendering is not part of the TUI; the image cache
 stays a standalone CLI tool.
 
-`--tab` accepts `hero` (or `0`, the default), `overview`/`1`, `mods`/`2`, `nexus`/`3` (`4` is
-accepted for the old numbering); unknown names fall back to `hero`. Environment overrides:
+`--tab` accepts `hero` (or `0`, the default), `overview`/`1`, `mods`/`2`, `nexus`/`3`, `perf`/`4`;
+unknown names fall back to `hero`. Environment overrides:
 `MACWALL_REPO` (repo root), `MACWALL_NEXUS_LIMIT` (fetch/detail cap for the NEXUS `[r]` refresh,
 default 500) and `MACWALL_NEXUS_MAX_AGE_DAYS` (freshness window in days, default 1095); legacy
 `NIGHTKIT_*` spellings are still honored.

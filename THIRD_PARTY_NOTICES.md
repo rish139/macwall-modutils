@@ -63,14 +63,15 @@ pinned revisions above, and the local modifications are tracked in this reposito
 `porting/`. Cyber Engine Tweaks is GPL-3.0 and is offered with complete corresponding source — a
 source archive of the patched tree, plus the patches and build notes in `porting/cet/`.
 
-**Release status:** the current bundle is `out/macwall-frameworks-epic25-v0.2.0.zip` (GitHub release
-`v0.2.0-frameworks`, built 2026-12-20 from the framework stack installed and verified in game; zip
-sha256 `d2855060743aa81a16afcba935d065d08ca88f02be3517aafb3be238a7f4fc44`). One wrapper folder
-`frameworks-epic25-v0.2.0/`, 74 files including `README.txt` and `SHA256SUMS`: RED4ext 1.29.1
+**Release status:** the current bundle is `out/macwall-frameworks-epic25-v0.2.1.zip` (GitHub release
+`v0.2.1-frameworks`, built 2026-12-23 from the framework stack installed and verified in game; zip
+sha256 `bb8185bde1e492da525655f8b2b912d8502b6efa5792558109b00107129ca4be`). One wrapper folder
+`frameworks-epic25-v0.2.1/`, 74 files including `README.txt` and `SHA256SUMS`: RED4ext 1.29.1
 loader + Epic address database, and the eight frameworks TweakXL 1.11.4, ArchiveXL 1.27.4 (the
 macOS port build), Codeware 1.21.2 (the R23 build), CET 1.38.1, Mod Settings 0.2.30, MacWall
 Gateway 1.5.1, RedData 0.11.1 and RedFileSystem 0.16.1, each framework's licence next to its
-binary. It never ships logs, backups, per-user state or user configs; v0.1.0 is superseded. CET is
+binary. It never ships logs, backups, per-user state or user configs; v0.1.0 and
+v0.2.0 are superseded; v0.2.1 differs from v0.2.0 only in ArchiveXL, whose v0.2.0 build made a male V bald. CET is
 unchanged, so its corresponding-source asset `cet-macos-source-v0.1.0.tar.gz` stays valid as-is.
 
 ## Third-party mods
@@ -90,19 +91,31 @@ author names recorded in the local metadata cache. No mod licence is asserted he
 | Californication | `californication` | 7833 | Deceptious |
 | Christmaspunk 2077 - Icy Frost | `icy_frost` | 40307 | pinkelectricity; FOMOD options selected via manifest `pick`, zip unmodified, not redistributed |
 | Combined Cyberware | `combined_cyberware_tweaks` | 9605 | bloodaxis |
+| Companion text lines, Companion voice lines | `companion_text_lines`, `companion_voice_lines` | — | names and authors withheld in the public copy |
+| Custom Quickslots | `custom_quickslots` | 3096 | RMK |
 | Cyberware-EX | `cyberware_ex` | 9429 | psiberx |
 | Dark Future | `dark_future` | 16300 | Dark Fortune Teller |
 | Deceptious Quest Core | `deceptious_quest_core` | 7831 | Deceptious |
 | Deceptious Quest Core Utilities and Settings | `deceptious_quest_core_utilities` | 24404 | Deceptious |
+| Early Smasher Key | `early_smasher_key` | 27462 | juiiicy00 |
 | Encore | `encore` | 8413 | Deceptious |
 | Equipment-EX | `equipment_ex` | 6945 | psiberx and DJ_Kovrik |
 | Extra Iconics | `extra_iconics` | 15889 | Seijax |
 | Faster Checkpoints | `faster_checkpoints` | 9724 | Deceptious |
 | Hot Fuzz | `hot_fuzz` | 7832 | Deceptious |
 | HUD Painter | `hud_painter` | 14935 | DJ_Kovrik |
+| Idle Anywhere | `idle_anywhere` | 8038 | Deceptious |
+| Immersive Bartenders | `immersive_bartenders` | 7203 | Deceptious |
+| Immersive Bartenders - Dogtown | `immersive_bartenders_dogtown` | 10372 | Deceptious |
 | Immersive First Person | `immersive_first_person` | 2675 | Bonaniki |
+| Immersive Fixers | `immersive_fixers` | 15460 | Deceptious |
+| Immersive Food Vendors | `immersive_food_vendors` | 7322 | Deceptious |
+| Immersive Food Vendors - Dogtown | `immersive_food_vendors_dogtown` | 10393 | Deceptious |
+| Immersive Rippers | `immersive_rippers` | 7064 | Deceptious |
+| Immersive Rippers - Dogtown | `immersive_rippers_dogtown` | 10255 | Deceptious |
 | Immersive Third Person - Best Of Both Worlds V2 | `immersive_third_person` | 32203 | CybrDrake |
 | Immersive Timeskip | `immersive_timeskip` | 5115 | DJ_Kovrik |
+| Immersive Vik | `immersive_vik` | 6794 | Deceptious |
 | In-World Navigation | `in_world_navigation` | 4583 | Jack Humbert |
 | Inventory Adjustments Hub | `inventory_adjustments_hub` | 19632 | svarmod |
 | Level 80 CAP | `level_80_cap` | 15659 | DeepVision |

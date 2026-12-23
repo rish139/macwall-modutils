@@ -827,8 +827,8 @@ mods:
       --require-plugin RedFileSystem`: VERDICT PASS (out/launch-hp_activate-verdict.json; menu
       9.0 s, first tick 3.4 s, 38 services, 0 attach failures, no crash markers), no [crash]
       lines. User's r6/storages/HUDPainter/JOK.json kept (user data); DEFAULT.json intact.
-      CONSEQUENCE: the current release bundle out/macwall-frameworks-epic25-v0.2.0.zip (built
-      2026-12-20) carries the Codeware R23 fix; v0.1.0 is superseded. CONFIRMED IN GAME
+      CONSEQUENCE: the current release bundle out/macwall-frameworks-epic25-v0.2.1.zip (built
+      2026-12-23) carries the Codeware R23 fix; older bundles are superseded. CONFIRMED IN GAME
       2026-12-19: the user retried activating the
       saved preset "JOK" and custom HUD colours applied ("ok that works too now with custom hud
       colors!"); JOK.json also survived a full game restart; status flipped staged -> installed.
@@ -865,6 +865,32 @@ mods:
       Trigger Mode Control, ChargedHotkeyItemCyberwareController.UpdateCurrentItem vs Cyberware-EX)
       and 16 wrap-vs-wrap pairs; the vanilla resource that basegame_hud_minimap_scanner_tweak.archive
       replaces cannot be read offline.
+
+  - id: early_smasher_key
+    name: "Early Smasher Key"
+    nexus: 27462
+    version: "1.0.1"
+    zip: "EarlySmasherKey-27462-1-0-1-1770948980.zip"
+    batch: separate
+    # installed 2026-12-22: admit gates PASS, scc compiles it and it loads clean in game, but the
+    # keycard grant itself is untested.
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "standing at the Smasher stash spot early in the game gives the Smasher keycard once, with no script errors"
+      - "Dark Future and Immersive Third Person still work (they wrap the same GameObject.OnGameAttached / PlayerPuppet.OnItemAddedToInventory)"
+    notes: >-
+      Zip: "EarlySmasherKey-27462-1-0-1-1770948980.zip". One member: r6/scripts/SmasherKey.reds (2
+      wraps: GameObject.OnGameAttached gives TweakDB item Keycards.q116_smasher_keycard when an object
+      attaches within 1 unit of (-1558.934, 3104.298) and fact spawned_smasher_stash_v6 is 0;
+      PlayerPuppet.OnItemAddedToInventory sets that fact once the card is added). Wrap-vs-wrap only:
+      Dark Future (DFPlayerStateService.reds) wraps GameObject, Immersive Third Person wraps
+      PlayerPuppet.OnItemAddedToInventory; no replace on either. The wrap runs a cheap position test
+      for every attached game object. The keycard TweakDB record is vanilla and is not checkable
+      offline. Added 2026-12-21.
 
   - id: red_data
     name: "RedData"
@@ -1527,6 +1553,278 @@ mods:
       full manifest entries are kept out of the public repository. A full entry records the
       zip, the payload (unzip -l), the destination checks, the admit and boot reports and the
       in-game verification result.
+
+  - id: companion_text_lines
+    name: "Companion text lines"
+    version: "1"
+    zip: "Companion text lines.zip"
+    batch: separate
+    # loads clean in game; the lines themselves have not been checked one by one.
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing audio or raw text lines"
+    notes: >-
+      Anonymized example entry: the mod's real name, author and link are kept out of the public repository.
+      It replaces on-screen text of the base game. Archive-only, no scripts and no tweaks.
+
+  - id: companion_voice_lines
+    name: "Companion voice lines"
+    version: "1"
+    zip: "Companion voice lines.zip"
+    batch: separate
+    # loads clean in game; the lines themselves have not been checked one by one.
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing audio or raw text lines"
+    notes: >-
+      Anonymized example entry: the mod's real name, author and link are kept out of the public repository.
+      It replaces voice clips of the base game. Archive-only, no scripts and no tweaks. Its zip keeps the archive at the zip root,
+      so the full entry stages it with `stage_files`.
+
+  - id: immersive_fixers
+    name: "Immersive Fixers"
+    nexus: 15460
+    version: "1.4.1"
+    zip: "Immersive Fixers-15460-1-4-1-1760729452.zip"
+    batch: separate
+    # verified in game 2026-12-22 (user): works fine.
+    # every admit gate PASSED (tweak_lint, scc, preflight as applicable).
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+      - "the other installed Deceptious-family mods still work with it installed"
+    notes: >-
+      Zip: "Immersive Fixers-15460-1-4-1-1760729452.zip". Payload: archive/pc/mod/ImmersiveFixers.archive + ImmersiveFixers.archive.xl -> archive/Mac/mod/; r6/tweaks/ImmersiveFixers/ImmersiveFixers.yaml -> r6/tweaks/. Deceptious family.
+      Added 2026-12-22.
+      Overlap scan 2026-12-22 (read-only, resource-hash level): no collisions with installed mods; the only overlaps are
+      byte-identical base/Dogtown pairs or deliberate base-game scene/text replacements.
+
+  - id: immersive_bartenders_dogtown
+    name: "Immersive Bartenders - Dogtown"
+    nexus: 10372
+    version: "2.0.0"
+    zip: "Immersive Bartenders - Dogtown-10372-2-0-0-1743203506.zip"
+    batch: separate
+    # verified in game 2026-12-22 (user): works fine.
+    # every admit gate PASSED (tweak_lint, scc, preflight as applicable).
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+      - "the other installed Deceptious-family mods still work with it installed"
+    notes: >-
+      Zip: "Immersive Bartenders - Dogtown-10372-2-0-0-1743203506.zip". Payload: archive/pc/mod/ImmersiveBartendersDogtown.archive -> archive/Mac/mod/ (archive only). Deceptious family.
+      Added 2026-12-22.
+      Overlap scan 2026-12-22 (read-only, resource-hash level): no collisions with installed mods; the only overlaps are
+      byte-identical base/Dogtown pairs or deliberate base-game scene/text replacements.
+
+  - id: immersive_food_vendors_dogtown
+    name: "Immersive Food Vendors - Dogtown"
+    nexus: 10393
+    version: "1.2.1"
+    zip: "Immersive Food Vendors - Dogtown-10393-1-2-1-1752182391.zip"
+    batch: separate
+    # verified in game 2026-12-22 (user): works fine.
+    # every admit gate PASSED (tweak_lint, scc, preflight as applicable).
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+      - "the other installed Deceptious-family mods still work with it installed"
+    notes: >-
+      Zip: "Immersive Food Vendors - Dogtown-10393-1-2-1-1752182391.zip". Payload: archive/pc/mod/ImmersiveFoodVendorsDogtown.archive + ImmersiveFoodVendorsLocD.archive.xl -> archive/Mac/mod/; r6/tweaks/FoodPropsD.yaml -> r6/tweaks/. Deceptious family.
+      Added 2026-12-22.
+      Overlap scan 2026-12-22: FoodPropsD.yaml duplicates FoodProps.yaml and part of Idle Anywhere's yaml with identical
+      values (benign). No other collisions; needs Phantom Liberty.
+
+  - id: immersive_rippers_dogtown
+    name: "Immersive Rippers - Dogtown"
+    nexus: 10255
+    version: "1.3.2"
+    zip: "Immersive Rippers - Dogtown 10255 1.3.2 2026-12-15T22-52Z KRvfRxNLp.zip"
+    batch: separate
+    # verified in game 2026-12-22 (user): works fine.
+    # every admit gate PASSED (tweak_lint, scc, preflight as applicable).
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+      - "the other installed Deceptious-family mods still work with it installed"
+    notes: >-
+      Zip: "Immersive Rippers - Dogtown 10255 1.3.2 2026-12-15T22-52Z KRvfRxNLp.zip". Payload: archive/pc/mod/ImmersiveRippersDogtown.archive + .archive.xl -> archive/Mac/mod/. Deceptious family.
+      Added 2026-12-22.
+      Overlap scan 2026-12-22 (read-only, resource-hash level): no collisions with installed mods; the only overlaps are
+      byte-identical base/Dogtown pairs or deliberate base-game scene/text replacements.
+
+  - id: immersive_vik
+    name: "Immersive Vik"
+    nexus: 6794
+    version: "2.1.0"
+    zip: "Immersive Vik-6794-2-1-0-1761008561.zip"
+    batch: separate
+    # verified in game 2026-12-22 (user): works fine.
+    # every admit gate PASSED (tweak_lint, scc, preflight as applicable).
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+      - "the other installed Deceptious-family mods still work with it installed"
+    notes: >-
+      Zip: "Immersive Vik-6794-2-1-0-1761008561.zip". Payload: archive/pc/mod/ImmersiveVik.archive -> archive/Mac/mod/ (archive only). Deceptious family.
+      Added 2026-12-22.
+      Overlap scan 2026-12-22 (read-only, resource-hash level): no collisions with installed mods; the only overlaps are
+      byte-identical base/Dogtown pairs or deliberate base-game scene/text replacements.
+
+  - id: immersive_food_vendors
+    name: "Immersive Food Vendors"
+    nexus: 7322
+    version: "1.2.2"
+    zip: "Immersive Food Vendors-7322-1-2-2-1767828084.zip"
+    batch: separate
+    # verified in game 2026-12-22 (user): works fine.
+    # every admit gate PASSED (tweak_lint, scc, preflight as applicable).
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map, archive_pairing]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+      - "the other installed Deceptious-family mods still work with it installed"
+    notes: >-
+      Zip: "Immersive Food Vendors-7322-1-2-2-1767828084.zip". Payload: archive/pc/mod/ImmersiveFoodVendors.archive + ImmersiveFoodVendorsLoc.archive.xl -> archive/Mac/mod/; r6/tweaks/FoodProps.yaml -> r6/tweaks/. Deceptious family.
+      Added 2026-12-22.
+      Overlap scan 2026-12-22: FoodProps.yaml is byte-identical to FoodPropsD.yaml and its 6 Props.prop_* records are
+      also defined, with identical values, by Idle Anywhere (benign duplicates). No other collisions.
+
+  - id: immersive_bartenders
+    name: "Immersive Bartenders"
+    nexus: 7203
+    version: "2.0.3"
+    zip: "Immersive Bartenders-7203-2-0-3-1752967023.zip"
+    batch: separate
+    # verified in game 2026-12-22 (user): works fine.
+    # every admit gate PASSED (tweak_lint, scc, preflight as applicable).
+    status: installed
+    inputs: false
+    scc: false
+    rules: [path_map]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+      - "the other installed Deceptious-family mods still work with it installed"
+    notes: >-
+      Zip: "Immersive Bartenders-7203-2-0-3-1752967023.zip". Payload: archive/pc/mod/ImmersiveBartenders.archive -> archive/Mac/mod/ (archive only). Deceptious family.
+      Added 2026-12-22.
+      Overlap scan 2026-12-22 (read-only, resource-hash level): no collisions with installed mods; the only overlaps are
+      byte-identical base/Dogtown pairs or deliberate base-game scene/text replacements.
+
+  - id: immersive_rippers
+    name: "Immersive Rippers"
+    nexus: 7064
+    version: "2.6.2"
+    zip: "Immersive Rippers 7064 2.6.2 2026-10-28T21-29Z hF7PF4OLs.zip"
+    batch: separate
+    # verified in game 2026-12-22 (user): works fine.
+    # every admit gate PASSED (tweak_lint, scc, preflight as applicable).
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+      - "the other installed Deceptious-family mods still work with it installed"
+    notes: >-
+      Zip: "Immersive Rippers 7064 2.6.2 2026-10-28T21-29Z hF7PF4OLs.zip". Payload: archive/pc/mod/ImmersiveRippers.archive + .archive.xl -> archive/Mac/mod/; r6/scripts/ImmersiveRippers/ImmersiveRippers.reds -> r6/scripts/. Deceptious family.
+      Added 2026-12-22.
+      Overlap scan 2026-12-22 (read-only): no collisions, but WARNING for this macOS build: ArchiveXL here cannot
+      patch a worldInstancedMeshNode with instanceMutations, so sector exterior_9_-35_0_0 (the surgical-chair
+      armrest/backrest tweaks, ImmersiveRippers.archive.xl lines 153-182) is skipped whole: a visual leftover, not
+      a crash. Its other 7 sector edits use supported node types. Sector edits are the same ArchiveXL area as the
+      earlier save-load crash, so after install load a save near a Rippers clinic and watch for crashes.
+
+  - id: idle_anywhere
+    name: "Idle Anywhere"
+    nexus: 8038
+    version: "2.4.1"
+    zip: "Idle Anywhere 8038 2.4.1 2026-07-31T02-48Z 2w0lw13mH.zip"
+    batch: separate
+    # verified in game 2026-12-22 (user): works fine.
+    # every admit gate PASSED (tweak_lint, scc, preflight as applicable).
+    status: installed
+    inputs: false
+    scc: true
+    rules: [path_map, archive_pairing, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the mod's content appears in game and plays with no missing or raw text lines"
+      - "the other installed Deceptious-family mods still work with it installed"
+    notes: >-
+      Zip: "Idle Anywhere 8038 2.4.1 2026-07-31T02-48Z 2w0lw13mH.zip". Payload: archive/pc/mod/IdleAnywhere.archive
+      + IdleAnywhere.archive.xl (a streaming block and subtitles for 19 languages) -> archive/Mac/mod/;
+      r6/tweaks/IdleAnywhere.yaml (7 prop records) -> r6/tweaks/; r6/scripts/liftcheck.reds (wraps
+      LiftDevice.SetPlayerInsideElevatorBlackboard to set two quest facts) -> r6/scripts/. Self-contained
+      (checked 2026-12-22 by archive index): the archive holds the invisible entity, streaming block and
+      subtitle files its yaml and .xl name. Deceptious family. Added 2026-12-22.
+      Overlap scan 2026-12-22 (read-only, resource-hash level): no collisions with installed mods; the only overlaps are
+      byte-identical base/Dogtown pairs or deliberate base-game scene/text replacements.
+
+  - id: custom_quickslots
+    name: "Custom Quickslots"
+    nexus: 3096
+    version: "5.9.0"
+    zip: "Custom Quickslots 3096 5.9.0 2026-11-23T03-09Z gMz5MuhiG.zip"
+    batch: separate
+    # verified in game 2026-12-22 (user): ran with it, changed the companion-mod selector to Dark Future in its
+    # settings page and used its added quickslot; logs clean (no crash, no Lua or script error). The CET hook on
+    # HotkeysWidgetController.OnInitialize flagged below ran without incident.
+    status: installed
+    inputs: true
+    scc: true
+    rules: [path_map, input_fragments, script_staging]
+    requires: {codeware: null, archivexl: null, tweakxl: null, cet: null}
+    in_game_gate:
+      - "the quickslot HUD and its hotkeys work in game with no script errors, and the CET settings page opens"
+      - "Limited HUD, Cyberware-EX and Dark Future still work (they touch the same hotkey widgets)"
+    notes: >-
+      Zip: "Custom Quickslots 3096 5.9.0 2026-11-23T03-09Z gMz5MuhiG.zip". Payload: a CET Lua mod (bin/x64/plugins/
+      cyber_engine_tweaks/mods/CustomQuickslots -> red4ext/plugins/cyber_engine_tweaks/mods/), r6/input/
+      CustomQuickslots.xml (BodyDrop, QuickMelee and ToggleCrouch buttons, gamepad), r6/config/redsUserHints/
+      custom_quickslots.toml and ~40 .reds under r6/scripts/custom_quickslots/ (about 40 wraps and one
+      @replaceMethod on HotkeyItemController). Optional integrations are gated with ModuleExists (Dark
+      Future, Cyberware-EX, Consumable Animations, CamoPartialCD). OVERLAP WATCH: Limited HUD wraps
+      HotkeysWidgetController and the consumable hotkey controllers, Cyberware-EX overrides the hotkey
+      widgets; the compile gate passes wrap-vs-wrap, but behaviour is only checkable in game. Its CET Lua
+      uses Override on HotkeyItemController.IsGameUIInValidState. Added 2026-12-22.
+      Read-only scan 2026-12-22: no replace-vs-replace, no duplicate names, no missing dependency. WATCH: its CET
+      Lua does ObserveAfter("HotkeysWidgetController", "OnInitialize") (init.lua:346), a scripted method that
+      Limited HUD, Cyberware-EX and Custom Quickslots itself all wrap; hooking such a function crashed this port
+      before. It ran clean in game on 2026-12-22.
 
   - id: weeee_new_h10_exit
     name: "Weeee (New H10 Exit)"

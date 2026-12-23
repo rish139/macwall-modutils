@@ -62,7 +62,7 @@
     <text x="640" y="266" font-size="26" letter-spacing="2" fill="#969AA4" text-anchor="middle">epic 2.5 — macos toolkit<tspan class="cursor" fill="#FCEE0A"> ▍</tspan></text>
 
     <g font-size="17" text-anchor="middle">
-      <text x="640" y="330" xml:space="preserve"><tspan fill="#85EE9F">●</tspan><tspan fill="#969AA4"> frameworks </tspan><tspan fill="#E6E8EE">8</tspan><tspan fill="#626670">   ·   </tspan><tspan fill="#51E2EA">●</tspan><tspan fill="#969AA4"> mods </tspan><tspan fill="#E6E8EE">43</tspan><tspan fill="#626670">   ·   </tspan><tspan fill="#FCEE0A">●</tspan><tspan fill="#969AA4"> untouched </tspan><tspan fill="#E6E8EE">37</tspan><tspan fill="#626670">   ·   </tspan><tspan fill="#D64483">●</tspan><tspan fill="#969AA4"> attach failures </tspan><tspan fill="#E6E8EE">0</tspan></text>
+      <text x="640" y="330" xml:space="preserve"><tspan fill="#85EE9F">●</tspan><tspan fill="#969AA4"> frameworks </tspan><tspan fill="#E6E8EE">8</tspan><tspan fill="#626670">   ·   </tspan><tspan fill="#51E2EA">●</tspan><tspan fill="#969AA4"> mods </tspan><tspan fill="#E6E8EE">56</tspan><tspan fill="#626670">   ·   </tspan><tspan fill="#FCEE0A">●</tspan><tspan fill="#969AA4"> untouched </tspan><tspan fill="#E6E8EE">50</tspan><tspan fill="#626670">   ·   </tspan><tspan fill="#D64483">●</tspan><tspan fill="#969AA4"> attach failures </tspan><tspan fill="#E6E8EE">0</tspan></text>
     </g>
   </g>
 </svg>
