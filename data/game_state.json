@@ -24,7 +24,8 @@
     ".vol/",
     "red4ext/plugins/macwall_observer/live.json",
     "red4ext/plugins/macwall_observer/live-*.jsonl",
-    "red4ext/plugins/macwall_observer/profiles/"
+    "red4ext/plugins/macwall_observer/profiles/",
+    "red4ext/plugins/macwall_recorder/sessions/"
   ],
   "expected": [
     "r6/cache/modded/**",

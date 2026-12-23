@@ -95,6 +95,70 @@ class Crash(Base):
         self.assertTrue(any("no terminal output" in t for t in self.titles(self.build(), "INFO")))
 
 
+RECORDING = """23:31:10 recorder 0.1.0 pid=1
+23:31:20 state running
+%s23:40:00 state shutdown (normal exit)
+"""
+
+
+class Recorder(Base):
+    def session(self, body, end=True):
+        text = RECORDING % body
+        text = text if end else text.rsplit("23:40:00", 1)[0]
+        self.write(self.game / "red4ext/plugins/macwall_recorder/sessions/session-20261222-235724-1.log", text)
+
+    def find(self, report, words):
+        return next((f for f in report["findings"] if words in f["title"]), None)
+
+    def test_healthy_session_adds_nothing(self):
+        self.session("23:31:21 damage check running\n")
+        report = self.build()
+        self.assertEqual(self.titles(report, "BROKEN") + self.titles(report, "CHECK"), [])
+        self.assertIsNone(self.find(report, "no terminal output"))
+
+    def test_crash_without_terminal_output(self):
+        self.write(self.game / "archive/Mac/mod/a.xl", "journal:\n  - base\\vanilla.json\n")
+        hashed = "%#x" % RR.fnv1a64("base\\vanilla.json")
+        self.session("crash signal=11 code=2 addr=0x150 tid=5 thread=worker\nframe #0 Cyberpunk2077+0x4fed208\n"
+                     f"regs x0=0x0\nresource {hashed} ago_ms=12\ncrash end\n", end=False)
+        report = self.build()
+        crash = self.find(report, "the game crashed: signal 11")
+        self.assertIn("field 0x150 of a null pointer", crash["hint"])
+        self.assertTrue(any("after Known_Function+0x208" in e for e in crash["evidence"]))
+        self.assertIn("loading vanilla.json 12 ms before", crash["evidence"])
+        self.assertIsNone(self.find(report, "without the game's normal exit"))
+        self.assertEqual(sum("crashed" in f["title"] for f in self.build(REAL_CRASH)["findings"]), 1)  # not twice
+
+    def test_freeze(self):
+        body = ('23:32:00 freeze no_frame_for_ms=10200 frames_so_far=5 picture=1\n'
+                'thread 0 "main" libsystem_kernel.dylib+0x10 Cyberpunk2077+0x4fed010\nresource 0x5 ago_ms=9\n'
+                '23:32:01 freeze end\n')
+        self.session(body + "23:32:09 freeze over after 18000 ms\n")
+        self.assertEqual(self.find(self.build(), "stopped drawing for 18 s")["level"], "CHECK")
+        self.session(body, end=False)
+        stuck = self.find(self.build(), "never came back")
+        self.assertEqual(stuck["level"], "BROKEN")
+        self.assertIn("main thread: Cyberpunk2077+0x4fed010 after Known_Function+0x10", stuck["evidence"])
+
+    def test_files_the_game_never_shipped_are_not_reported(self):
+        for hashed, name in RR.SHIPPED_WITHOUT.items():
+            self.assertEqual(RR.fnv1a64(name), hashed)
+            self.session(f"23:31:31 damage kind=missing_file component=l appearance=default path={hashed:#018x} entity=0x1\n")
+            self.assertEqual(self.titles(self.build(), "CHECK"), [])
+
+    def test_bald_v_is_named(self):
+        self.stats(("ArchiveXL", 1560690857, "0x3a9ad30", True, 9), ("MacWall Recorder", 1560690857, "0x3a9ad30", True, 9))
+        self.session("23:31:30 damage kind=name_over_path component=hh_145_pma__v_short appearance=brown_liquorice "
+                     "path=0x9b44d54c1f88554b entity=0x1\n"
+                     "23:31:31 damage kind=missing_file component=x y appearance=default path=0x2 entity=0x1\n")
+        report = self.build()
+        found = self.find(report, "appearance name written over the model path")
+        self.assertEqual(found["level"], "BROKEN")
+        self.assertIn("hh_145_pma__v_short: appearance brown_liquorice", found["evidence"][0])
+        self.assertTrue(found["hint"].endswith("hooked into this code: ArchiveXL"))
+        self.assertEqual(self.find(report, "in no archive")["level"], "CHECK")
+
+
 class Hooks(Base):
     def test_failed_shared_and_stopped(self):
         self.stats(("A", 11, "0x4fed000", True, 5), ("B", 11, "0x4fed000", True, 2), ("A", 12, "0x10", False, 0))

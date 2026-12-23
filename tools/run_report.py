@@ -38,6 +38,12 @@ BENIGN = [
     (r"has hash collision with", "TweakDB name collision in the game's own data"),
     (r"QuestPhase: phase merging is disabled", None),  # reported by the mod audit with the phases it affects
 ]
+# Model files the game's own entities name and no archive has ever contained (checked in the vanilla ep1 archives).
+SHIPPED_WITHOUT = {
+    0x69C27E54F79F26E7: "base\\characters\\main_npc\\demo_vicky\\a0_001_wa__right_demo_vicky_lights.mesh",
+    0x088AAA4D29355878: "base\\characters\\player\\pma\\e3\\feet\\s1_001_pma_shoe__converse\\"
+                        "s1_001_pma_shoe__converse_lights.mesh",
+}
 FNV_PRIME, FNV_BASIS, MASK = 0x100000001B3, 0xCBF29CE484222325, 0xFFFFFFFFFFFFFFFF
 
 
@@ -160,6 +166,86 @@ COMMON_NAMES = ["default", "None", "empty_appearance_default", "random", "root",
 def decode_values(values):
     known = {fnv1a64(n): n for n in COMMON_NAMES}
     return [f'"{name}"' for h, name in known.items() if any(abs(h - v) < 0x10000 for v in values)]
+
+
+# ---------------------------------------------------------------- recorder
+
+def names_in(module_text, symbols):
+    """'module+0xoffset' with the function it belongs to, where known."""
+    module, _, offset = module_text.partition("+")
+    try:
+        offset = int(offset, 16)
+    except ValueError:
+        return module_text
+    name = (symbols.game_offset(offset) if module == "Cyberpunk2077"
+            else symbols.plugin_offset(module, offset) if module.endswith(".dylib")
+            and not module.startswith(("libsystem", "libdispatch", "libobjc", "libc++")) else "")
+    return f"{module_text} {name}".rstrip()
+
+
+def recorder_findings(text, symbols, paths, hooked, source, crash_known):
+    """What macwall_recorder wrote about a session. `paths` maps resource hashes to names, `hooked` names the
+    plugins that hook the code which puts characters together."""
+    out = []
+
+    def resources(block):
+        hashes = re.findall(r"^\S* ?resource (0x[0-9a-f]+) ago_ms=(-?\d+)", block, re.M)[:12]
+        return [f"loading {paths.get(int(h, 16), h)} {ago} ms before" for h, ago in hashes]
+
+    crash = re.search(r"^crash signal=(\d+) code=(-?\d+) addr=(0x[0-9a-f]+).*?(?=^crash end|\Z)", text, re.M | re.S)
+    if crash and not crash_known:
+        lines = ["[crash] signal=%s code=%s addr=%s" % crash.group(1, 2, 3)]
+        lines += [f"[crash] #{n} 0x0 {where}" for n, where in re.findall(r"^frame #(\d+) (\S+)", crash[0], re.M)]
+        lines += ["[crash] regs " + r for r in re.findall(r"^regs (.*)$", crash[0], re.M)]
+        found = crash_findings("\n".join(lines), symbols, source)
+        for item in found:
+            item["evidence"] = item["evidence"][:9] + resources(crash[0])[:3]
+        out += found
+    for match in re.finditer(r"^\S+ freeze no_frame_for_ms=(\d+).*?picture=1$(.*?)(?=^\S+ freeze end|\Z)", text, re.M | re.S):
+        over = re.search(r"freeze over after (\d+) ms", text[match.end():])
+        main = re.search(r'^thread 0 "[^"]*" (.*)$', match[2], re.M)
+        stack = [names_in(w, symbols) for w in (main[1].split() if main else [])][:9]
+        seconds = int(over[1]) // 1000 if over else int(match[1]) // 1000
+        out.append(finding("CHECK" if over else "BROKEN",
+                           f"the game stopped drawing for {seconds} s" + ("" if over else " and never came back"),
+                           ["main thread: " + s for s in stack] + resources(match[2])[:3], source,
+                           "a long loading step can look like this" if over else
+                           "the main thread's stack shows what it was waiting for; all threads are in the session file"))
+    damage = {}
+    for kind, component, appearance, path, entity in re.findall(
+            r"damage kind=(\w+) component=(.*?) appearance=(.*?) path=(0x[0-9a-f]+) entity=(0x[0-9a-f]+)", text):
+        if kind == "missing_file" and int(path, 16) in SHIPPED_WITHOUT:
+            continue
+        shown = paths.get(int(path, 16), path)
+        owner = paths.get(int(entity, 16), entity)
+        damage.setdefault(kind, []).append(f"{component}: appearance {appearance}, path {shown}, on {owner}")
+    for kind, title, level, hint in (
+            ("name_over_path", "part(s) had an appearance name written over the model path", "BROKEN",
+             "they are invisible in game; a plugin writes this field at the wrong offset, run tools/layout_audit.py"),
+            ("path_in_name", "part(s) had a file path where the appearance name belongs", "BROKEN",
+             "a plugin writes this field at the wrong offset, run tools/layout_audit.py"),
+            ("missing_file", "part(s) point to a model file that is in no archive", "CHECK",
+             "they are invisible in game; a mod may be missing a file, or the game itself may")):
+        if kind in damage:
+            who = f"; hooked into this code: {', '.join(hooked)}" if hooked and level == "BROKEN" else ""
+            out.append(finding(level, f"{len(damage[kind])} {title}", damage[kind], source, hint + who))
+    for line in re.findall(r"^\S+ ((?:\w+ NOT ON|REFUSED).*)$", text, re.M):
+        out.append(finding("CHECK", f"the recorder could not watch everything: {line}", (), source))
+    if text and not crash and not re.search(r"state shutdown", text) and not any(
+            "never came back" in f["title"] for f in out):
+        out.append(finding("CHECK", "the session ended without the game's normal exit and without a crash", (), source,
+                           "it was closed by force, or stopped in a way the recorder cannot see"))
+    return out
+
+
+def known_paths(game):
+    """Resource names the installed .xl files and ArchiveXL's bundle spell out, by hash."""
+    out = {}
+    for folder in ("archive/Mac/mod", "red4ext/plugins/ArchiveXL/Bundle"):
+        for xl in (Path(game) / folder).glob("*.xl"):
+            for path in re.findall(r"[\w .#()+-]+(?:\\[\w .#()+-]+)+\.\w+", read(xl)):
+                out[fnv1a64(path.strip(" -").lower())] = path.strip(" -").rsplit("\\", 1)[-1]
+    return out
 
 
 # ---------------------------------------------------------------- hooks
@@ -387,6 +473,18 @@ def build(game, root=ROOT, terminal=None, previous=None):
     if failed:
         findings.append(finding("BROKEN", f"the plugin loader reported {len(failed)} error(s)", failed,
                                 Path(loader).name))
+    session = newest(game / "red4ext/plugins/macwall_recorder/sessions/session-*.log")
+    if session and abs(getattr(os.stat(session), "st_birthtime", 0) - birth) > 120:
+        session = None
+    if session:
+        builds = {k for k, name in symbols.names.items() if name.startswith(("EntityBuilder_", "Entity_Reassemble"))}
+        builds.add("1560690857")  # Entity_Reassemble
+        hooked = sorted({h["owner"] for h in stats.get("hooks", []) if h["hits"] and h["owner"] != "MacWall Recorder"
+                         and builds & set(re.findall(r"ILj(\d+)E", h["name"]))})
+        seen_crash = any(f["title"].startswith("the game crashed") for f in findings)
+        findings += recorder_findings(read(session), symbols, known_paths(game), hooked, Path(session).name, seen_crash)
+        if not texts:  # the recording covers what the missing terminal output would have shown
+            findings = [f for f in findings if not f["title"].startswith("no terminal output")]
     findings += plugin_findings(game, text, previous) + hook_out + mod_findings(game, axl)
     findings += log_findings("ArchiveXL", axl, r"^\[WARN\]")
     findings += log_findings("TweakXL", tweak, r"^\[(WARN|ERROR)\]")

@@ -564,7 +564,15 @@ load or are gone since the last run, hooks that failed, stopped firing
 or are shared between plugins, `.xl` files that were not loaded, files that mods refer to and no installed archive
 contains, and quest phases that were not merged. Findings are BROKEN (evidence of a failure), CHECK or INFO, and are
 marked NEW against the previous report in `out/run-reports/`. A thing that was not logged is not called broken.
-Limits: it sees only what was logged; a launch outside the console needs `--terminal` for its crash.
+Limits: it sees only what was logged; without the recorder below, a launch outside the console needs `--terminal`
+for its crash.
+
+`porting/macwall_recorder/` is the optional **MacWall Recorder** plugin: it watches a session from inside the game and
+writes one file per session (newest 20) that `run_report.py` reads. It records crashes with their stack and the last
+128 resources requested, then hands over to Codeware's crash handler; a game that stops drawing for 10 s, with the
+stack of every thread; and character parts whose model path is wrong: an appearance name written over the path (the
+bald-V fault), a path where the name belongs, or a file that is in no archive. It never changes the game.
+`scripts/install_recorder_plugin.sh` builds, tests and installs it (`--verify`, `--uninstall`).
 
 `layout_audit.py` compiles every engine type of an SDK and compares sizes and offsets with the RTTI dump of this game
 build (`out/epic_rtti_layout.json`, from a boot with `RED4EXT_DUMP_RTTI=1`). Run it before building a plugin; exit 0
