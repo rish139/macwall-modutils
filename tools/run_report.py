@@ -8,6 +8,9 @@ the game folder, so it can run after every launch.
   run_report.py                       the newest run, compared with the previous report
   run_report.py --terminal FILE       add terminal output saved from a launch outside the console
   run_report.py --json                machine-readable
+  run_report.py --brief               one line, as the console shows it after a launch
+
+The full text of the newest report is kept in out/run-reports/latest.txt.
 
 Findings have a level: BROKEN (evidence of a failure), CHECK (worth a look, may be harmless), INFO.
 "Not seen in the log" is never reported as broken: much of a mod loads only when the game needs it.
@@ -420,12 +423,25 @@ def print_report(report, out=None):
             print(f"    {title}", file=out)
 
 
+def brief(report):
+    """One line for the console. The first broken finding, or what there is to look at."""
+    broken = [f for f in report["findings"] if f["level"] == "BROKEN"]
+    fresh = [f for f in report["findings"] if f["level"] == "CHECK" and f["new"]]
+    if broken:
+        more = f" (+{len(broken) - 1} more)" if len(broken) > 1 else ""
+        return f"last run: {broken[0]['title']}{more} · out/run-reports/latest.txt"
+    if fresh:
+        return f"last run: nothing broken, {len(fresh)} new to check · out/run-reports/latest.txt"
+    return "last run: nothing broken, nothing new"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--game", default=DEFAULT_GAME)
     parser.add_argument("--terminal", help="saved terminal output of a launch outside the console")
     parser.add_argument("--reports", default=str(ROOT / "out/run-reports"), help="where reports are kept")
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
+    parser.add_argument("--brief", action="store_true", help="print one line")
     parser.add_argument("--no-save", action="store_true", help="do not record this report")
     args = parser.parse_args(argv)
     reports, previous = Path(args.reports), {}
@@ -444,7 +460,14 @@ def main(argv=None):
     if not args.no_save:
         reports.mkdir(parents=True, exist_ok=True)
         (reports / f"{report['run']}.json").write_text(json.dumps(report, indent=1) + "\n")
-    print(json.dumps(report, indent=1)) if args.json else print_report(report)
+        with open(reports / "latest.txt", "w") as file:
+            print_report(report, file)
+    if args.brief:
+        print(brief(report))
+    elif args.json:
+        print(json.dumps(report, indent=1))
+    else:
+        print_report(report)
     return 1 if any(f["level"] == "BROKEN" for f in report["findings"]) else 0
 
 

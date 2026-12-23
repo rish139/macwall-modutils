@@ -191,7 +191,16 @@ class Report(Base):
             self.assertIn("1 plugins", sys.stdout.getvalue())
         finally:
             sys.stdout = old
-        self.assertEqual([p.name for p in reports.iterdir()], ["red4ext-2026-12-22-23-57-24.json"])
+        self.assertIn("1 plugins", (reports / "latest.txt").read_text())
+        self.assertEqual([p.name for p in reports.glob("*.json")], ["red4ext-2026-12-22-23-57-24.json"])
+
+    def test_brief_names_what_broke(self):
+        self.axl("[WARN] odd\n")
+        first = self.build()
+        self.assertEqual(RR.brief(first), "last run: nothing broken, nothing new")
+        self.axl("[WARN] odd\n[WARN] other\n")
+        self.assertIn("1 new to check", RR.brief(self.build(previous=first)))
+        self.assertIn("the game crashed: signal 11", RR.brief(self.build(REAL_CRASH)))
 
     def test_launch_log_of_another_run_is_ignored(self):
         path = self.write(self.root / "out/macwall-launch-1.log", REAL_CRASH)

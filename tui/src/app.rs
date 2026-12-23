@@ -58,6 +58,25 @@ pub fn state_snapshot_argv(message: &str, tag: &str) -> Vec<String> {
     ]
 }
 
+/// `python3` argv for the one-line report on the run that just ended.
+pub fn run_report_argv() -> Vec<String> {
+    vec!["tools/run_report.py".to_string(), "--brief".to_string()]
+}
+
+/// Toast for a finished run report: exit 1 means something broke, 2 means there was no run to read.
+pub fn run_report_toast(code: Option<i32>, line: &str) -> Option<(String, ToastKind)> {
+    let line = line.trim();
+    match code {
+        Some(0) if !line.is_empty() => Some((line.to_string(), ToastKind::Good)),
+        Some(1) if line.starts_with("last run:") => Some((line.to_string(), ToastKind::Bad)),
+        Some(2) => None,
+        _ => Some((
+            "run report failed: python3 tools/run_report.py".to_string(),
+            ToastKind::Warn,
+        )),
+    }
+}
+
 /// UTC stamp shared by a launch's before/after snapshot tags.
 pub fn launch_state_stamp(secs: u64) -> String {
     fmt_log_stamp(secs, 0)
@@ -557,6 +576,8 @@ pub struct App {
     nexus_load: Option<Receiver<NexusLoad>>,
     /// Background `macwall_state.py` run in flight; `Some(warning)` on failure.
     state_refresh: Option<Receiver<Option<String>>>,
+    /// Report on the run that just ended, in flight on a worker thread.
+    run_report: Option<Receiver<(Option<i32>, String)>>,
     /// UTC stamp of a launch whose post-launch state snapshot is still owed.
     pub launch_state_stamp: Option<String>,
     pub probe_pending: Option<ProbeFollow>,
@@ -626,6 +647,7 @@ impl App {
             nexus: NexusState::default(),
             nexus_load: None,
             state_refresh: None,
+            run_report: None,
             launch_state_stamp: None,
             probe_pending: None,
             manifest_op: None,
@@ -720,6 +742,48 @@ impl App {
             let _ = tx.send(warning);
         });
         self.state_refresh = Some(rx);
+    }
+
+    /// Explain the session that just ended (crashes, plugins that did not load, what changed). Read-only.
+    fn start_run_report(&mut self) {
+        if cfg!(test) {
+            return;
+        }
+        let root = self.root.clone();
+        let (tx, rx) = mpsc::channel();
+        thread::spawn(move || {
+            let done = Command::new("python3")
+                .args(run_report_argv())
+                .current_dir(&root)
+                .stdin(Stdio::null())
+                .stderr(Stdio::null())
+                .output();
+            let _ = tx.send(match done {
+                Ok(out) => (
+                    out.status.code(),
+                    String::from_utf8_lossy(&out.stdout).to_string(),
+                ),
+                Err(_) => (None, String::new()),
+            });
+        });
+        self.run_report = Some(rx);
+    }
+
+    pub fn poll_run_report(&mut self) {
+        let outcome = match &self.run_report {
+            None => return,
+            Some(rx) => rx.try_recv(),
+        };
+        match outcome {
+            Ok((code, line)) => {
+                self.run_report = None;
+                if let Some((text, kind)) = run_report_toast(code, &line) {
+                    self.toast(text, kind);
+                }
+            }
+            Err(mpsc::TryRecvError::Empty) => {}
+            Err(mpsc::TryRecvError::Disconnected) => self.run_report = None,
+        }
     }
 
     pub fn poll_state_refresh(&mut self) {
@@ -2369,6 +2433,7 @@ impl App {
         if let Some(stamp) = self.launch_state_stamp.take() {
             self.post_launch_state(&stamp);
         }
+        self.start_run_report();
     }
 
     fn tracked_game_alive(&mut self, pid: u32) -> bool {
@@ -2568,6 +2633,22 @@ mod tests {
         );
     }
 
+
+    #[test]
+    fn run_report_result_becomes_one_toast() {
+        assert_eq!(run_report_argv(), ["tools/run_report.py", "--brief"]);
+        let ok = run_report_toast(Some(0), "last run: nothing broken, nothing new\n").unwrap();
+        assert_eq!(ok.0, "last run: nothing broken, nothing new");
+        assert!(matches!(ok.1, ToastKind::Good));
+        let bad = run_report_toast(Some(1), "last run: the game crashed\n").unwrap();
+        assert!(matches!(bad.1, ToastKind::Bad));
+        assert!(run_report_toast(Some(2), "").is_none(), "no run to report on");
+        // A Python traceback also exits 1, but prints no verdict.
+        for (code, line) in [(Some(1), ""), (Some(0), ""), (None, "")] {
+            let (text, kind) = run_report_toast(code, line).unwrap();
+            assert!(text.starts_with("run report failed") && matches!(kind, ToastKind::Warn));
+        }
+    }
 
     #[test]
     fn per_session_launch_logs_never_truncate_a_previous_session() {

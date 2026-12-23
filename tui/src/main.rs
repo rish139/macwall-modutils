@@ -163,6 +163,7 @@ fn run(mut app: App) -> io::Result<()> {
         app.poll_job();
         app.poll_nexus_load();
         app.poll_state_refresh();
+        app.poll_run_report();
         app.poll_game();
         terminal.draw(|f| ui::draw(f, &app))?;
         if event::poll(Duration::from_millis(100))? {

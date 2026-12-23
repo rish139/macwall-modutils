@@ -555,6 +555,9 @@ python3 tools/run_report.py --terminal F    # same, with terminal output saved f
 python3 tools/layout_audit.py --sdk upstream/sdk-macos-fentz26 --source upstream/archivexl-fentz26/src
 ```
 
+The console runs the report by itself when a game session it tracks ends: a one-line verdict as a toast, the full text
+in `out/run-reports/latest.txt`.
+
 `run_report.py` reads the loader, plugin, CET and launch logs, `hookstats.json` and the installed mod files. It names
 the functions in a `[crash]` trace, says whether plugin code was on the stack, lists installed plugins that did not
 load or are gone since the last run, hooks that failed, stopped firing
